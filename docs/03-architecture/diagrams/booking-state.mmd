@@ -2,7 +2,7 @@ stateDiagram-v2
     [*] --> PENDING: Tạo đơn online, hoặc đơn quầy chọn VNPay
     [*] --> COMPLETED: Đơn quầy thu tiền mặt
     PENDING --> COMPLETED: VNPay thành công, ghế còn giữ cho đơn
-    PENDING --> CANCELLED: Hủy, hết hạn, hoặc VNPay báo thất bại
+    PENDING --> CANCELLED: Hủy, hết hạn, suất bị hủy, hoặc VNPay báo thất bại
     PENDING --> REFUND_REQUESTED: VNPay thành công nhưng ghế đã mất
     CANCELLED --> REFUND_REQUESTED: VNPay thành công sau khi đơn đã hủy
     COMPLETED --> REFUND_REQUESTED: Gửi yêu cầu hoàn trong thời hạn
