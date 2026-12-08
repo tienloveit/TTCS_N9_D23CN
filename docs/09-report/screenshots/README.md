@@ -1,6 +1,6 @@
 # Ảnh màn hình
 
-> Đối chiếu mã nguồn ngày 2026-11-25, commit `b16458a` và thay đổi đang làm việc.
+> Đối chiếu mã nguồn ngày 2026-11-27, nhánh `docs/update-readme` (tách từ commit `926cd81`).
 
 Ảnh dùng chung cho báo cáo, slide và [README gốc](../../../README.md). Danh sách dưới gồm cả ảnh đã có và ảnh cần chụp.
 
@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | `public-home.png` | Trang chủ | README, báo cáo 3.8 |
 | `public-movie-detail.png` | Chi tiết phim | Báo cáo 3.8 |
-| [`public-branch-schedule.png`](public-branch-schedule.png) | Lịch chiếu theo rạp | Báo cáo 3.8, review giao diện |
+| [`public-branch-schedule.png`](public-branch-schedule.png) | Lịch chiếu theo rạp | README, báo cáo 3.8, review giao diện |
 | [`user-profile.png`](user-profile.png) | Tài khoản, hạng thành viên và ưu đãi | Review giao diện |
 | [`user-navbar-account-mobile.png`](user-navbar-account-mobile.png) | Nhóm tài khoản trong ngăn kéo điện thoại | Review giao diện |
 | `user-seat-select.png` | Chọn ghế, có ghế đang giữ và đã bán | README, báo cáo 2.3, slide 6 |

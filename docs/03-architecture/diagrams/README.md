@@ -1,14 +1,14 @@
 # Nguồn sơ đồ
 
-> Đối chiếu mã nguồn ngày 2026-11-21, commit `4319c45`.
+> Đối chiếu mã nguồn ngày 2026-11-27, nhánh `docs/update-readme` (tách từ commit `926cd81`).
 
 Sơ đồ viết bằng [Mermaid](https://mermaid.js.org/). Mỗi file `.mmd` ở đây là bản sao của một khối ` ```mermaid ` trong tài liệu, tách ra để xuất ảnh cho báo cáo và slide. GitHub và VS Code (với extension Mermaid) hiển thị trực tiếp các khối trong file `.md`.
 
 | File nguồn | Hiển thị trong | Ảnh xuất |
 | --- | --- | --- |
-| `system-context.mmd` | [03-architecture/overview.md](../overview.md#sơ-đồ-khối) | `system-context.png` |
+| `system-context.mmd` | [03-architecture/overview.md](../overview.md#sơ-đồ-khối), [README gốc](../../../README.md#kiến-trúc) | `system-context.png` |
 | `use-case.mmd` | [02-domain/overview.md](../../02-domain/overview.md#người-dùng) | `use-case.png` |
-| `booking-state.mmd` | [booking-lifecycle.md](../../02-domain/booking-lifecycle.md#booking) | `booking-state.png` |
+| `booking-state.mmd` | [booking-lifecycle.md](../../02-domain/booking-lifecycle.md#booking), [README gốc](../../../README.md#vòng-đời-đơn) | `booking-state.png` |
 | `ticket-state.mmd` | [booking-lifecycle.md](../../02-domain/booking-lifecycle.md#ticket) | `ticket-state.png` |
 | `payment-state.mmd` | [booking-lifecycle.md](../../02-domain/booking-lifecycle.md#payment) | `payment-state.png` |
 | `booking-online-sequence.mmd` | [booking-lifecycle.md](../../02-domain/booking-lifecycle.md#đặt-vé-online) | `booking-online-sequence.png` |
