@@ -3,10 +3,12 @@ package com.ltweb.backend.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ltweb.backend.dto.request.CheckInTicketRequest;
+import com.ltweb.backend.dto.response.TicketResponse;
 import com.ltweb.backend.entity.Booking;
 import com.ltweb.backend.entity.Branch;
 import com.ltweb.backend.entity.Payment;
@@ -36,6 +38,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -251,6 +254,38 @@ class TicketServiceTest {
 
     assertThat(response.getTickets().getFirst().isAlreadyCheckedIn()).isTrue();
     assertThat(ticket.getCheckedInAt()).isEqualTo(firstScan);
+  }
+
+  @Test
+  void publicSeatMapDoesNotExposeCheckInCredentials() {
+    Ticket ticket = paidTicketInBranch(1L);
+    when(ticketRepository.findByShowtimeId(3L)).thenReturn(List.of(ticket));
+    when(ticketMapper.toTicketResponse(ticket))
+        .thenReturn(
+            TicketResponse.builder()
+                .id(10L)
+                .seatId(4L)
+                .seatCode("A1")
+                .ticketStatus(TicketStatus.BOOKED)
+                .qrCode(QR)
+                .checkedInAt(now())
+                .checkedInBy(7L)
+                .checkedInByName("Staff")
+                .build());
+    @SuppressWarnings("unchecked")
+    ValueOperations<String, String> values = mock(ValueOperations.class);
+    when(redisTemplate.opsForValue()).thenReturn(values);
+    when(values.multiGet(List.of("seat_hold:3:4")))
+        .thenReturn(java.util.Arrays.asList((String) null));
+
+    TicketResponse seat = ticketService.getTicketsByShowtimeId(3L).getFirst();
+
+    assertThat(seat.getSeatCode()).isEqualTo("A1");
+    assertThat(seat.getDisplayStatus()).isEqualTo(TicketStatus.BOOKED);
+    assertThat(seat.getQrCode()).isNull();
+    assertThat(seat.getCheckedInAt()).isNull();
+    assertThat(seat.getCheckedInBy()).isNull();
+    assertThat(seat.getCheckedInByName()).isNull();
   }
 
   private Ticket scheduledTicket(java.time.LocalDateTime start, java.time.LocalDateTime end) {

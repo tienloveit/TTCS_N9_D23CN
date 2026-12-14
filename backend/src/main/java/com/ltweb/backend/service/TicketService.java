@@ -102,6 +102,7 @@ public class TicketService {
     // Bước 4: Merge trạng thái DB với Redis để tạo displayStatus
     for (int i = 0; i < tickets.size(); i++) {
       TicketResponse ticket = tickets.get(i);
+      hideCheckInDetails(ticket);
 
       // Ghế đã thanh toán thành công -> luôn BOOKED, không override
       if (ticket.getTicketStatus() == TicketStatus.BOOKED) {
@@ -123,6 +124,17 @@ public class TicketService {
     }
 
     return tickets;
+  }
+
+  /**
+   * Sơ đồ ghế mở cho cả khách chưa đăng nhập. Mã QR chứa mã đơn, mà mã đơn đủ để soát cả đơn, nên
+   * không được trả ở đây; tên và thời điểm soát vé cũng là thông tin nội bộ.
+   */
+  private static void hideCheckInDetails(TicketResponse ticket) {
+    ticket.setQrCode(null);
+    ticket.setCheckedInAt(null);
+    ticket.setCheckedInBy(null);
+    ticket.setCheckedInByName(null);
   }
 
   @Transactional(readOnly = true)

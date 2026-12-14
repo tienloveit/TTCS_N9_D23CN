@@ -1,5 +1,6 @@
 package com.ltweb.backend.dto.response;
 
+import com.ltweb.backend.enums.SeatType;
 import com.ltweb.backend.enums.TicketStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -29,6 +30,9 @@ public class TicketResponse {
   private String rowLabel;
 
   private Integer seatNumber;
+
+  /** Loại ghế (STANDARD, VIP, COUPLE) để sơ đồ ghế tô màu và chú thích đúng hạng ghế. */
+  private SeatType seatType;
 
   /**
    * Trạng thái hiển thị cho frontend, kết hợp DB + Redis seat lock. - AVAILABLE : ghế trống, có thể
