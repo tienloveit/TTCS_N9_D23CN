@@ -1,6 +1,6 @@
 # Tài liệu MoviePTIT
 
-> Đối chiếu mã nguồn ngày 2026-12-08, commit `6910d62`.
+> Đối chiếu mã nguồn ngày 2026-12-26, commit `7809a6f`.
 
 Thư mục này là nguồn tài liệu chính của dự án. Mỗi chủ đề chỉ có một file làm nguồn chính, các nơi khác chỉ đặt link tới file đó. Đầu mỗi file ghi ngày và commit đã đối chiếu. Khi sửa code làm thay đổi nội dung một file, cập nhật file đó và dòng đối chiếu trong cùng commit.
 
@@ -108,4 +108,4 @@ ADR đã viết thì không sửa nội dung. Khi đổi quyết định, viết
 
 ## File cho AI
 
-[CLAUDE.md](../CLAUDE.md) và [AGENTS.md](../AGENTS.md) ở gốc, trong [backend/](../backend/CLAUDE.md) và [frontend/](../frontend/CLAUDE.md) chỉ giữ lệnh, quy tắc bắt buộc và bản đồ điểm vào. Nghiệp vụ và quy trình nằm trong `docs/`.
+[AGENTS.md](../AGENTS.md) ở thư mục gốc tập hợp lệnh, quy tắc bắt buộc và bản đồ điểm vào cho [backend](../AGENTS.md#backend) và [frontend](../AGENTS.md#frontend). [CLAUDE.md](../CLAUDE.md) cùng thư mục nạp hướng dẫn này cho Claude Code. Nghiệp vụ và quy trình nằm trong `docs/`.
