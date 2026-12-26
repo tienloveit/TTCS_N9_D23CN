@@ -17,6 +17,7 @@ public interface TicketMapper {
   @Mapping(target = "seatId", source = "seat.id")
   @Mapping(target = "rowLabel", source = "seat.rowLabel")
   @Mapping(target = "seatNumber", source = "seat.seatNumber")
+  @Mapping(target = "seatType", source = "seat.seatType")
   @Mapping(target = "showtimeId", source = "showtime.id")
   @Mapping(target = "bookingId", ignore = true)
   @Mapping(target = "checkedInBy", source = "checkedInBy.id")

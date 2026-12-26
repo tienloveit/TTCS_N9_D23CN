@@ -18,6 +18,10 @@ import { MAX_FOOD_QUANTITY } from '../../utils/bookingLimits';
 // Khớp message của ErrorCode.SHOWTIME_NOT_FOUND ở backend.
 const SHOWTIME_UNAVAILABLE_MESSAGE = 'Showtime does not exist';
 
+// Nhãn của SeatType (backend trả trong ticket.seatType).
+const SEAT_TYPE_LABEL = { STANDARD: 'Ghế thường', VIP: 'Ghế VIP', COUPLE: 'Ghế đôi' };
+const seatTypeLabel = (ticket) => SEAT_TYPE_LABEL[ticket.seatType] || SEAT_TYPE_LABEL.STANDARD;
+
 export default function SeatSelectPage() {
   const { showtimeId } = useParams();
   const navigate = useNavigate();
@@ -247,7 +251,7 @@ export default function SeatSelectPage() {
   const seatTierPricing = useMemo(() => {
     const map = new Map();
     tickets.forEach((t) => {
-      const label = t.seatType || 'Ghế thường';
+      const label = seatTypeLabel(t);
       if (!map.has(label) && t.price != null) {
         map.set(label, Number(t.price));
       }
@@ -311,7 +315,7 @@ export default function SeatSelectPage() {
   const seatGroups = useMemo(() => {
     const groups = {};
     selectedTicketObjects.forEach((t) => {
-      const type = t.seatType || 'Ghế thường';
+      const type = seatTypeLabel(t);
       if (!groups[type]) groups[type] = { seats: [], price: Number(t.price || 0) };
       groups[type].seats.push(t.seatCode || `${t.rowLabel || '?'}${t.seatNumber || ''}`);
     });
