@@ -1,6 +1,6 @@
 # MoviePTIT — Hệ thống đặt vé xem phim
 
-> Đối chiếu mã nguồn ngày 2026-11-27, nhánh `docs/update-readme` (tách từ commit `926cd81`).
+> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
 
 MoviePTIT là hệ thống đặt vé cho chuỗi rạp nhiều chi nhánh. Khách đặt vé trên website, nhân viên bán vé và soát vé tại quầy, còn quản lý chi nhánh và quản trị viên điều hành suất chiếu, hoàn tiền, khuyến mãi và báo cáo trong khu quản trị. Một ghế có thể được bán ở cả website lẫn quầy, nên hệ thống phải bảo đảm ghế không bị bán hai lần, tiền thu khớp với vé đã xuất và mỗi chi nhánh chỉ thao tác trên dữ liệu của mình.
 
@@ -287,7 +287,7 @@ TTCS_N9_D23CN/
 ├── docs/                          Tài liệu dự án
 ├── .github/                       CI frontend, mẫu mô tả pull request
 ├── .claude/, .codex/, .agents/    Hook, rule và skill cho AI agent
-└── AGENTS.md, CLAUDE.md           Lệnh, quy tắc bắt buộc và bản đồ code cho AI agent
+└── AGENTS.md                      Lệnh, quy tắc bắt buộc và bản đồ code cho AI agent
 ```
 
 Lệnh Maven chạy trong `backend/`, lệnh npm chạy trong `frontend/`.

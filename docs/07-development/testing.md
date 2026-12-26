@@ -1,6 +1,6 @@
 # Kiểm thử
 
-> Đối chiếu mã nguồn ngày 2026-11-25, commit `95aefaa`.
+> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
 
 ## Lệnh
 
@@ -12,6 +12,7 @@
 | Chạy một class | `.\mvnw.cmd "-Dtest=JwtSecurityTest" test` | `sh ./mvnw -Dtest=JwtSecurityTest test` |
 | Chạy một method | `.\mvnw.cmd "-Dtest=BookingCheckoutRulesTest#customerCannotHoldMoreThanTheConfiguredNumberOfPendingBookings" test` | tương tự, bỏ dấu ngoặc kép |
 | Compile nhanh | `.\mvnw.cmd -q -DskipTests compile` | |
+| Đóng gói, giảm log | `.\mvnw.cmd -q -DskipTests package` | `sh ./mvnw -q -DskipTests package` |
 | Kiểm tra, sửa định dạng | `.\mvnw.cmd spotless:check`, `spotless:apply` | |
 | Tách thư mục build khỏi IDE | `.\mvnw.cmd "-Dbackend.build.directory=target/verification" test` | |
 
@@ -20,7 +21,8 @@ Toàn bộ test không cần MySQL hay Redis đang chạy, trừ `PaymentPersist
 ### Frontend (trong `frontend/`)
 
 ```powershell
-npm run lint                                        # ESLint và kiểm tra token màu
+npm run lint                                        # ESLint, token màu và luật vận hành
+npm run lint:ops                                    # chỉ kiểm tra JSX và CSS vận hành
 npm run build                                       # Build production
 node --experimental-vm-modules --test tests/*.test.mjs
 ```
@@ -41,10 +43,11 @@ Test nằm ở `backend/src/test/java/com/ltweb/backend/service/`. `BackendServi
 
 | Nhóm | Test |
 | --- | --- |
-| Bảo mật, JWT | `JwtSecurityTest` (phân loại token, logout, refresh đồng thời và dùng lại, tài khoản khóa, chữ ký sai, claim thiếu), `ClockedJwtServiceTest`, `SensitiveApiSecurityTest` (chuỗi filter thật bằng MockMvc: 401, 403, route công khai, OAuth2, điều kiện cleanup), `VnpayManagementSecurityTest`, `UserProfileSecurityTest`, `PromotionCorsTest`, `PasswordRecoveryServiceTest` |
+| Bảo mật, JWT | `JwtSecurityTest` (phân loại token, logout, refresh đồng thời và dùng lại, tài khoản khóa, chữ ký sai, claim thiếu), `ClockedJwtServiceTest`, `SensitiveApiSecurityTest` (chuỗi filter thật bằng MockMvc: 401, 403, route công khai, OAuth2, điều kiện cleanup), `VnpayManagementSecurityTest`, `UserProfileSecurityTest`, `PromotionCorsTest`, `RoleCheckPlacementTest`, `StompInboundGuardTest` |
 | Đặt vé | `BookingCheckoutRulesTest` (giữ, trả, đổi lượt khuyến mãi; giới hạn đơn chờ; hạn bán online và tại quầy; giữ ghế Redis cho đơn quầy chưa trả tiền; định dạng mã đơn; giới hạn bắp nước), `BookingTicketLimitTest`, `BookingPricingServiceTest`, `BookingTransactionEffectsTest`, `BookingCleanupJobTest` (mỗi đơn một transaction), `BookingServiceWiringTest`, `StaffCustomerServiceTest`, `FoodStockServiceTest`, `FoodAvailabilityTest` |
 | Thanh toán, hoàn tiền | `VnpayPaymentTest` (gồm thanh toán trễ), `BookingServicePaymentTest`, `BookingRefundFlowTest` (commit trước khi gọi cổng, timeout rồi truy vấn, chống gửi trùng, lỗi commit, tiền mặt), `VnpayRefundGatewayTest` (chữ ký, đối chiếu giao dịch, phản hồi không rõ kết quả), `RefundDecisionResponseTest`, `BookingServiceRefundTest`, `BookingRefundDeadlineTest`, `CounterRefundRequestTest` |
-| Vé, check-in | `TicketServiceTest`, `TicketCheckInMappingTest` |
+| Tạo tài khoản, OTP | `CreateUserRequestValidationTest`, `OTPServiceTest`, `PasswordRecoveryServiceTest` |
+| Vé, check-in | `TicketServiceTest` (ẩn thông tin soát vé trên sơ đồ công khai), `TicketMappingTest` (loại ghế), `TicketCheckInMappingTest`, `TicketQrCodeTest` |
 | Danh mục | `ShowtimePricingTest`, `SeatLayoutConstraintsTest`, `BranchRoomConstraintsTest`, `ScreeningTechnologyTest`, `MovieEditorTest`, `MovieMetadataTest`, `MovieVisibilityJsonTest` |
 | Báo cáo, tìm kiếm | `ReportQueryScopingTest`, `StaffOperationsServiceTest`, `BookingSearchServiceTest`, `BookingQueriesDatabaseTest` (truy vấn báo cáo và tìm đơn trên H2 chế độ MySQL) |
 | Dữ liệu, schema | `RepositoryQueryValidationTest` (kiểm tra mọi JPQL trong `@Query` mà không cần MySQL), `DataIntegrityRulesTest`, `PrimaryKeyMappingTest`, `PaymentMappingTest`, `DataSeederPrimaryKeyTest`, `DemoSeedConfigurationTest`, `BackendPoliciesTest` |
@@ -81,6 +84,8 @@ Flyway tự migrate bản sao khi test khởi động. Không trỏ biến này 
 | `bookingManagement.test.mjs` | Duyệt hoàn chỉ báo thành công khi `REFUNDED` |
 | `cinemaTime.test.mjs` | Giờ rạp không phụ thuộc múi giờ máy |
 | `profile.test.mjs` | Form hồ sơ gửi `dob`, không gửi trường quản trị |
+| `accountTabs.test.mjs`, `passwordSection.test.mjs`, `membership.test.mjs`, `promotionView.test.mjs` | Các tab tài khoản, đổi mật khẩu, hạng thành viên và hiển thị ưu đãi |
+| `movieCatalog.test.mjs`, `scheduleModel.test.mjs`, `branchScope.test.mjs` | Danh mục phim, lịch chiếu và phạm vi chi nhánh |
 | `useModalDialog.test.mjs` | Esc, modal lồng nhau, click nền |
 | `opsRules.test.mjs` | Luật khu vận hành: class cũ, inline style, svg, emoji, chữ giao diện, import, mã hex trong JSX; tiền tố `o-`, `!important`, `@layer`, `box-shadow`, `font-family` trong CSS |
 | `opsGuard.test.mjs` | Hook `ops-guard.mjs`: báo vi phạm với exit 2, không chặn khi input hỏng, file ngoài phạm vi vận hành hoặc file đã xoá |
@@ -90,7 +95,9 @@ Flyway tự migrate bản sao khi test khởi động. Không trỏ biến này 
 
 `componentHarness.mjs` là bộ dựng component dùng chung. Nó giả lập `useState` theo thứ tự khai báo, nên component được test phải thêm state mới ở cuối.
 
-Mốc đối chiếu frontend ngày 2026-11-25 có 44 test đạt, kể cả khi chạy với `TZ=UTC`. Mốc backend ngày 2026-11-21 có 268 test, 0 lỗi và 6 test bỏ qua khi chưa cấu hình bản sao MySQL cho `PaymentPersistenceIntegrationTest`.
+### Công cụ hỗ trợ Codex
+
+Kiểm tra [ghi chú theo nhánh](codex-context.md#hook-tùy-chọn) riêng từ gốc bằng `node --test .codex/context.test.mjs`. Khi bàn giao, ghi lại lệnh đã chạy, số test đạt, lỗi và các test bỏ qua trên đúng phiên bản đang làm.
 
 ## Phần kiểm thử tay
 
