@@ -1,6 +1,6 @@
 # Tổng quan kiến trúc
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
 
 MoviePTIT gồm một SPA React và một ứng dụng Spring Boot. Hai phần chạy độc lập, nói chuyện qua REST và WebSocket. Backend là nơi duy nhất quyết định quyền, giá, trạng thái ghế và tiền.
 
@@ -75,6 +75,7 @@ flowchart LR
 | `auth:access:revoked:{jti}` | `1` | Tới khi access token hết hạn (30 phút) | Danh sách access token đã đăng xuất. |
 | `otp:code:{email}` | OTP 6 chữ số | 5 phút | Quên mật khẩu. |
 | `otp:limit:{email}` | Bộ đếm | 1 phút, đặt lại sau mỗi lần tăng | Từ chối khi vượt 5 lần gửi OTP. |
+| `otp:attempts:{email}` | Số lần nhập sai | 5 phút, đặt lại sau mỗi lần tăng | [Giới hạn xác minh mã](../06-integrations/email.md#otp) khi đặt lại mật khẩu. |
 | `seat_hold:{showtimeId}:{seatId}` | Mã đơn đang giữ | `booking.holdMinutes` (mặc định 6 phút) | Giữ ghế. Chỉ đơn sở hữu mới xóa được. Xem [ADR-0002](../08-decisions/0002-seat-hold-redis-and-db-lock.md). |
 
 Ứng dụng không dùng Redis làm cache (không có `@EnableCaching` hay `@Cacheable`). Mất dữ liệu Redis làm mọi người phải đăng nhập lại và mất khóa giữ ghế đang có. DB vẫn giữ trạng thái `HOLDING` của vé cho tới khi job dọn đơn hết hạn.

@@ -1,6 +1,6 @@
 # Tài liệu MoviePTIT
 
-> Đối chiếu mã nguồn ngày 2026-12-26, commit `7809a6f`.
+> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
 
 Thư mục này là nguồn tài liệu chính của dự án. Mỗi chủ đề chỉ có một file làm nguồn chính, các nơi khác chỉ đặt link tới file đó. Đầu mỗi file ghi ngày và commit đã đối chiếu. Khi sửa code làm thay đổi nội dung một file, cập nhật file đó và dòng đối chiếu trong cùng commit.
 
@@ -76,6 +76,7 @@ Thư mục này là nguồn tài liệu chính của dự án. Mỗi chủ đề
 | File | Trả lời câu hỏi |
 | --- | --- |
 | [coding-conventions.md](07-development/coding-conventions.md) | Viết code theo chuẩn nào? |
+| [codex-context.md](07-development/codex-context.md) | Lưu tiến độ và tiếp tục công việc trong một phiên Codex mới thế nào? |
 | [git-workflow.md](07-development/git-workflow.md) | Làm việc với Git thế nào? |
 | [testing.md](07-development/testing.md) | Kiểm tra code bằng cách nào? |
 | [how-to/add-endpoint.md](07-development/how-to/add-endpoint.md) | Thêm một API mới cần những bước nào? |
@@ -108,4 +109,4 @@ ADR đã viết thì không sửa nội dung. Khi đổi quyết định, viết
 
 ## File cho AI
 
-[AGENTS.md](../AGENTS.md) ở thư mục gốc tập hợp lệnh, quy tắc bắt buộc và bản đồ điểm vào cho [backend](../AGENTS.md#backend) và [frontend](../AGENTS.md#frontend). [CLAUDE.md](../CLAUDE.md) cùng thư mục nạp hướng dẫn này cho Claude Code. Nghiệp vụ và quy trình nằm trong `docs/`.
+[AGENTS.md](../AGENTS.md) ở thư mục gốc tập hợp lệnh, quy tắc bắt buộc và bản đồ điểm vào cho [backend](../AGENTS.md#backend) và [frontend](../AGENTS.md#frontend). Xem [cách giữ ngữ cảnh](07-development/codex-context.md) để bàn giao công việc giữa các phiên.

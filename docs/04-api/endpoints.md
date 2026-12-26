@@ -1,6 +1,6 @@
 # Danh sách endpoint
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
 
 Đường dẫn tính từ `http://localhost:8081/api`. Quy ước phản hồi, lỗi và phân trang ở [conventions.md](conventions.md). Dự án chưa có Swagger/OpenAPI, nên file này là danh mục chính.
 
@@ -14,6 +14,8 @@ Cột **Client** là hàm trong [frontend/src/api/index.js](../../frontend/src/a
 
 ## Xác thực và tài khoản
 
+`POST /sign-up`, `POST /users` và đường dẫn cũ `POST /user` dùng chung [CreateUserRequest](../../backend/src/main/java/com/ltweb/backend/dto/request/CreateUserRequest.java). `username` và `password` không được trống, mật khẩu dài tối thiểu 6 ký tự. DTO kiểm tra định dạng `email` bằng `@Email`. Nếu truyền `gender` khác `null` thì dùng `MALE`, `FEMALE` hoặc `OTHER`.
+
 | Method | Path | Quyền | Mô tả | Client |
 | --- | --- | --- | --- | --- |
 | POST | `/auth/login` | Công khai | `{username, password}` → `{accessToken, refreshToken}` | `authApi.login` |
@@ -21,7 +23,7 @@ Cột **Client** là hàm trong [frontend/src/api/index.js](../../frontend/src/a
 | POST | `/auth/logout` | Công khai | `{accessToken, refreshToken}`. Luôn trả 200. | `authApi.logout` |
 | POST | `/auth/change-password` | Đăng nhập | `{currentPassword, newPassword}` | `authApi.changePassword` |
 | POST | `/auth/forgot-password` | Công khai | `{email}`. Gửi OTP 6 chữ số, hiệu lực 5 phút. | `authApi.forgotPassword` |
-| POST | `/auth/reset-password` | Công khai | `{email, otp, newPassword}` (nhận cả `OTP`) | `authApi.resetPassword` |
+| POST | `/auth/reset-password` | Công khai | `{email, otp, newPassword}` (nhận cả `OTP`). Mã bị hủy sau 5 lần nhập sai. Xem [giới hạn OTP](../06-integrations/email.md#otp). | `authApi.resetPassword` |
 | GET | `/oauth2/authorization/google` | Công khai | Trình duyệt mở để bắt đầu đăng nhập Google | `authApi.getGoogleLoginUrl` |
 | GET | `/login/oauth2/code/google` | Công khai | Google gọi lại, backend chuyển về frontend kèm token | — |
 | POST | `/sign-up` | Công khai | Đăng ký tài khoản USER | `userApi.register` |
@@ -79,7 +81,7 @@ Cột **Client** là hàm trong [frontend/src/api/index.js](../../frontend/src/a
 | POST | `/showtime` | ADMIN, MANAGER (CN) | `{roomId, movieId, startTime, endTime, status, screeningFormat, ticketPrice}`. Tạo sẵn vé cho mọi ghế. | `showtimeApi.create` |
 | PUT | `/showtime/{id}` | ADMIN, MANAGER (CN) | Đổi giá chỉ khi chưa có vé giữ hoặc đã bán | `showtimeApi.update` |
 | DELETE | `/showtime/{id}` | ADMIN | Chỉ khi chưa có đơn | `showtimeApi.delete` |
-| GET | `/ticket/showtime/{showtimeId}` | Công khai. STAFF/MANAGER: (CN) | Sơ đồ ghế của suất, có `displayStatus` gộp từ DB và Redis | `ticketApi.getByShowtimeId` |
+| GET | `/ticket/showtime/{showtimeId}` | Công khai. STAFF/MANAGER (CN) | [Sơ đồ ghế](../../backend/src/main/java/com/ltweb/backend/service/TicketService.java) có `seatType` (`STANDARD`, `VIP`, `COUPLE`) và `displayStatus` gộp từ DB và Redis. Riêng luồng này đặt `qrCode`, `checkedInAt`, `checkedInBy` và `checkedInByName` về `null`. | `ticketApi.getByShowtimeId` |
 | GET | `/ticket/{id}` | Chủ vé, STAFF/MANAGER (CN), ADMIN | | `ticketApi.getById` |
 | GET | `/ticket` | ADMIN | Mọi vé | `ticketApi.getAll` |
 | PUT, DELETE | `/ticket/{id}` | ADMIN | | `ticketApi.update` |

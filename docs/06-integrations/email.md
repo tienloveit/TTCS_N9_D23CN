@@ -1,6 +1,6 @@
 # Gửi email
 
-> Đối chiếu mã nguồn ngày 2026-11-21, commit `4319c45`.
+> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
 
 Backend gửi mail qua Gmail SMTP bằng Spring Mail (`JavaMailSender`). Mọi nội dung nằm trong [EmailService.java](../../backend/src/main/java/com/ltweb/backend/service/EmailService.java).
 
@@ -32,6 +32,7 @@ Cấu hình cố định trong `application.yaml`: `smtp.gmail.com`, cổng 587,
 
 - Sinh bằng `SecureRandom`, lưu ở Redis `otp:code:{email}` với TTL 5 phút. Đặt lại mật khẩu thành công thì xóa OTP.
 - Bộ đếm `otp:limit:{email}` tăng mỗi lần gửi, TTL được đặt lại 1 phút sau mỗi lần tăng. Vượt 5 lần trả 429 `OTP_RATE_LIMIT`, nên người dùng phải ngừng gửi 1 phút mới thử lại được.
+- Khi mã còn tồn tại, [OTPService.checkOTP](../../backend/src/main/java/com/ltweb/backend/service/OTPService.java) đếm lần **nhập sai** riêng trong `otp:attempts:{email}`. Mỗi lần sai đặt lại TTL của bộ đếm về 5 phút, không gia hạn mã. Sai lần thứ 5 thì xóa mã và bộ đếm. Khi cấp mã mới hoặc đặt lại mật khẩu thành công, bộ đếm này cũng được xóa.
 - Email không tồn tại trả `USER_NOT_FOUND`. Gửi SMTP lỗi trả 500 `INTERNAL_ERROR` và ghi log.
 
 ### Vé điện tử

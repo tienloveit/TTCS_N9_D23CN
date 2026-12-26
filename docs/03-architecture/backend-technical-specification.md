@@ -2,6 +2,8 @@
 **Enterprise Software Design Description & Backend Technical Specification (SDD / TDD — Full Edition)**
 
 > Đối chiếu mã nguồn ngày 2026-12-08, commit `6910d62`.
+>
+> Cập nhật ngày 2026-12-26 tại `eeba5b0`. Sau mốc đặc tả, dự án đã bổ sung kiểm tra dữ liệu tạo tài khoản, giới hạn nhập sai OTP và ẩn thông tin soát vé trên sơ đồ ghế. Xem [hợp đồng API hiện hành](../04-api/endpoints.md) và [cách xác minh OTP](../06-integrations/email.md#otp). Đối chiếu lại các nhận định rủi ro và danh sách test ở cuối tài liệu với mã trên nhánh đang làm.
 
 ---
 
