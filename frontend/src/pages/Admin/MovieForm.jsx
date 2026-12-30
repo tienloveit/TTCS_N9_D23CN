@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { toast } from 'react-toastify';
-import axiosClient, { API_BASE_URL } from '../../api/axiosClient';
+import { movieApi } from '../../api';
+import { API_BASE_URL } from '../../api/axiosClient';
 import { CalendarIcon, FilmIcon, ImageFileIcon, PlusIcon } from '../../components/Common/CinemaIcons';
 import { AGE_RATINGS } from '../../utils/ageRatings';
 import { Checkbox, ChoiceCards, Field, OpsButton, OpsDialog, Select, Textarea, TextInput } from '../../components/Ops';
 
-const mediaUrl = (url) => url?.startsWith('/movie/media/') ? `${API_BASE_URL}${url}` : url;
+const mediaUrl = (url) => (url?.startsWith('/v1/movies/media/') || url?.startsWith('/movie/media/')) ? `${API_BASE_URL}${url}` : url;
 
 function ImageUpload({ label, name, value, required, onChange, onBusy }) {
   const [uploading, setUploading] = useState(false);
@@ -24,7 +25,7 @@ function ImageUpload({ label, name, value, required, onChange, onBusy }) {
     try {
       const data = new FormData();
       data.append('file', file);
-      const response = await axiosClient.post('/movie/media', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const response = await movieApi.uploadMedia(data);
       onChange(name, mediaUrl(response.data.result));
     } catch (err) {
       setError(err.response?.data?.message || 'Không tải được ảnh. Vui lòng thử lại.');

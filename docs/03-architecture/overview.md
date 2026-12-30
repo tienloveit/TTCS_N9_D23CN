@@ -1,6 +1,6 @@
 # Tổng quan kiến trúc
 
-> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 MoviePTIT gồm một SPA React và một ứng dụng Spring Boot. Hai phần chạy độc lập, nói chuyện qua REST và WebSocket. Backend là nơi duy nhất quyết định quyền, giá, trạng thái ghế và tiền.
 
@@ -59,7 +59,7 @@ flowchart LR
 
 | Từ → tới | Giao thức | Điểm vào |
 | --- | --- | --- |
-| SPA → backend | HTTP JSON, header `Authorization: Bearer <access token>` | `${VITE_API_BASE_URL}`, mặc định `http://localhost:8081/api`. Không có proxy Vite, backend bật CORS. Xem [conventions.md](../04-api/conventions.md). |
+| SPA → backend | HTTP JSON, header `Authorization: Bearer <access token>` | `${VITE_API_BASE_URL}/v1`, mặc định `http://localhost:8081/api/v1`. Không có proxy Vite, backend bật CORS. Xem [conventions.md](../04-api/conventions.md). |
 | Backend → SPA | STOMP qua SockJS | Endpoint `/api/ws`, topic `/topic/showtime/{showtimeId}/seats`. Xem [realtime.md](../04-api/realtime.md). |
 | VNPay → backend | HTTP GET, tham số có chữ ký | `/api/v1/vnpay/ipn` |
 | VNPay → SPA → backend | Chuyển trang, rồi SPA gửi lại query string | `/payment/vnpay-return` → `/api/v1/vnpay/return` |

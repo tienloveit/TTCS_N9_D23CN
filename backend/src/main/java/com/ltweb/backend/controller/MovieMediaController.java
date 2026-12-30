@@ -17,14 +17,12 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/movie/media")
 public class MovieMediaController {
   private final Path directory;
 
@@ -33,7 +31,7 @@ public class MovieMediaController {
     this.directory = Path.of(directory).toAbsolutePath().normalize();
   }
 
-  @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @PostMapping(path = "/v1/movies/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
   public ApiResponse<String> upload(@RequestParam("file") MultipartFile file) throws IOException {
     if (file.isEmpty() || file.getSize() > 5 * 1024 * 1024) {
@@ -45,11 +43,12 @@ public class MovieMediaController {
     String filename = UUID.randomUUID() + "." + extension;
     Files.write(directory.resolve(filename), bytes);
     ApiResponse<String> response = new ApiResponse<>();
-    response.setResult("/movie/media/" + filename);
+    response.setResult("/v1/movies/media/" + filename);
     return response;
   }
 
-  @GetMapping("/{filename}")
+  // Existing movie records may still link to the original upload URL.
+  @GetMapping({"/v1/movies/media/{filename}", "/movie/media/{filename}"})
   public ResponseEntity<Resource> image(@PathVariable String filename) {
     if (!filename.matches("[a-f0-9-]{36}\\.(jpg|png|webp)")) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);

@@ -6,8 +6,8 @@ import static org.mockito.Mockito.*;
 
 import com.ltweb.backend.config.VnpayProperties;
 import com.ltweb.backend.dto.request.CreateVnpayRequest;
-import com.ltweb.backend.dto.request.QueryRequest;
-import com.ltweb.backend.dto.request.RefundRequest;
+import com.ltweb.backend.dto.request.VnpayTransactionQueryRequest;
+import com.ltweb.backend.dto.request.VnpayRefundRequest;
 import com.ltweb.backend.entity.*;
 import com.ltweb.backend.enums.*;
 import com.ltweb.backend.exception.AppException;
@@ -164,10 +164,10 @@ class VnpayManagementSecurityTest {
 
   @Test
   void refundPayloadAndSignatureUseStoredTransactionAndAuthenticatedOperator() {
-    RefundRequest request = refund();
+    VnpayRefundRequest request = refund();
     request.setOrderId("BK-SECURITY");
     request.setUser("forged-admin");
-    request.setTransDate("19000101000000");
+    request.setTransactionDate("19000101000000");
     service.refund(request, new MockHttpServletRequest());
     Map<String, String> payload = sentPayload();
     assertThat(payload)
@@ -206,9 +206,9 @@ class VnpayManagementSecurityTest {
     operator.setRole(UserRole.ADMIN);
     operator.setBranchId(99L);
     authenticate(UserRole.ADMIN);
-    QueryRequest request = query();
+    VnpayTransactionQueryRequest request = query();
     request.setOrderId("BK-SECURITY");
-    request.setTransDate("19000101000000");
+    request.setTransactionDate("19000101000000");
     service.queryDr(request, new MockHttpServletRequest());
     assertThat(sentPayload())
         .containsEntry("vnp_TxnRef", "17")
@@ -283,7 +283,7 @@ class VnpayManagementSecurityTest {
 
   @Test
   void mismatchedAmountOrPartialRefundIsRejectedInsteadOfChangingTheRequestedAmount() {
-    RefundRequest request = refund();
+    VnpayRefundRequest request = refund();
     request.setAmount(1L);
     assertThatThrownBy(() -> service.refund(request, new MockHttpServletRequest()))
         .isInstanceOf(AppException.class)
@@ -295,7 +295,7 @@ class VnpayManagementSecurityTest {
         .extracting("errorCode")
         .isEqualTo(ErrorCode.VALIDATION_ERROR);
     request.setAmount(125000L);
-    request.setTrantype("03");
+    request.setTransactionType("03");
     assertThatThrownBy(() -> service.refund(request, new MockHttpServletRequest()))
         .isInstanceOf(AppException.class)
         .extracting("errorCode")
@@ -303,20 +303,20 @@ class VnpayManagementSecurityTest {
     verifyNoInteractions(http);
   }
 
-  private RefundRequest refund() {
-    RefundRequest request = new RefundRequest();
+  private VnpayRefundRequest refund() {
+    VnpayRefundRequest request = new VnpayRefundRequest();
     request.setOrderId("17");
-    request.setTrantype("02");
+    request.setTransactionType("02");
     request.setAmount(125000L);
-    request.setTransDate("20261112102030");
+    request.setTransactionDate("20261112102030");
     request.setUser("operator");
     return request;
   }
 
-  private QueryRequest query() {
-    QueryRequest request = new QueryRequest();
+  private VnpayTransactionQueryRequest query() {
+    VnpayTransactionQueryRequest request = new VnpayTransactionQueryRequest();
     request.setOrderId("17");
-    request.setTransDate("20261112102030");
+    request.setTransactionDate("20261112102030");
     return request;
   }
 

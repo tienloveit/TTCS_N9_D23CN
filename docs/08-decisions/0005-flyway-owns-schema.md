@@ -1,14 +1,14 @@
 # ADR-0005: Flyway quản lý schema, Hibernate chỉ kiểm tra
 
-> Đối chiếu mã nguồn ngày 2026-11-21, commit `4319c45`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 - **Trạng thái:** Chấp nhận
 - **Ngày:** 2026-11-21 (ghi lại quyết định áp dụng ở commit `e8f0323`, 2026-11-20)
-- **Liên quan:** `db/migration/V1` tới `V7`, `backend/migrations/`, `application.yaml`; [migrations.md](../05-database/migrations.md)
+- **Liên quan:** `db/migration/V1` tới `V7`, `application.yaml`; [migrations.md](../05-database/migrations.md)
 
 ## Bối cảnh
 
-Trước đây schema thay đổi theo nhiều cách cùng lúc: `ddl-auto: update` của Hibernate, script SQL chạy tay trong `backend/migrations/` theo thứ tự ghi trong tài liệu, và code sửa cột lúc khởi động (`BackendApplication`, `DataSeedService` tự `ALTER` cột `bookings.status`, `users.role`). Mỗi máy thành viên có một schema hơi khác, Hibernate tạo ràng buộc với tên ngẫu nhiên, và không biết một database đang ở phiên bản nào.
+Trước đây schema thay đổi theo nhiều cách cùng lúc: `ddl-auto: update` của Hibernate, script SQL chạy tay theo thứ tự ghi trong tài liệu, và code sửa cột lúc khởi động (`BackendApplication`, `DataSeedService` tự `ALTER` cột `bookings.status`, `users.role`). Mỗi máy thành viên có một schema hơi khác, Hibernate tạo ràng buộc với tên ngẫu nhiên, và không biết một database đang ở phiên bản nào.
 
 ## Quyết định
 
@@ -16,7 +16,7 @@ Trước đây schema thay đổi theo nhiều cách cùng lúc: `ddl-auto: upda
 - `V1__baseline_schema.sql` mô tả toàn bộ schema cho database rỗng, với tên ràng buộc và index trùng `@Table` của entity.
 - Database đã có bảng từ trước được đánh mốc V1 (`baseline-on-migrate`), rồi `V2__legacy_catch_up.sql` đưa về đúng V1. V2 kiểm tra trước mỗi thay đổi nên không làm gì trên database tạo từ V1.
 - Hibernate chạy `ddl-auto: validate`: backend dừng nếu entity lệch schema.
-- Xóa code sửa schema lúc chạy. Script `20261111_*` chỉ còn cho database rất cũ, chạy trước Flyway.
+- Xóa code sửa schema lúc chạy. Các script dùng trước Flyway được lưu trong lịch sử Git. Xem [database rất cũ](../05-database/migrations.md#database-rất-cũ).
 - File đã phát hành không được sửa.
 
 ## Phương án đã cân nhắc

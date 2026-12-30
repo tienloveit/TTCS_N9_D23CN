@@ -7,12 +7,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/v1/cleanup")
+@RequestMapping("/v1/admin/demo-data")
 @RequiredArgsConstructor
 @Profile("dev & !prod")
 @ConditionalOnProperty(name = "app.maintenance.cleanup-enabled", havingValue = "true")
@@ -22,8 +22,8 @@ public class CleanupController {
   private final JdbcTemplate jdbcTemplate;
   private final DataSeedService dataSeedService;
 
-  @DeleteMapping("/database")
-  public ApiResponse<String> cleanupDatabase() {
+  @PostMapping("/reset")
+  public ApiResponse<String> resetDemoData() {
     jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 0");
 
     String[] tables = {

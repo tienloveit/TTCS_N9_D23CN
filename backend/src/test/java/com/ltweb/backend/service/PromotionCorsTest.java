@@ -15,12 +15,12 @@ import org.springframework.web.filter.CorsFilter;
 
 class PromotionCorsTest {
   @Test
-  void browserPreflightAllowsAuthenticatedPatchFromFrontend() throws Exception {
+  void browserPreflightAllowsAuthenticatedPutFromFrontend() throws Exception {
     var config = new SecurityConfig(null, null, null, null, null);
     ReflectionTestUtils.setField(config, "allowedOrigins", defaultAllowedOrigins());
-    var request = new MockHttpServletRequest("OPTIONS", "/api/booking/5/apply-promotion");
+    var request = new MockHttpServletRequest("OPTIONS", "/api/v1/bookings/5/promotion");
     request.addHeader("Origin", "http://localhost:5173");
-    request.addHeader("Access-Control-Request-Method", "PATCH");
+    request.addHeader("Access-Control-Request-Method", "PUT");
     request.addHeader("Access-Control-Request-Headers", "authorization,content-type");
     var response = new MockHttpServletResponse();
     new CorsFilter(config.corsConfigurationSource())
@@ -33,7 +33,7 @@ class PromotionCorsTest {
     assertThat(response.getStatus()).isEqualTo(200);
     assertThat(response.getHeader("Access-Control-Allow-Origin"))
         .isEqualTo("http://localhost:5173");
-    assertThat(response.getHeader("Access-Control-Allow-Methods")).contains("PATCH");
+    assertThat(response.getHeader("Access-Control-Allow-Methods")).contains("PUT");
     assertThat(response.getHeader("Access-Control-Allow-Headers"))
         .containsIgnoringCase("authorization")
         .containsIgnoringCase("content-type");

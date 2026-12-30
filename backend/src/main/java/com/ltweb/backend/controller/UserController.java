@@ -3,6 +3,7 @@ package com.ltweb.backend.controller;
 import com.ltweb.backend.dto.request.CreateUserRequest;
 import com.ltweb.backend.dto.request.UpdateProfileRequest;
 import com.ltweb.backend.dto.request.UpdateUserRequest;
+import com.ltweb.backend.dto.request.UpdateUserStatusRequest;
 import com.ltweb.backend.dto.response.ApiResponse;
 import com.ltweb.backend.dto.response.PageResponse;
 import com.ltweb.backend.dto.response.UserResponse;
@@ -16,19 +17,22 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController()
+@RestController
+@RequestMapping("/v1")
 @RequiredArgsConstructor
 public class UserController {
   private final UserService userService;
 
-  @PostMapping("/sign-up")
+  @PostMapping("/auth/register")
   public ApiResponse<UserResponse> createUser(
       @RequestBody @Valid CreateUserRequest createUserRequest) {
     ApiResponse<UserResponse> apiResponse = new ApiResponse<>();
@@ -37,7 +41,7 @@ public class UserController {
     return apiResponse;
   }
 
-  @PostMapping({"/users", "/user"})
+  @PostMapping("/users")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<UserResponse> createUserByAdmin(
       @RequestBody @Valid CreateUserRequest createUserRequest) {
@@ -92,24 +96,24 @@ public class UserController {
     return apiResponse;
   }
 
-  @PutMapping("/users/{id}/status")
+  @PatchMapping("/users/{id}/status")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<UserResponse> updateUserStatus(
-      @PathVariable Long id, @RequestParam com.ltweb.backend.enums.UserStatus status) {
+      @PathVariable Long id, @RequestBody @Valid UpdateUserStatusRequest request) {
     ApiResponse<UserResponse> apiResponse = new ApiResponse<>();
     apiResponse.setMessage("User status has been updated!");
-    apiResponse.setResult(userService.updateUserStatus(id, status));
+    apiResponse.setResult(userService.updateUserStatus(id, request.status()));
     return apiResponse;
   }
 
-  @GetMapping("/my-info")
+  @GetMapping("/users/me")
   public ApiResponse<UserResponse> getMyInfo() {
     ApiResponse<UserResponse> apiResponse = new ApiResponse<>();
     apiResponse.setResult(userService.getMyInfo());
     return apiResponse;
   }
 
-  @PutMapping("/my-info")
+  @PatchMapping("/users/me")
   public ApiResponse<UserResponse> updateMyInfo(@RequestBody @Valid UpdateProfileRequest request) {
     ApiResponse<UserResponse> apiResponse = new ApiResponse<>();
     apiResponse.setMessage("Your information has been updated successfully!");

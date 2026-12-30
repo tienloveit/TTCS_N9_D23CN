@@ -1,6 +1,8 @@
 package com.ltweb.backend.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
+import static org.mockito.Mockito.mock;
 
 import com.ltweb.backend.entity.Booking;
 import com.ltweb.backend.entity.BookingFood;
@@ -20,17 +22,24 @@ import com.ltweb.backend.enums.ShowtimeStatus;
 import com.ltweb.backend.enums.TicketStatus;
 import com.ltweb.backend.enums.UserRole;
 import com.ltweb.backend.enums.UserStatus;
+import com.ltweb.backend.mapper.ShowtimeMapperImpl;
 import com.ltweb.backend.repository.BookingRepository;
 import com.ltweb.backend.repository.BookingSearchFilter;
+import com.ltweb.backend.repository.MovieRepository;
+import com.ltweb.backend.repository.RoomRepository;
 import com.ltweb.backend.repository.ShowtimeRepository;
 import com.ltweb.backend.repository.TicketRepository;
+import com.ltweb.backend.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,6 +102,79 @@ class BookingQueriesDatabaseTest {
     northTomorrow = persist(showtime(northRoom, conan, START.plusDays(1).plusHours(10)));
     southToday = persist(showtime(southRoom, conan, START.plusHours(20)));
     popcorn = persist(Food.builder().name("Bap").price(new BigDecimal("40000")).build());
+  }
+
+  @Test
+  void showtimeListsLoadRoomsAndSeatCountsInTwoQueriesRegardlessOfListSize() {
+    var second = persist(showtime(northToday.getRoom(), northToday.getMovie(), START.plusHours(10)));
+    var empty = persist(showtime(northToday.getRoom(), northTomorrow.getMovie(), START.plusHours(13)));
+    var closed = persist(showtime(northToday.getRoom(), northToday.getMovie(), START.plusHours(16)));
+    closed.setStatus(ShowtimeStatus.CLOSED);
+    var mixed = booking("BK-MIX", northToday, BookingStatus.COMPLETED, PaymentStatus.PAID, 3);
+    mixed.getTickets().get(0).setTicketStatus(TicketStatus.AVAILABLE);
+    mixed.getTickets().get(1).setTicketStatus(TicketStatus.HOLDING);
+    save(mixed, booking("BK-FULL", second, BookingStatus.COMPLETED, PaymentStatus.PAID));
+
+    ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
+    var service =
+        new ShowtimeService(
+            Clock.fixed(START.atZone(zone).toInstant(), zone),
+            showtimes,
+            mock(RoomRepository.class),
+            mock(MovieRepository.class),
+            bookings,
+            tickets,
+            mock(UserRepository.class),
+            new ShowtimeMapperImpl(),
+            mock(TicketService.class),
+            mock(BookingReleaseService.class));
+    var stats = em.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+    boolean wasEnabled = stats.isStatisticsEnabled();
+    stats.setStatisticsEnabled(true);
+    try {
+      em.clear();
+      long before = stats.getPrepareStatementCount();
+      var all = service.getAll();
+      assertThat(stats.getPrepareStatementCount() - before).as("all showtimes").isEqualTo(2);
+      assertThat(all).hasSize(6);
+      assertThat(all).filteredOn("showtimeId", northToday.getId()).singleElement()
+          .satisfies(row -> {
+            assertThat(row.getTotalSeats()).isEqualTo(3);
+            assertThat(row.getAvailableSeats()).isEqualTo(1);
+            assertThat(row.getRoomName()).isEqualTo("N1");
+            assertThat(row.getBranchId()).isEqualTo(north.getBranchId());
+          });
+
+      em.clear();
+      before = stats.getPrepareStatementCount();
+      var movieList = service.getByMovie(northToday.getMovie().getId());
+      assertThat(stats.getPrepareStatementCount() - before).as("movie schedule").isEqualTo(2);
+      assertThat(movieList).hasSize(3);
+
+      em.clear();
+      before = stats.getPrepareStatementCount();
+      var schedule = service.getByBranch(north.getBranchId(), DAY);
+      assertThat(stats.getPrepareStatementCount() - before).as("branch schedule").isEqualTo(2);
+      assertThat(schedule).extracting(group -> group.get("movieName"))
+          .containsExactly("Conan", "Dune 50%");
+      assertThat(schedule.getFirst().get("showtimes")).asList().singleElement()
+          .asInstanceOf(MAP)
+          .containsEntry("showtimeId", empty.getId())
+          .containsEntry("totalSeats", 0)
+          .containsEntry("availableSeats", 0);
+      assertThat(schedule.getLast().get("showtimes")).asList().hasSize(2).first()
+          .asInstanceOf(MAP)
+          .containsEntry("showtimeId", second.getId())
+          .containsEntry("totalSeats", 1)
+          .containsEntry("availableSeats", 0);
+
+      em.clear();
+      before = stats.getPrepareStatementCount();
+      assertThat(service.getByMovie(-1L)).isEmpty();
+      assertThat(stats.getPrepareStatementCount() - before).as("empty result").isEqualTo(1);
+    } finally {
+      stats.setStatisticsEnabled(wasEnabled);
+    }
   }
 
   // ===== Truy vấn báo cáo (đợt lọc bằng SQL thay cho findAll) =====

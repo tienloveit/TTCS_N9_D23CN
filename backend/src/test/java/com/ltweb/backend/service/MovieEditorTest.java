@@ -8,7 +8,9 @@ import com.ltweb.backend.dto.request.CreateMovieRequest;
 import com.ltweb.backend.dto.request.UpdateMovieRequest;
 import com.ltweb.backend.entity.Director;
 import com.ltweb.backend.entity.Movie;
+import com.ltweb.backend.entity.User;
 import com.ltweb.backend.enums.MovieStatus;
+import com.ltweb.backend.enums.UserRole;
 import com.ltweb.backend.exception.AppException;
 import com.ltweb.backend.mapper.GenreMapperImpl;
 import com.ltweb.backend.mapper.MovieMapperImpl;
@@ -103,9 +105,32 @@ class MovieEditorTest {
     when(movieRepository.findAll()).thenReturn(List.of(draft, publicMovie));
     when(movieRepository.findByStatus(MovieStatus.UPCOMING)).thenReturn(List.of(draft));
     when(movieRepository.findById(1L)).thenReturn(Optional.of(draft));
-    assertThat(service.getAllMovies(null)).extracting("movieId").containsExactly(2L);
-    assertThat(service.getUpcomingMovies()).isEmpty();
+    assertThat(service.getAllMovies(null, null)).extracting("movieId").containsExactly(2L);
+    assertThat(service.getAllMovies(null, MovieStatus.UPCOMING)).isEmpty();
     assertThatThrownBy(() -> service.getMovieById(1L)).isInstanceOf(AppException.class);
+  }
+
+  @Test
+  void managerCanScheduleNewPublicMoviesWithoutExpandingTheBranchList() {
+    SecurityContextHolder.getContext()
+        .setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                "manager", null, List.of(new SimpleGrantedAuthority("ROLE_MANAGER"))));
+    User manager = User.builder().role(UserRole.MANAGER).branchId(7L).build();
+    when(userRepository.findByUsername("manager")).thenReturn(Optional.of(manager));
+    when(showtimeRepository.findMovieIdsByBranchId(7L)).thenReturn(Set.of(1L));
+    Movie local = Movie.builder().id(1L).isPublic(true).status(MovieStatus.ENDED).build();
+    Movie upcoming = Movie.builder().id(2L).isPublic(true).status(MovieStatus.UPCOMING).build();
+    Movie draft = Movie.builder().id(3L).isPublic(false).status(MovieStatus.UPCOMING).build();
+    Movie outside = Movie.builder().id(4L).isPublic(true).status(MovieStatus.ENDED).build();
+    when(movieRepository.findByMovieNameContainingIgnoreCase("Film"))
+        .thenReturn(List.of(local, upcoming, draft, outside));
+
+    assertThat(service.getAllMovies("Film", null)).extracting("movieId").containsExactly(1L);
+    assertThat(service.getAllMovies("Film", MovieStatus.UPCOMING))
+        .extracting("movieId").containsExactly(2L);
+    assertThat(service.getAllMovies("Film", MovieStatus.ENDED))
+        .extracting("movieId").containsExactly(1L);
   }
 
   @Test

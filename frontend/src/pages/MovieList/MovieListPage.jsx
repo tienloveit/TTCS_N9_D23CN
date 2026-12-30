@@ -145,7 +145,7 @@ export default function MovieListPage() {
     setSearchParams(nextParams, { replace: true });
   };
 
-  // Lọc, sắp xếp và phân trang đều do backend làm (GET /movie/catalog).
+  // Lọc, sắp xếp và phân trang đều do backend làm (GET /movies/catalog).
   const paginatedMovies = catalog?.data || [];
   const totalMovies = catalog?.totalElements || 0;
   const totalPages = catalog?.totalPages || 0;

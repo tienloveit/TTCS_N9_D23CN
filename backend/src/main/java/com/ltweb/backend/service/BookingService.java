@@ -3,9 +3,9 @@ package com.ltweb.backend.service;
 import com.ltweb.backend.dto.request.BookingSearchRequest;
 import com.ltweb.backend.dto.request.CreateBookingRequest;
 import com.ltweb.backend.dto.request.StaffBookingRequest;
-import com.ltweb.backend.dto.request.UpdateBookingRequest;
 import com.ltweb.backend.dto.response.BookingPageResponse;
 import com.ltweb.backend.dto.response.BookingResponse;
+import com.ltweb.backend.dto.response.RefundRequestResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -36,8 +36,8 @@ public class BookingService {
   }
 
   @Transactional(readOnly = true)
-  public List<BookingResponse> getRefundBookings() {
-    return bookingQueryService.getRefundBookings();
+  public List<RefundRequestResponse> getRefundRequests() {
+    return bookingQueryService.getRefundRequests();
   }
 
   @Transactional(readOnly = true)
@@ -46,18 +46,13 @@ public class BookingService {
   }
 
   @Transactional(readOnly = true)
-  public BookingResponse getMyBookings(Long bookingId) {
-    return bookingQueryService.getMyBookings(bookingId);
+  public BookingResponse getMyBookingById(Long bookingId) {
+    return bookingQueryService.getMyBookingById(bookingId);
   }
 
   @Transactional(readOnly = true)
-  public List<BookingResponse> getMyBookingsList() {
-    return bookingQueryService.getMyBookingsList();
-  }
-
-  @Transactional
-  public BookingResponse updateBooking(Long bookingId, UpdateBookingRequest request) {
-    return bookingCommandService.updateBooking(bookingId, request);
+  public List<BookingResponse> getMyBookings() {
+    return bookingQueryService.getMyBookings();
   }
 
   @Transactional

@@ -37,14 +37,14 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @RequiredArgsConstructor
 public class SecurityConfig {
   private final String[] PUBLIC_ENDPOINT = {
-    "/sign-up",
-    "/auth/login",
-    "/auth/refresh",
-    "/auth/logout",
+    "/v1/auth/register",
+    "/v1/auth/login",
+    "/v1/auth/refresh",
+    "/v1/auth/logout",
     "/v1/vnpay/return",
     "/v1/vnpay/ipn",
-    "/auth/forgot-password",
-    "/auth/reset-password",
+    "/v1/auth/forgot-password",
+    "/v1/auth/reset-password",
     "/oauth2/**",
     "/login/oauth2/**"
   };
@@ -71,29 +71,29 @@ public class SecurityConfig {
                 authorize
                     .requestMatchers(PUBLIC_ENDPOINT)
                     .permitAll()
-                    .requestMatchers("/v1/cleanup/**")
+                    .requestMatchers("/v1/admin/demo-data/**")
                     .hasRole("ADMIN")
-                    .requestMatchers("/v1/vnpay/querydr", "/v1/vnpay/refund")
+                    .requestMatchers("/v1/vnpay/transaction-query", "/v1/vnpay/refund")
                     .hasAnyRole("ADMIN", "MANAGER")
                     .requestMatchers("/ws/**")
                     .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/movie/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/showtime/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/ticket/showtime/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/genre/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/director/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/food/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/branch/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/room/**")
-                    .permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.POST, "/user")
+                    .requestMatchers(
+                        org.springframework.http.HttpMethod.GET,
+                        "/v1/movies",
+                        "/v1/movies/catalog",
+                        "/v1/movies/{id}",
+                        "/v1/movies/{id}/ratings",
+                        "/v1/movies/{id}/showtimes",
+                        "/v1/movies/media/{filename}",
+                        "/movie/media/{filename}",
+                        "/v1/showtimes",
+                        "/v1/showtimes/{id:[0-9]+}",
+                        "/v1/showtimes/{id}/seat-map",
+                        "/v1/genres", "/v1/genres/{id}",
+                        "/v1/directors", "/v1/directors/{id}",
+                        "/v1/foods", "/v1/foods/{id}",
+                        "/v1/branches",
+                        "/v1/branches/{id}/schedule")
                     .permitAll()
                     .anyRequest()
                     .authenticated())

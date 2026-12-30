@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/movie")
+@RequestMapping("/v1/movies")
 @RequiredArgsConstructor
 public class MovieController {
   private final MovieService movieService;
@@ -45,9 +45,10 @@ public class MovieController {
   /** Toàn bộ phim, dùng cho danh sách chọn ở khu vận hành. Trang khách dùng {@code /catalog}. */
   @GetMapping
   public ApiResponse<List<MovieResponse>> getAllMovies(
-      @RequestParam(required = false) String movieName) {
+      @RequestParam(required = false) String movieName,
+      @RequestParam(required = false) MovieStatus status) {
     ApiResponse<List<MovieResponse>> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(movieService.getAllMovies(movieName));
+    apiResponse.setResult(movieService.getAllMovies(movieName, status));
     return apiResponse;
   }
 
@@ -64,20 +65,6 @@ public class MovieController {
         new MovieCatalogSpecifications.Filter(movieName, status, genreId, ageRating, sort, false);
     ApiResponse<PageResponse<List<MovieResponse>>> apiResponse = new ApiResponse<>();
     apiResponse.setResult(movieService.getCatalog(filter, page, size));
-    return apiResponse;
-  }
-
-  @GetMapping("/upcoming")
-  public ApiResponse<List<MovieResponse>> getUpcomingMovies() {
-    ApiResponse<List<MovieResponse>> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(movieService.getUpcomingMovies());
-    return apiResponse;
-  }
-
-  @GetMapping("/now-showing")
-  public ApiResponse<List<MovieResponse>> getNowShowingMovies() {
-    ApiResponse<List<MovieResponse>> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(movieService.getNowShowingMovies());
     return apiResponse;
   }
 
@@ -107,7 +94,7 @@ public class MovieController {
     return apiResponse;
   }
 
-  @PostMapping("/{id}/rating")
+  @PutMapping("/{id}/ratings/me")
   public ApiResponse<MovieRatingResponse> rateMovie(
       @PathVariable("id") Long id, @RequestBody @Valid RateMovieRequest request) {
     ApiResponse<MovieRatingResponse> apiResponse = new ApiResponse<>();
@@ -116,7 +103,7 @@ public class MovieController {
     return apiResponse;
   }
 
-  @GetMapping("/{id}/rating/my")
+  @GetMapping("/{id}/ratings/me")
   @PreAuthorize("isAuthenticated()")
   public ApiResponse<MovieRatingResponse> getMyRating(@PathVariable("id") Long id) {
     ApiResponse<MovieRatingResponse> apiResponse = new ApiResponse<>();

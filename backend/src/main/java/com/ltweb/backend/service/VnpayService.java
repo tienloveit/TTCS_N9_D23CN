@@ -2,8 +2,8 @@ package com.ltweb.backend.service;
 
 import com.ltweb.backend.config.VnpayProperties;
 import com.ltweb.backend.dto.request.CreateVnpayRequest;
-import com.ltweb.backend.dto.request.QueryRequest;
-import com.ltweb.backend.dto.request.RefundRequest;
+import com.ltweb.backend.dto.request.VnpayTransactionQueryRequest;
+import com.ltweb.backend.dto.request.VnpayRefundRequest;
 import com.ltweb.backend.entity.Booking;
 import com.ltweb.backend.entity.User;
 import com.ltweb.backend.enums.PaymentMethod;
@@ -157,7 +157,7 @@ public class VnpayService {
   }
 
   @Transactional
-  public String queryDr(QueryRequest req, HttpServletRequest servletRequest) {
+  public String queryDr(VnpayTransactionQueryRequest req, HttpServletRequest servletRequest) {
     User operator = requirePaymentOperator();
     Booking booking = requireManagedVnpayBooking(req.getOrderId(), operator);
     String txnRef = String.valueOf(booking.getId());
@@ -202,7 +202,7 @@ public class VnpayService {
     return postJson(payload);
   }
 
-  public String refund(RefundRequest req, HttpServletRequest servletRequest) {
+  public String refund(VnpayRefundRequest req, HttpServletRequest servletRequest) {
     return bookingRefundService
         .processDirectRefund(req, servletRequest.getRemoteAddr())
         .getStatus()

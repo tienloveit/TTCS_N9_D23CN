@@ -1,6 +1,5 @@
 package com.ltweb.backend.service;
 
-import com.ltweb.backend.dto.request.UpdateBookingRequest;
 import com.ltweb.backend.dto.response.BookingResponse;
 import com.ltweb.backend.entity.Booking;
 import com.ltweb.backend.entity.User;
@@ -36,20 +35,6 @@ public class BookingCommandService {
   private final BookingReleaseService bookingReleaseService;
   private final PromotionService promotionService;
   private final AuditLogService auditLogService;
-
-  @Transactional
-  public BookingResponse updateBooking(Long bookingId, UpdateBookingRequest request) {
-    Booking booking = getBookingForUpdate(bookingId);
-    requireBookingManagementAccess(booking);
-
-    if (request.getStatus() == BookingStatus.CANCELLED) {
-      cancelBooking(bookingId);
-    } else if (request.getStatus() != null && request.getStatus() != booking.getStatus()) {
-      throw new AppException(ErrorCode.INVALID_PAYMENT_STATUS);
-    }
-
-    return bookingMapper.toBookingResponse(bookingRepository.save(booking));
-  }
 
   @Transactional
   public void cancelBooking(Long bookingId) {
@@ -167,9 +152,5 @@ public class BookingCommandService {
 
   private Long getBookingBranchId(Booking booking) {
     return bookingAccessPolicy.branchId(booking);
-  }
-
-  private void requireBookingManagementAccess(Booking booking) {
-    bookingAccessPolicy.requireCanManage(booking, getUserCurrent());
   }
 }

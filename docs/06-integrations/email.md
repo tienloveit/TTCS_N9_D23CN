@@ -1,6 +1,6 @@
 # Gửi email
 
-> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Backend gửi mail qua Gmail SMTP bằng Spring Mail (`JavaMailSender`). Mọi nội dung nằm trong [EmailService.java](../../backend/src/main/java/com/ltweb/backend/service/EmailService.java).
 
@@ -25,7 +25,7 @@ Cấu hình cố định trong `application.yaml`: `smtp.gmail.com`, cổng 587,
 
 | Email | Khi nào gửi | Nội dung | Gọi từ |
 | --- | --- | --- | --- |
-| OTP đặt lại mật khẩu | `POST /auth/forgot-password` với email đã có tài khoản | Văn bản thuần, tiêu đề "Reset Password OTP", OTP 6 chữ số, hết hạn sau 5 phút | `PasswordRecoveryService.forgotPassword` |
+| OTP đặt lại mật khẩu | `POST /api/v1/auth/forgot-password` với email đã có tài khoản | Văn bản thuần, tiêu đề "Reset Password OTP", OTP 6 chữ số, hết hạn sau 5 phút | `PasswordRecoveryService.forgotPassword` |
 | Vé điện tử | Đơn được thanh toán: VNPay thành công hoặc tiền mặt tại quầy | HTML, tiêu đề "MoviePTIT - Vé xem phim <mã đơn>". Thông tin phim, rạp, phòng, giờ chiếu, tổng tiền, mỗi vé một ảnh QR PNG 240×240 nhúng inline | `BookingTicketEmailListener.sendTicketEmail` |
 
 ### OTP

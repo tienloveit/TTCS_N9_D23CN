@@ -1,6 +1,6 @@
 # Ca kiểm thử: Nhân viên quầy (STAFF)
 
-> Đối chiếu mã nguồn ngày 2026-11-21, commit `4319c45`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 - Người kiểm thử:
 - Ngày chạy:
@@ -26,4 +26,4 @@ Tài khoản `staff` thuộc chi nhánh `CN-HCM-01`. Ca S-14 cần thêm một �
 | S-14 | Soát vé của chi nhánh khác | Một đơn đã thanh toán ở `CN-HN-01` | 1) Nhập mã đơn đó | Báo vé không thuộc chi nhánh này (403). | |
 | S-15 | Gửi hoàn thay khách | Đơn bán tại quầy ở S-02, chưa soát, trong 24 giờ | 1) Mở `/staff/bookings`, mở đơn<br>2) Bấm "Yêu cầu hoàn thay khách", để trống lý do<br>3) Nhập lý do, gửi lại | Lần đầu bị từ chối vì thiếu lý do. Lần sau đơn chuyển "Chờ hoàn tiền". Nhật ký có `REFUND_REQUESTED`. | |
 | S-16 | Đối soát két | Đã làm S-02. Quản lý đã duyệt hoàn một đơn tiền mặt của `staff` trong ngày (M-10) | 1) Mở `/staff/dashboard`<br>2) Nhập tiền lẻ đầu ca và tiền đếm được | Tiền thu bằng tổng đơn tiền mặt đã bán hôm nay. Tiền hoàn bằng tổng đơn tiền mặt được hoàn hôm nay. Phải có = thu − hoàn. Tiền nhập lưu lại khi tải lại trang trong ngày. | |
-| S-17 | Chặn khu quản lý | Đăng nhập `staff` | 1) Gõ `/manager` và `/admin`<br>2) Gọi `GET /api/admin/reports/revenue` | Bị chuyển về trang của nhân viên hoặc trang chủ. API trả 403. | |
+| S-17 | Chặn khu quản lý | Đăng nhập `staff` | 1) Gõ `/manager` và `/admin`<br>2) Gọi `GET /api/v1/admin/reports/revenue` | Bị chuyển về trang của nhân viên hoặc trang chủ. API trả 403. | |

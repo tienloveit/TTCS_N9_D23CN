@@ -181,7 +181,7 @@ class DataIntegrityRulesTest {
     assertThat(classify(3819)).isEqualTo(ErrorCode.DATA_INTEGRITY_VIOLATION);
 
     var request = mock(WebRequest.class);
-    when(request.getDescription(false)).thenReturn("uri=/api/branch/1");
+    when(request.getDescription(false)).thenReturn("uri=/api/v1/branches/1");
     var response =
         new GlobalExceptionHandler()
             .handleDataIntegrityViolation(

@@ -1,6 +1,6 @@
 # Chạy dự án ở máy local
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Thứ tự: MySQL → Redis → backend → frontend. Trước khi bắt đầu, cài đủ phần mềm theo [requirements.md](requirements.md) và tạo `.env` theo [configuration.md](configuration.md).
 
@@ -39,7 +39,7 @@ Linux/macOS: `cd backend && sh ./mvnw spring-boot:run`.
 Backend sẵn sàng khi log có `Started BackendApplication`. Ở lần đầu trên database rỗng, log có thêm dòng Flyway áp dụng V1 đến V7. Kiểm tra một API công khai:
 
 ```powershell
-Invoke-RestMethod http://localhost:8081/api/movie/now-showing
+Invoke-RestMethod http://localhost:8081/api/v1/movies?status=NOW_SHOWING
 ```
 
 Kết quả là JSON có `code: 200` và mảng `result`. Database mới tạo chưa có phim nên `result` rỗng. Nạp dữ liệu mẫu theo [demo-data.md](demo-data.md).

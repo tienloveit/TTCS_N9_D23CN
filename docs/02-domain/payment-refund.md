@@ -1,6 +1,6 @@
 # Thanh toán và hoàn tiền
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Trạng thái `Booking`, `Ticket` và `Payment` được vẽ trong [booking-lifecycle.md](booking-lifecycle.md#trạng-thái). Cách cấu hình và ký với VNPay nằm trong [vnpay.md](../06-integrations/vnpay.md). File này mô tả quy tắc nghiệp vụ.
 
@@ -12,7 +12,7 @@ Backend tính `totalAmount` khi tạo đơn và lưu vào `Payment.amount`. Fron
 
 ### Tạo URL thanh toán
 
-`POST /v1/vnpay/payment-url` với `bookingId`. Backend chỉ tạo URL khi:
+`POST /vnpay/payment-url` với `bookingId`. Backend chỉ tạo URL khi:
 
 - Người gọi là chủ đơn, người bán đơn tại quầy, hoặc ADMIN.
 - Suất của đơn chưa bị hủy. Suất `CANCELLED` trả `SHOWTIME_CANCELLED`.
@@ -26,8 +26,8 @@ VNPay báo kết quả theo hai đường, cả hai đi qua cùng một hàm x�
 
 | Đường | Ai gọi | Phản hồi |
 | --- | --- | --- |
-| Return URL | Trình duyệt quay về `/payment/vnpay-return`, frontend gửi nguyên query string tới `GET /v1/vnpay/return` | `ApiResponse` với `code` 200 nếu đã ghi nhận thanh toán, 97 nếu sai chữ ký, 99 nếu không thành công. `result.paymentApplied` cho biết vé đã được xuất. |
-| IPN | Máy chủ VNPay gọi `GET /v1/vnpay/ipn` | `{RspCode, Message}` theo đặc tả VNPay. |
+| Return URL | Trình duyệt quay về `/payment/vnpay-return`, frontend gửi nguyên query string tới `GET /vnpay/return` | `ApiResponse` với `code` 200 nếu đã ghi nhận thanh toán, 97 nếu sai chữ ký, 99 nếu không thành công. `result.paymentApplied` cho biết vé đã được xuất. |
+| IPN | Máy chủ VNPay gọi `GET /vnpay/ipn` | `{RspCode, Message}` theo đặc tả VNPay. |
 
 Backend luôn kiểm tra chữ ký, sau đó tìm đơn theo `vnp_TxnRef` và so `vnp_Amount` với số tiền đã lưu. Mọi callback, kể cả sai chữ ký, được ghi vào `payment_events`.
 
@@ -78,7 +78,7 @@ Tiền hoàn được tính cho người bán vì hệ thống không ghi ai là
 
 ## Yêu cầu hoàn tiền
 
-`POST /booking/{id}/refund-request` với `reason`. Điều kiện (`RefundPolicy.requireCanRequest`):
+`POST /bookings/{id}/refund-requests` với `reason`. Điều kiện (`RefundPolicy.requireCanRequest`):
 
 - Người gửi là chủ đơn. Với đơn bán tại quầy, ADMIN hoặc STAFF/MANAGER cùng chi nhánh được gửi thay khách, vì khách vãng lai không đăng nhập được. Khi gửi thay phải có lý do (`REFUND_REASON_REQUIRED`) và hệ thống ghi nhật ký `REFUND_REQUESTED`.
 - Đơn `COMPLETED`, payment `PAID`, chưa vé nào được check-in.
@@ -90,7 +90,7 @@ Sau khi gửi, đơn chuyển `REFUND_REQUESTED`, `refundAmount` bằng tổng t
 
 ## Duyệt hoặc từ chối
 
-ADMIN, hoặc MANAGER của chi nhánh có suất chiếu, gọi `POST /booking/{id}/refund-process` (`{approved, note}`). `POST /booking/{id}/refund-decision` là route tương đương có validate body. Tài khoản xử lý phải còn ACTIVE. Lúc duyệt, backend không áp lại hạn gửi yêu cầu của khách.
+ADMIN hoặc MANAGER của chi nhánh có suất chiếu gọi `POST /bookings/{id}/refund-decision` với `{approved, note}`. Thiếu `approved` trả HTTP 400. Tài khoản xử lý phải còn ACTIVE. Lúc duyệt, backend không áp lại hạn gửi yêu cầu của khách.
 
 | Quyết định | Điều kiện | Kết quả |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ Nếu có vé đã check-in, hoàn tất bị chặn với `BOOKING_CANNOT_REFUN
 
 ### API hoàn tiền trực tiếp
 
-`POST /v1/vnpay/refund` và `POST /v1/vnpay/querydr` dành cho ADMIN và MANAGER đúng chi nhánh, nhận `orderId` (ID hoặc mã đơn). Hoàn trực tiếp đi qua cùng `BookingRefundService`. Để tương thích với client cũ, DTO vẫn có `amount`, `trantype`, `user`, `transDate`: `amount` phải khớp số tiền đã lưu, `trantype` phải là `02` (hoàn toàn phần), còn `user` và `transDate` bị bỏ qua. `result` trả tên trạng thái booking sau khi xử lý.
+`POST /vnpay/refund` và `POST /vnpay/transaction-query` dành cho ADMIN và MANAGER đúng chi nhánh, nhận `orderId` (ID hoặc mã đơn). Hoàn trực tiếp đi qua cùng `BookingRefundService`. DTO hoàn tiền nhận `amount`, `transactionType`, `user`, `transactionDate`: `amount` phải khớp số tiền đã lưu, `transactionType` phải là `02` (hoàn toàn phần), còn `user` và `transactionDate` bị bỏ qua. `result` trả tên trạng thái booking sau khi xử lý.
 
 ## Trường hợp lỗi
 

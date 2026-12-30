@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/admin/operations")
+@RequestMapping("/v1/admin/reports")
 @RequiredArgsConstructor
 public class OperationsReportController {
   private final OperationsReportService operationsReportService;
 
-  @GetMapping("/daily-report")
+  @GetMapping("/operations")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<OperationsReportResponse> getDailyReport(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,

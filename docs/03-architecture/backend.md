@@ -1,6 +1,6 @@
 # Kiến trúc backend
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Mã nguồn ở `backend/src/main/java/com/ltweb/backend/`. Điểm vào là [BackendApplication.java](../../backend/src/main/java/com/ltweb/backend/BackendApplication.java) (`@EnableScheduling`, nạp `VnpayProperties`). Cấu hình runtime ở [application.yaml](../../backend/src/main/resources/application.yaml), giải thích trong [configuration.md](../01-getting-started/configuration.md).
 
@@ -84,9 +84,11 @@ Khi thêm thao tác mới trên đơn, tái sử dụng các policy này thay v�
 
 Đổi quy ước thì sửa cả truy vấn trong repository lẫn `getPaymentDate` của service. Dashboard quản trị mặc định lấy 30 ngày. Báo cáo doanh thu tổng hợp trên toàn bộ kết quả lọc, còn danh sách chi tiết trong DTO và XLSX lấy tối đa 200 dòng. Báo cáo vận hành có `summary`, `paymentBreakdown`, `refundQueue`, `showtimeLoads`, file XLSX chỉ xuất các chỉ số tổng hợp.
 
-`GET /movie/catalog` lọc, sắp xếp và phân trang ở DB qua `MovieCatalogSpecifications`, rồi nạp thể loại, đạo diễn và điểm đánh giá cho cả trang bằng hai truy vấn gộp (`findByIdIn`, `findStatsByMovieIds`). Các danh sách phim không phân trang cũng đọc điểm đánh giá gộp như vậy.
+Các danh sách suất chiếu, lịch chi nhánh và các suất sắp tới trên dashboard nhân viên dùng `ShowtimeSeatCounts.load`. Sau khi lọc, `TicketRepository.countSeatsByShowtimeIds` tính tổng vé và số vé `AVAILABLE` theo từng suất trong một truy vấn `GROUP BY`. Suất chưa có vé trả hai số 0. Danh sách rỗng bỏ qua truy vấn đếm. Sơ đồ ghế vẫn đọc thêm trạng thái giữ ghế trong Redis.
 
-`GET /booking/search` lọc, đếm và phân trang ở DB qua `BookingSearchRepository` (Criteria API). `summary` tính trên toàn bộ đơn khớp bộ lọc. ADMIN lọc được mọi chi nhánh, STAFF và MANAGER bị giới hạn ở chi nhánh được phân công và nhận 403 nếu hỏi chi nhánh khác.
+`GET /movies/catalog` lọc, sắp xếp và phân trang ở DB qua `MovieCatalogSpecifications`, rồi nạp thể loại, đạo diễn và điểm đánh giá cho cả trang bằng hai truy vấn gộp (`findByIdIn`, `findStatsByMovieIds`). Các danh sách phim không phân trang cũng đọc điểm đánh giá gộp như vậy.
+
+`GET /bookings` lọc, đếm và phân trang ở DB qua `BookingSearchRepository` (Criteria API). `summary` tính trên toàn bộ đơn khớp bộ lọc. ADMIN lọc được mọi chi nhánh, STAFF và MANAGER bị giới hạn ở chi nhánh được phân công và nhận 403 nếu hỏi chi nhánh khác.
 
 Thông báo được lọc ngay trong truy vấn `findVisibleCandidates` (gửi riêng cho người dùng, không chỉ định role, hoặc đúng role và chi nhánh), lấy 100 bản ghi mới nhất rồi `canView` quyết định cuối cùng. Số chưa đọc dựa trên cùng tập này.
 
@@ -136,6 +138,6 @@ Service ném `AppException(ErrorCode.X)`. `GlobalExceptionHandler` chuyển thà
 
 `ApplicationInitConfig`, `DataSeeder` và `CleanupController` chỉ được đăng ký khi profile `dev` bật, `prod` không bật và cờ tương ứng là `true`. Hành vi và phạm vi xóa nằm trong [demo-data.md](../01-getting-started/demo-data.md).
 
-## Định dạng code
+## Kiểm tra import
 
-Spotless chạy Google Java Format ở phase `validate` với `ratchetFrom` là commit baseline, nên chỉ file thay đổi từ baseline bị kiểm tra. Xem [coding-conventions.md](../07-development/coding-conventions.md#backend).
+Spotless kiểm tra import thừa ở phase `validate` của Maven. Xem [phạm vi kiểm tra và cách sửa](../07-development/coding-conventions.md#backend).

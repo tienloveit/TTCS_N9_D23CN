@@ -71,14 +71,21 @@ public class MovieService {
   }
 
   @Transactional(readOnly = true)
-  public List<MovieResponse> getAllMovies(String movieName) {
+  public List<MovieResponse> getAllMovies(String movieName, MovieStatus status) {
     List<Movie> movies;
     if (movieName != null && !movieName.isBlank()) {
       movies = movieRepository.findByMovieNameContainingIgnoreCase(movieName);
+      if (status != null) {
+        movies = movies.stream().filter(movie -> movie.getStatus() == status).toList();
+      }
     } else {
-      movies = movieRepository.findAll();
+      movies = status == null ? movieRepository.findAll() : movieRepository.findByStatus(status);
     }
-    movies = scopeMoviesForManager(movies);
+
+    // Quản lý cần chọn được phim đang hoặc sắp chiếu chưa có suất tại chi nhánh.
+    if (status != MovieStatus.NOW_SHOWING && status != MovieStatus.UPCOMING) {
+      movies = scopeMoviesForManager(movies);
+    }
     return toMovieResponses(movies.stream().filter(this::canViewMovie).toList());
   }
 
@@ -101,22 +108,6 @@ public class MovieService {
         movieRepository.findAll(
             MovieCatalogSpecifications.catalog(scoped), pageRequest(page, size, Sort.unsorted()));
     return toPageResponse(movies, toMovieResponses(withDetails(movies.getContent())));
-  }
-
-  @Transactional(readOnly = true)
-  public List<MovieResponse> getUpcomingMovies() {
-    return toMovieResponses(
-        movieRepository.findByStatus(MovieStatus.UPCOMING).stream()
-            .filter(this::canViewMovie)
-            .toList());
-  }
-
-  @Transactional(readOnly = true)
-  public List<MovieResponse> getNowShowingMovies() {
-    return toMovieResponses(
-        movieRepository.findByStatus(MovieStatus.NOW_SHOWING).stream()
-            .filter(this::canViewMovie)
-            .toList());
   }
 
   @Transactional(readOnly = true)

@@ -44,6 +44,7 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
       @Param("startTime") LocalDateTime startTime,
       @Param("endTime") LocalDateTime endTime);
 
+  @EntityGraph(attributePaths = {"room", "movie"})
   @Query(
       """
                 SELECT s FROM Showtime s

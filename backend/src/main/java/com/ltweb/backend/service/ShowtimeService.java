@@ -174,58 +174,40 @@ public class ShowtimeService {
 
   @Transactional(readOnly = true)
   public ShowtimeResponse getById(Long showtimeId) {
-    Showtime showtime = getShowtime(showtimeId);
-    return enrichWithSeatCount(showtimeMapper.toResponse(showtime));
+    return withSeatCounts(List.of(getShowtime(showtimeId))).getFirst();
   }
 
   @Transactional(readOnly = true)
   public List<ShowtimeResponse> getAll() {
-    return scopeShowtimesForBranchOperator(showtimeRepository.findAll()).stream()
-        .sorted(Comparator.comparing(Showtime::getStartTime).reversed())
-        .map(showtimeMapper::toResponse)
-        .map(this::enrichWithSeatCount)
-        .toList();
+    List<Showtime> showtimes =
+        scopeShowtimesForBranchOperator(showtimeRepository.findAll()).stream()
+            .sorted(Comparator.comparing(Showtime::getStartTime).reversed())
+            .toList();
+    return withSeatCounts(showtimes);
   }
 
   @Transactional(readOnly = true)
   public List<ShowtimeResponse> getToday() {
     LocalDate today = LocalDate.now(clock);
-    LocalDateTime startOfDay = today.atStartOfDay();
-    LocalDateTime endOfDay = today.plusDays(1).atStartOfDay();
-
-    return scopeShowtimesForBranchOperator(
-            showtimeRepository
-                .findByStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
-                    startOfDay, endOfDay))
-        .stream()
-        .map(showtimeMapper::toResponse)
-        .map(this::enrichWithSeatCount)
-        .toList();
+    List<Showtime> showtimes =
+        showtimeRepository.findByStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
+            today.atStartOfDay(), today.plusDays(1).atStartOfDay());
+    return withSeatCounts(scopeShowtimesForBranchOperator(showtimes));
   }
 
   @Transactional(readOnly = true)
   public List<ShowtimeResponse> getByRoom(Long roomId) {
     requireRoomAccess(roomId);
-    return showtimeRepository.findByRoomId(roomId).stream()
-        .map(showtimeMapper::toResponse)
-        .map(this::enrichWithSeatCount)
-        .toList();
+    return withSeatCounts(showtimeRepository.findByRoomId(roomId));
   }
 
   @Transactional(readOnly = true)
   public List<ShowtimeResponse> getByMovie(Long movieId) {
-    return scopeShowtimesForBranchOperator(showtimeRepository.findByMovieId(movieId)).stream()
-        .map(showtimeMapper::toResponse)
-        .map(this::enrichWithSeatCount)
-        .toList();
+    return withSeatCounts(scopeShowtimesForBranchOperator(showtimeRepository.findByMovieId(movieId)));
   }
 
-  /**
-   * Lấy suất chiếu theo chi nhánh + ngày, nhóm theo phim. Trả về danh sách Map, mỗi entry chứa
-   * thông tin phim + danh sách suất chiếu.
-   */
+  /** Lịch chiếu theo chi nhánh, nhóm theo phim. Mặc định lấy hôm nay theo giờ rạp. */
   @Transactional(readOnly = true)
-  /** Lịch chiếu của chi nhánh trong một ngày; không truyền ngày thì lấy hôm nay theo giờ rạp. */
   public List<Map<String, Object>> getByBranch(Long branchId, LocalDate date) {
     if (date == null) {
       date = LocalDate.now(clock);
@@ -239,6 +221,7 @@ public class ShowtimeService {
             .filter(s -> s.getStatus() == ShowtimeStatus.OPEN)
             .toList();
 
+    var counts = ShowtimeSeatCounts.load(ticketRepository, showtimes);
     // Nhóm theo movie
     Map<Long, List<Showtime>> grouped =
         showtimes.stream()
@@ -271,12 +254,9 @@ public class ShowtimeService {
                     st.put("endTime", s.getEndTime());
                     st.put("status", s.getStatus());
                     st.put("ticketPrice", s.getTicketPrice());
-                    int total = ticketRepository.countByShowtimeId(s.getId());
-                    int available =
-                        ticketRepository.countByShowtimeIdAndTicketStatus(
-                            s.getId(), TicketStatus.AVAILABLE);
-                    st.put("availableSeats", available);
-                    st.put("totalSeats", total);
+                    var seats = counts.getOrDefault(s.getId(), ShowtimeSeatCounts.EMPTY);
+                    st.put("availableSeats", seats.available());
+                    st.put("totalSeats", seats.total());
                     return st;
                   })
               .toList();
@@ -394,13 +374,17 @@ public class ShowtimeService {
     return userRepository.findByUsername(username).orElse(null);
   }
 
-  private ShowtimeResponse enrichWithSeatCount(ShowtimeResponse response) {
-    int total = ticketRepository.countByShowtimeId(response.getShowtimeId());
-    int available =
-        ticketRepository.countByShowtimeIdAndTicketStatus(
-            response.getShowtimeId(), TicketStatus.AVAILABLE);
-    response.setTotalSeats(total);
-    response.setAvailableSeats(available);
-    return response;
+  private List<ShowtimeResponse> withSeatCounts(List<Showtime> showtimes) {
+    var counts = ShowtimeSeatCounts.load(ticketRepository, showtimes);
+    return showtimes.stream()
+        .map(
+            showtime -> {
+              var seats = counts.getOrDefault(showtime.getId(), ShowtimeSeatCounts.EMPTY);
+              ShowtimeResponse response = showtimeMapper.toResponse(showtime);
+              response.setTotalSeats(seats.total());
+              response.setAvailableSeats(seats.available());
+              return response;
+            })
+        .toList();
   }
 }

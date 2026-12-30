@@ -1,6 +1,6 @@
 # Hướng dẫn cho AI — MoviePTIT
 
-> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 MoviePTIT phục vụ khách đặt vé, nhân viên bán và soát vé, quản lý chi nhánh và quản trị chuỗi rạp. File này áp dụng từ gốc cho cả [Backend](#backend) và [Frontend](#frontend). Xem [mục lục tài liệu](docs/README.md) hoặc [kiến trúc tổng thể](docs/03-architecture/overview.md) khi cần.
 
@@ -49,7 +49,7 @@ Java 21, Spring Boot 3.4.0, Maven Wrapper. Bắt đầu ở [mã Java](backend/s
 - Khi sửa giữ ghế, thanh toán, hoàn hoặc tồn kho, kiểm tra khóa DB, chủ sở hữu khóa Redis, rollback, retry và tác động sau commit qua `BookingTransactionEffects`. Chỉ `BookingReleaseService` trả tài nguyên đơn.
 - Không giữ transaction DB khi gọi VNPay. Hoàn tiền qua `BookingRefundService`. Giữ callback idempotent (payment đã `PAID` trả `02`).
 - `open-in-view` đã tắt. Map DTO trong service `@Transactional`, không trả entity. Không dùng `findFirst`/`Pageable` cùng `@EntityGraph` chứa collection. Thêm endpoint đọc mới vào `ReadEndpointsSmokeTest.paths()`.
-- Chỉ đổi schema bằng một file `V{n}__mo_ta.sql` mới trong [Flyway](backend/src/main/resources/db/migration). Không sửa migration cũ, thay schema lúc chạy hoặc bật `ddl-auto: update`. Đối chiếu entity, `@Table`, index, `ENUM`/`CHECK` và [script cũ](backend/migrations). Theo [hướng dẫn migration](docs/07-development/how-to/add-migration.md), kiểm tra trên DB rỗng và bản sao có dữ liệu. Chỉ chạy migration ghi dữ liệu khi được phép.
+- Chỉ đổi schema bằng một file `V{n}__mo_ta.sql` mới trong [Flyway](backend/src/main/resources/db/migration). Không sửa migration cũ, thay schema lúc chạy hoặc bật `ddl-auto: update`. Đối chiếu entity, `@Table`, index, `ENUM`/`CHECK` và [lịch sử migration](docs/05-database/migrations.md). Theo [hướng dẫn migration](docs/07-development/how-to/add-migration.md), kiểm tra trên DB rỗng và bản sao có dữ liệu. Chỉ chạy migration ghi dữ liệu khi được phép.
 
 ## Frontend
 

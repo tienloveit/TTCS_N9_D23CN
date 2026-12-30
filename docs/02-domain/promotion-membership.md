@@ -1,6 +1,6 @@
 # Khuyến mãi và hạng thành viên
 
-> Đối chiếu mã nguồn ngày 2026-11-25, commit `b16458a`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 ## Thứ tự tính giá
 
@@ -46,11 +46,11 @@ Chỉ có một loại khuyến mãi: giảm theo phần trăm, có thể đặt
 
 Với đơn tại quầy, hạng được tính theo tài khoản khách gắn với đơn, không phải nhân viên.
 
-`GET /promotion/available` trả các mã khách đang đăng nhập có thể dùng (còn hiệu lực, còn lượt, đủ hạng). Danh sách này không lọc theo chi nhánh, nên một mã chi nhánh khác vẫn có thể bị từ chối khi áp. `POST /promotion/validate` kiểm tra mã mà không giữ lượt.
+`GET /promotions/available` trả các mã khách đang đăng nhập có thể dùng (còn hiệu lực, còn lượt, đủ hạng). Danh sách này không lọc theo chi nhánh, nên một mã chi nhánh khác vẫn có thể bị từ chối khi áp. `POST /promotions/validate` kiểm tra mã mà không giữ lượt.
 
 ### Áp, đổi, bỏ mã cho đơn có sẵn
 
-`PATCH /booking/{id}/apply-promotion` với `promotionCode`. Chuỗi rỗng là bỏ mã. Chỉ chủ đơn được gọi, và chỉ khi đơn `PENDING`, payment `PENDING`, chưa quá `expiresAt` và **chưa lấy URL VNPay**. Backend cộng lại giảm giá cũ để có giá gốc rồi tính lại từ đầu, nên không cộng dồn hai mã.
+`PUT /bookings/{id}/promotion` với `promotionCode`. Mã không được để trống. Bỏ mã bằng `DELETE /bookings/{id}/promotion`. Chỉ chủ đơn được gọi, và chỉ khi đơn `PENDING`, payment `PENDING`, chưa quá `expiresAt` và **chưa lấy URL VNPay**. Backend cộng lại giảm giá cũ để có giá gốc rồi tính lại từ đầu, nên không cộng dồn hai mã.
 
 ### Giữ lượt dùng
 

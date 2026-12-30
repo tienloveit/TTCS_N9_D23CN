@@ -132,12 +132,12 @@ const BookingManagement = ({ staff = false, requestedBookingId } = {}) => {
         branchId: filters.branch,
         from: filters.from,
         to: filters.to,
-        page: page - 1,
+        page,
         size: PAGE_SIZE,
       }));
       if (request !== latestRequest.current) return;
       const result = res.data.result || EMPTY_PAGE;
-      setBookings(result.content || []);
+      setBookings(result.data || []);
       setPageInfo({
         totalElements: result.totalElements || 0,
         totalPages: result.totalPages || 0,

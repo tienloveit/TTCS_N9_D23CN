@@ -1,14 +1,20 @@
 # Quy ước API
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Dự án chưa có Swagger/OpenAPI. Hợp đồng JSON là DTO trong `backend/.../dto` cùng mapper tương ứng. Đọc DTO, không đọc tên field của entity. Danh sách endpoint nằm trong [endpoints.md](endpoints.md).
 
 ## Địa chỉ
 
-- Base URL: `http://localhost:8081/api`. `/api` là context path của Spring (`server.servlet.context-path`). Controller không lặp lại `/api`.
-- Tất cả đường dẫn trong tài liệu API tính từ base URL. Ví dụ `GET /movie/now-showing` là `http://localhost:8081/api/movie/now-showing`.
+- REST dùng `http://localhost:8081/api/v1`. Spring đặt context path `/api`, các controller khai báo `/v1`. Giữ `VITE_API_BASE_URL` kết thúc bằng `/api` để dùng chung cho OAuth2 và SockJS. Axios tự thêm `/v1`.
+- Đường dẫn REST trong tài liệu tính từ URL trên. Ví dụ `GET /movies?status=NOW_SHOWING` tương ứng với `http://localhost:8081/api/v1/movies?status=NOW_SHOWING`.
 - CORS cho phép các origin trong `app.cors.allowed-origins` (mặc định `http://localhost` và `http://127.0.0.1` ở cổng 5173, 5174, 3000, đổi bằng `APP_CORS_ALLOWED_ORIGINS`), method GET/POST/PUT/PATCH/DELETE/OPTIONS, mọi header, có credentials.
+
+## Cập nhật client lên v1
+
+Triển khai frontend và backend cùng phiên bản. Những client khác cần đổi cả đường dẫn và HTTP method theo [danh sách endpoint](endpoints.md). Giữ nguyên địa chỉ nhận callback VNPay, Google OAuth2 và kết nối SockJS. Backend tiếp tục phục vụ ảnh ở URL cũ để các bản ghi phim đã lưu vẫn hiển thị.
+
+Khi chuyển client quản lý đơn, gửi `page=1` cho trang đầu tiên và đọc `result.data` cùng `result.summary`. Khi xử lý hoàn tiền, gửi rõ `approved` là `true` hoặc `false`. Chỉ hiển thị hoàn tiền thành công khi `result.status` là `REFUNDED`.
 
 ## Phản hồi thành công
 
@@ -32,10 +38,10 @@ Phần lớn endpoint trả `ApiResponse<T>`:
 
 | Endpoint | Định dạng |
 | --- | --- |
-| `GET /v1/vnpay/ipn` | `{"RspCode": "00", "Message": "Confirm Success"}` theo đặc tả VNPay. Xem [payment-refund.md](../02-domain/payment-refund.md#return-và-ipn). |
-| `GET /v1/vnpay/return` | Vẫn là `ApiResponse`, nhưng `code` mang nghĩa nghiệp vụ: 200 đã ghi nhận thanh toán, 97 sai chữ ký, 99 không thành công. HTTP status luôn 200. |
-| `GET /movie/media/{filename}` | Byte ảnh JPG/PNG/WebP. |
-| `GET /admin/reports/export/*.xlsx` | Byte file, `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename=...`. Frontend gọi với `responseType: 'blob'`. |
+| `GET /vnpay/ipn` | `{"RspCode": "00", "Message": "Confirm Success"}` theo đặc tả VNPay. Xem [payment-refund.md](../02-domain/payment-refund.md#return-và-ipn). |
+| `GET /vnpay/return` | Vẫn là `ApiResponse`, nhưng `code` mang nghĩa nghiệp vụ: 200 đã ghi nhận thanh toán, 97 sai chữ ký, 99 không thành công. HTTP status luôn 200. |
+| `GET /movies/media/{filename}` | Byte ảnh JPG/PNG/WebP. |
+| `GET /admin/reports/*.xlsx` | Byte file, `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename=...`. Frontend gọi với `responseType: 'blob'`. |
 | Danh sách đơn XLSX | Không có endpoint. Trình duyệt tạo file bằng `write-excel-file` từ dữ liệu đã tải. |
 
 ## Lỗi
@@ -48,7 +54,7 @@ Mọi lỗi trả `ErrorResponse` với HTTP status tương ứng:
   "error": "Bad Request",
   "message": "One or more selected tickets are not available",
   "timestamp": "2026-11-21T12:00:00.000+00:00",
-  "path": "/api/booking"
+  "path": "/api/v1/bookings"
 }
 ```
 
@@ -124,18 +130,18 @@ Frontend chỉ làm mới token khi gặp 401, không làm mới khi gặp 403.
 
 ## Phân trang và sắp xếp
 
-Không có tham số phân trang chung. Các endpoint có phân trang và quy ước số trang của từng cái:
+Các API phân trang đều nhận `page` từ 1 và `size`. Danh sách nằm trong `result.data`. Trang đơn hàng có thêm `result.summary` tính trên toàn bộ kết quả lọc.
 
 | Endpoint | Tham số | Trang đầu | Mặc định | Phản hồi |
 | --- | --- | --- | --- | --- |
-| `GET /booking/search` | `page`, `size` (tối đa 100) | `0` | `size = 15` | `BookingPageResponse`: `content`, `page`, `size`, `totalElements`, `totalPages`, `summary {completed, refundRequested, paidAmount}` |
+| `GET /bookings` | `page`, `size` (tối đa 100) | `1` | `size = 15` | `BookingPageResponse`: `data`, `page`, `size`, `totalElements`, `totalPages`, `summary {completed, refundRequested, paidAmount}` |
 | `GET /users` | `page`, `size`, `username`, `email`, `phone` | `1` | `size = 10` | `PageResponse`: `data`, `page` (từ 1), `size`, `totalElements`, `totalPages` |
-| `GET /movie/catalog` | `page`, `size` (tối đa 50), `movieName`, `status`, `genreId`, `ageRating`, `sort` | `1` | `size = 8`, `sort = DEFAULT` | `PageResponse` |
-| `GET /movie/{id}/ratings` | `page`, `size` (tối đa 50) | `1` | `size = 10` | `PageResponse` |
+| `GET /movies/catalog` | `page`, `size` (tối đa 50), `movieName`, `status`, `genreId`, `ageRating`, `sort` | `1` | `size = 8`, `sort = DEFAULT` | `PageResponse` |
+| `GET /movies/{id}/ratings` | `page`, `size` (tối đa 50) | `1` | `size = 10` | `PageResponse` |
 
-`GET /booking/search`, `GET /users` và `GET /movie/{id}/ratings` sắp xếp cố định theo `createdAt` giảm dần. `GET /movie/catalog` nhận `sort`: `DEFAULT` (thứ tự thêm phim), `RATING` (điểm trung bình giảm dần, phim chưa có đánh giá tính là 0), `NEWEST` (ngày khởi chiếu mới nhất), `DURATION` (thời lượng dài nhất). Từ khóa `movieName` không phân biệt hoa thường, `%` và `_` được hiểu đúng nghĩa đen. `size` vượt trần bị kẹp về trần, `page` nhỏ hơn 1 được coi là 1. Các danh sách khác trả toàn bộ, hoặc giới hạn cố định (thông báo và nhật ký: 100 bản ghi mới nhất).
+`GET /bookings`, `GET /users` và `GET /movies/{id}/ratings` sắp xếp cố định theo `createdAt` giảm dần. `GET /movies/catalog` nhận `sort`: `DEFAULT` (thứ tự thêm phim), `RATING` (điểm trung bình giảm dần, phim chưa có đánh giá tính là 0), `NEWEST` (ngày khởi chiếu mới nhất), `DURATION` (thời lượng dài nhất). Từ khóa `movieName` không phân biệt hoa thường, `%` và `_` được hiểu đúng nghĩa đen. `size` vượt trần bị kẹp về trần, `page` nhỏ hơn 1 được coi là 1. Các danh sách khác trả toàn bộ, hoặc giới hạn cố định (thông báo và nhật ký: 100 bản ghi mới nhất).
 
-Tham số lọc của `GET /booking/search`: `q` (mã đơn, tài khoản khách, phim, chi nhánh, mã ghế, mã vé), `status`, `paymentStatus` (tên `PaymentStatus` hoặc `NO_TRANSACTION`), `branchId` (chỉ ADMIN), `from`, `to` (ngày đặt, gồm cả hai đầu), `showtimeDate`, `checkedInDate`.
+Tham số lọc của `GET /bookings`: `q` (mã đơn, tài khoản khách, phim, chi nhánh, mã ghế, mã vé), `status`, `paymentStatus` (tên `PaymentStatus` hoặc `NO_TRANSACTION`), `branchId` (chỉ ADMIN), `from`, `to` (ngày đặt, gồm cả hai đầu), `showtimeDate`, `checkedInDate`.
 
 ## Kiểu dữ liệu
 
@@ -155,5 +161,5 @@ Tham số lọc của `GET /booking/search`: `q` (mã đơn, tài khoản khách
 
 - `BookingResponse` trả các trường thanh toán và hoàn tiền ở cấp ngoài cùng (`paymentMethod`, `paymentStatus`, `paidAt`, `refundGatewayStatus`, `refundedAt`...), dù DB lưu ở bảng `payments`. Không chuyển frontend sang đọc `booking.payment.*`.
 - `refundDeadline` do backend tính. Frontend không tự cộng thời hạn.
-- Upload dùng multipart: `POST /movie/media` field `file` (JPG/PNG/WebP, tối đa 5 MB), `POST /ticket/check-in/qr-image` field `qrImage`. Request tối đa 6 MB.
-- `PUT /users/{id}/status` nhận `status` trên query string, không ở body.
+- Upload dùng multipart: `POST /movies/media` field `file` (JPG/PNG/WebP, tối đa 5 MB), `POST /tickets/check-in/qr-image` field `qrImage`. Request tối đa 6 MB.
+- `PATCH /users/{id}/status` nhận JSON `{"status":"ACTIVE"}`.

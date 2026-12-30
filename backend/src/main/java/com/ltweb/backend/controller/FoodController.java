@@ -19,13 +19,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/food")
+@RequestMapping("/v1")
 @RequiredArgsConstructor
 public class FoodController {
 
   private final FoodService foodService;
 
-  @PostMapping
+  @PostMapping("/foods")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<FoodResponse> createFood(@RequestBody @Valid CreateFoodRequest request) {
     ApiResponse<FoodResponse> apiResponse = new ApiResponse<>();
@@ -34,14 +34,14 @@ public class FoodController {
     return apiResponse;
   }
 
-  @GetMapping
+  @GetMapping("/foods")
   public ApiResponse<List<FoodResponse>> getAvailableFoods() {
     ApiResponse<List<FoodResponse>> apiResponse = new ApiResponse<>();
     apiResponse.setResult(foodService.getAvailableFoods());
     return apiResponse;
   }
 
-  @GetMapping("/all")
+  @GetMapping("/admin/foods")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<List<FoodResponse>> getAllFoods() {
     ApiResponse<List<FoodResponse>> apiResponse = new ApiResponse<>();
@@ -49,14 +49,14 @@ public class FoodController {
     return apiResponse;
   }
 
-  @GetMapping("/{id}")
+  @GetMapping("/foods/{id}")
   public ApiResponse<FoodResponse> getFoodById(@PathVariable("id") Long id) {
     ApiResponse<FoodResponse> apiResponse = new ApiResponse<>();
     apiResponse.setResult(foodService.getFoodById(id));
     return apiResponse;
   }
 
-  @PutMapping("/{id}")
+  @PutMapping("/foods/{id}")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<FoodResponse> updateFood(
       @PathVariable("id") Long id, @RequestBody @Valid UpdateFoodRequest request) {
@@ -66,7 +66,7 @@ public class FoodController {
     return apiResponse;
   }
 
-  @DeleteMapping("/{id}")
+  @DeleteMapping("/foods/{id}")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<String> deleteFood(@PathVariable("id") Long id) {
     foodService.deleteFood(id);

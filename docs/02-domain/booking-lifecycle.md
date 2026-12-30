@@ -1,6 +1,6 @@
 # Vòng đời đơn đặt vé
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 File này mô tả một đơn từ lúc có suất chiếu tới khi khách vào phòng. Phần tiền (VNPay, hoàn tiền) nằm trong [payment-refund.md](payment-refund.md). Các con số như thời gian giữ ghế là giá trị mặc định, ADMIN đổi được ở [tham số nghiệp vụ](overview.md#tham-số-nghiệp-vụ).
 
@@ -37,8 +37,8 @@ stateDiagram-v2
 
 | Từ | Sang | Ai hoặc cái gì kích hoạt | Điều kiện |
 | --- | --- | --- | --- |
-| — | `PENDING` | Khách (`POST /booking`), nhân viên chọn VNPay ở quầy | Xem [kiểm tra khi tạo đơn](#kiểm-tra-khi-tạo-đơn-online). |
-| — | `COMPLETED` | Nhân viên thu tiền mặt (`POST /booking/staff`, `paymentMethod` là `CASH` hoặc bỏ trống) | Như trên, thêm quyền bán tại chi nhánh. |
+| — | `PENDING` | Khách (`POST /bookings`), nhân viên chọn VNPay ở quầy | Xem [kiểm tra khi tạo đơn](#kiểm-tra-khi-tạo-đơn-online). |
+| — | `COMPLETED` | Nhân viên thu tiền mặt (`POST /staff/bookings`, `paymentMethod` là `CASH` hoặc bỏ trống) | Như trên, thêm quyền bán tại chi nhánh. |
 | `PENDING` | `COMPLETED` | Callback VNPay thành công | Payment còn `PENDING` và mọi vé của đơn còn `HOLDING` cho đúng đơn này. Callback tới sau `expiresAt` vẫn được chấp nhận nếu ghế còn giữ. |
 | `PENDING` | `CANCELLED` | Chủ đơn, STAFF cùng chi nhánh hoặc ADMIN hủy; job dọn hết hạn; callback VNPay thất bại; suất chuyển sang `CANCELLED` | Chỉ hủy được đơn `PENDING`. |
 | `PENDING`, `CANCELLED` | `REFUND_REQUESTED` | Callback VNPay thành công khi đơn không còn ghế hoặc suất đã bị hủy | Tiền đã bị trừ nên đơn được đưa vào hàng chờ hoàn. Xem [thanh toán trễ](payment-refund.md#thanh-toán-trễ). |
@@ -87,18 +87,18 @@ sequenceDiagram
     participant R as Redis
     participant V as VNPay
     K->>FE: Chọn ghế, bắp nước
-    FE->>BE: POST /booking
+    FE->>BE: POST /bookings
     BE->>DB: SELECT ... FOR UPDATE các ticket
     BE->>R: SET NX seat_hold:{suất}:{ghế} = mã đơn, TTL 6 phút
     BE->>DB: Lưu Booking PENDING, Payment PENDING, ticket HOLDING
     BE-->>FE: BookingResponse (expiresAt)
     BE-)FE: Sau commit, STOMP: ghế HOLDING
-    FE->>BE: POST /v1/vnpay/payment-url
+    FE->>BE: POST /vnpay/payment-url
     BE-->>FE: paymentUrl có chữ ký
     FE->>V: Chuyển trang thanh toán
-    V-)BE: GET /v1/vnpay/ipn
+    V-)BE: GET /vnpay/ipn
     V->>FE: Chuyển về /payment/vnpay-return
-    FE->>BE: GET /v1/vnpay/return
+    FE->>BE: GET /vnpay/return
     BE->>DB: Booking COMPLETED, Payment PAID, ticket BOOKED + QR
     BE-)FE: Sau commit, STOMP: ghế BOOKED, gửi email vé
 ```
@@ -131,11 +131,11 @@ Một ghế đang giữ cho đơn được ghi ở hai nơi:
 
 Khóa Redis chỉ được xóa bởi đúng đơn đã tạo nó (Lua compare-and-delete), và chỉ sau khi transaction commit. Lý do chọn cách này nằm trong [ADR-0002](../08-decisions/0002-seat-hold-redis-and-db-lock.md).
 
-Sơ đồ ghế (`GET /ticket/showtime/{id}`) trả `displayStatus`: `BOOKED` nếu vé đã bán, `HOLDING` nếu có khóa Redis, còn lại lấy theo trạng thái trong DB. API này cố ý không cache.
+Sơ đồ ghế (`GET /showtimes/{id}/seat-map`) trả `displayStatus`: `BOOKED` nếu vé đã bán, `HOLDING` nếu có khóa Redis, còn lại lấy theo trạng thái trong DB. API này cố ý không cache.
 
 ### Hủy và hết hạn
 
-- Chủ đơn, STAFF cùng chi nhánh hoặc ADMIN hủy được đơn `PENDING` bằng `DELETE /booking/{id}`. Đơn ở trạng thái khác trả `BOOKING_CANNOT_CANCEL`.
+- Chủ đơn, STAFF cùng chi nhánh hoặc ADMIN hủy được đơn `PENDING` bằng `POST /bookings/{id}/cancel`. Đơn ở trạng thái khác trả `BOOKING_CANNOT_CANCEL`.
 - `BookingCleanupJob` chạy mỗi 120 giây, tìm đơn `PENDING` có `expiresAt` đã qua. Mỗi đơn được xử lý trong một transaction riêng: khóa đơn, kiểm tra lại trạng thái và hạn, rồi mới hủy. Một đơn lỗi chỉ được ghi log, không chặn các đơn khác.
 - Đơn có thể còn `PENDING` tối đa khoảng 2 phút sau `expiresAt` trước khi job chạy. Trong khoảng này callback VNPay thành công vẫn xuất vé nếu ghế còn giữ cho đơn.
 
@@ -182,7 +182,7 @@ Mục đích là không gắn đơn, chi tiêu và email vé có mã QR vào tà
 
 ## Check-in
 
-Nhân viên quét QR bằng camera, tải ảnh QR (`POST /ticket/check-in/qr-image`, field `qrImage`), hoặc nhập mã (`POST /ticket/check-in`).
+Nhân viên quét QR bằng camera, tải ảnh QR (`POST /tickets/check-in/qr-image`, field `qrImage`), hoặc nhập mã (`POST /tickets/check-in`).
 
 | Mã nhập vào | Kết quả |
 | --- | --- |
@@ -201,5 +201,5 @@ STAFF và MANAGER chỉ soát vé của chi nhánh mình (`TICKET_WRONG_BRANCH`,
 ## Hạn chế đã biết
 
 - Loại ghế chưa ảnh hưởng giá. `TicketResponse` không trả `seatType`, nên sơ đồ ghế ở trang khách và màn quầy hiện mọi ghế như ghế thường dù phòng có ghế `VIP` hoặc `COUPLE`.
-- `GET /food` trả mọi món đang bán của mọi chi nhánh cho khách (chỉ STAFF và MANAGER được lọc theo chi nhánh), và trang chọn ghế không lọc theo chi nhánh của suất. Khách chọn món của chi nhánh khác sẽ nhận `FOOD_NOT_FOUND` khi đặt.
+- `GET /foods` trả mọi món đang bán của mọi chi nhánh cho khách (chỉ STAFF và MANAGER được lọc theo chi nhánh), và trang chọn ghế không lọc theo chi nhánh của suất. Khách chọn món của chi nhánh khác sẽ nhận `FOOD_NOT_FOUND` khi đặt.
 - Màn chọn ghế không tải lại sơ đồ khi WebSocket kết nối lại. Sự kiện phát ra lúc mất kết nối bị bỏ lỡ. Xem [realtime.md](../04-api/realtime.md#mất-kết-nối).

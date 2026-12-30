@@ -5,23 +5,24 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /** Một trang đơn quản lý; {@code summary} tính trên toàn bộ đơn khớp bộ lọc. */
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class BookingPageResponse {
-  private List<BookingResponse> content;
+@Getter
+public class BookingPageResponse extends PageResponse<List<BookingResponse>> {
+  private final Summary summary;
 
-  /** Trang hiện tại, bắt đầu từ 0. */
-  private int page;
-
-  private int size;
-  private long totalElements;
-  private int totalPages;
-  private Summary summary;
+  public BookingPageResponse(
+      List<BookingResponse> data,
+      int page,
+      int size,
+      long totalElements,
+      int totalPages,
+      Summary summary) {
+    super(data, page, size, totalElements, totalPages);
+    this.summary = summary;
+  }
 
   @Data
   @Builder

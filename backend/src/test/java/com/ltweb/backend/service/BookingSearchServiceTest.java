@@ -36,7 +36,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
- * Quyền và tham số của {@code GET /booking/search}; dữ liệu thật xem BookingQueriesDatabaseTest.
+ * Quyền và tham số của {@code GET /v1/bookings}; dữ liệu thật xem BookingQueriesDatabaseTest.
  */
 class BookingSearchServiceTest {
   private final BookingRepository bookings = mock(BookingRepository.class);
@@ -77,7 +77,7 @@ class BookingSearchServiceTest {
                 LocalDate.of(2026, 11, 2),
                 null,
                 null,
-                1,
+                2,
                 2));
 
     BookingSearchFilter filter = capturedFilter(PageRequest.of(1, 2));
@@ -85,9 +85,10 @@ class BookingSearchServiceTest {
     assertThat(filter.paymentStatus()).isEqualTo(PaymentStatus.PAID);
     assertThat(filter.createdFrom()).isEqualTo(LocalDate.of(2026, 11, 1).atStartOfDay());
     assertThat(filter.createdTo()).isEqualTo(LocalDate.of(2026, 11, 3).atStartOfDay());
-    assertThat(page.getContent())
+    assertThat(page.getData())
         .extracting(BookingResponse::getBookingId)
         .containsExactly(30L, 10L);
+    assertThat(page.getPage()).isEqualTo(2);
     assertThat(page.getTotalElements()).isEqualTo(17);
     assertThat(page.getTotalPages()).isEqualTo(9);
     assertThat(page.getSummary().getCompleted()).isEqualTo(4);
@@ -120,11 +121,11 @@ class BookingSearchServiceTest {
   @Test
   void customersAndUnknownPaymentStatusesGetAnEmptyPageWithoutQuerying() {
     signIn(UserRole.USER, null);
-    assertThat(service.searchBookings(request(null, null, null)).getContent()).isEmpty();
+    assertThat(service.searchBookings(request(null, null, null)).getData()).isEmpty();
 
     signIn(UserRole.ADMIN, null);
     var page = service.searchBookings(request(null, "FAILED", null));
-    assertThat(page.getContent()).isEmpty();
+    assertThat(page.getData()).isEmpty();
     assertThat(page.getSummary().getPaidAmount()).isEqualByComparingTo("0");
     verify(bookings, never()).searchIds(any(), any());
   }

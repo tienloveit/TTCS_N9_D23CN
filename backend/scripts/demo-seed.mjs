@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BACKEND_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
-const API = process.env.API_BASE || 'http://localhost:8081/api';
+const API = (process.env.API_BASE || 'http://localhost:8081/api').replace(/\/$/, '') + '/v1';
 
 // ───────────────────────── Cấu hình kết nối ─────────────────────────
 function readEnv() {
@@ -230,7 +230,7 @@ async function createUser(token, spec) {
   if (exists) return Number(exists.id);
   await api('POST', '/users', { token, body: spec.body });
   const id = Number(sql(`SELECT id FROM users WHERE username=${q(spec.username)}`)[0].id);
-  if (spec.status) await api('PUT', `/users/${id}/status`, { token, query: { status: spec.status } });
+  if (spec.status) await api('PATCH', `/users/${id}/status`, { token, body: { status: spec.status } });
   return id;
 }
 
@@ -334,7 +334,7 @@ async function seedRooms(token) {
     const branchId = branches[spec.branchCode];
     if (sql(`SELECT id FROM rooms WHERE branch_id=${branchId} AND code=${q(spec.code)}`).length) continue;
     const { branchCode, ...body } = spec;
-    await api('POST', '/room', { token, body: { ...body, branchId } });
+    await api('POST', '/rooms', { token, body: { ...body, branchId } });
     const roomId = Number(sql(`SELECT id FROM rooms WHERE branch_id=${branchId} AND code=${q(spec.code)}`)[0].id);
     // Gold Class: toàn bộ ghế VIP. ScreenX: hàng cuối là ghế đôi.
     if (spec.roomTechnology === 'GOLD_CLASS') sql(`UPDATE seats SET seat_type='VIP' WHERE room_id=${roomId}`);
@@ -427,11 +427,11 @@ async function seedMovies(token) {
     if (sql(`SELECT id FROM movies WHERE movie_name=${q(m.movieName)}`).length) continue;
     let director = sql(`SELECT id FROM directors WHERE name=${q(m.directorName)}`)[0];
     if (!director) {
-      await api('POST', '/director', { token, body: { name: m.directorName } });
+      await api('POST', '/directors', { token, body: { name: m.directorName } });
       director = sql(`SELECT id FROM directors WHERE name=${q(m.directorName)}`)[0];
     }
     const { genres: genreNames, directorName, ...body } = m;
-    await api('POST', '/movie', {
+    await api('POST', '/movies', {
       token,
       body: { ...body, directorId: Number(director.id), genreIds: genreNames.map((g) => genres[g]).filter(Boolean) },
     });
@@ -454,7 +454,7 @@ async function seedFoods(token) {
   for (const f of FOOD_SPECS) {
     if (sql(`SELECT id FROM foods WHERE name=${q(f.name)}`).length) continue;
     const { branchCode, ...body } = f;
-    await api('POST', '/food', { token, body: { ...body, active: f.active ?? true, branchId: branchCode ? branches[branchCode] : null } });
+    await api('POST', '/foods', { token, body: { ...body, active: f.active ?? true, branchId: branchCode ? branches[branchCode] : null } });
     log(`Tạo món ${f.name}`);
   }
 }
@@ -474,7 +474,7 @@ async function seedPromotions(token) {
   const branches = Object.fromEntries(sql('SELECT id, branch_code FROM branches').map((b) => [b.branch_code, Number(b.id)]));
   for (const p of PROMOTION_SPECS()) {
     if (sql(`SELECT id FROM promotions WHERE code=${q(p.code)}`).length) continue;
-    await api('POST', '/promotion', {
+    await api('POST', '/promotions', {
       token,
       body: {
         code: p.code,
@@ -540,7 +540,7 @@ async function seedShowtimes(token) {
     const price = ticketPrice(s.tech, start, s.screening_format);
     if (start > new Date(NOW.getTime() + 10 * MIN)) {
       try {
-        await api('PUT', `/showtime/${s.id}`, { token, body: { ticketPrice: price } });
+        await api('PUT', `/showtimes/${s.id}`, { token, body: { ticketPrice: price } });
         futureUpdated++;
       } catch (e) {
         log(`  Bỏ qua cập nhật giá suất ${s.id}: ${e.message}`);
@@ -595,7 +595,7 @@ async function seedShowtimes(token) {
         if (t.getTime() > NOW.getTime() + 20 * MIN) {
           const format = (room.tech === 'IMAX' || room.tech === 'FOUR_DX') && THREE_D_MOVIES.has(movie.movie_name) && chance(0.5) ? 'THREE_D' : 'TWO_D';
           try {
-            await api('POST', '/showtime', {
+            await api('POST', '/showtimes', {
               token,
               body: { roomId: Number(room.id), movieId: Number(movie.id), startTime: iso(t), endTime: iso(end), status: 'OPEN', screeningFormat: format, ticketPrice: ticketPrice(room.tech, t, format) },
             });
@@ -619,7 +619,7 @@ async function seedShowtimes(token) {
       AND NOT EXISTS (SELECT 1 FROM tickets t WHERE t.showtime_id=s.id AND t.booking_id IS NOT NULL)
     ORDER BY s.start_time LIMIT 1`)[0];
   if (toCancel && !sql("SELECT id FROM showtimes WHERE status='CANCELLED' LIMIT 1").length) {
-    await api('PUT', `/showtime/${toCancel.id}`, { token, body: { status: 'CANCELLED' } });
+    await api('PUT', `/showtimes/${toCancel.id}`, { token, body: { status: 'CANCELLED' } });
     log(`Hủy suất ${toCancel.id} (phòng 4DX Sông Hàn bảo trì đột xuất)`);
   }
 }
@@ -1026,7 +1026,7 @@ async function seedApiFlows(adminToken) {
       const [score, comment] = pick(RATING_COMMENTS[w.movie_name]);
       try {
         const token = await login(w.username, `${w.username}@123`);
-        await api('POST', `/movie/${w.movie_id}/rating`, { token, body: { score, comment: chance(0.85) ? comment : '' } });
+        await api('PUT', `/movies/${w.movie_id}/ratings/me`, { token, body: { score, comment: chance(0.85) ? comment : '' } });
         rated++;
       } catch (e) {
         log(`  Bỏ qua đánh giá ${w.username}: ${e.message}`);
@@ -1050,14 +1050,14 @@ async function seedApiFlows(adminToken) {
     for (const b of [...cash, ...vnpay]) {
       try {
         const token = await login(b.username, `${b.username}@123`);
-        await api('POST', `/booking/${b.id}/refund-request`, { token, body: { reason: pick(REFUND_REASONS) } });
+        await api('POST', `/bookings/${b.id}/refund-requests`, { token, body: { reason: pick(REFUND_REASONS) } });
       } catch (e) {
         log(`  Bỏ qua yêu cầu hoàn ${b.booking_code}: ${e.message}`);
       }
     }
     // Một đơn tiền mặt đã hoàn tại quầy, một yêu cầu VNPay bị từ chối, các đơn tiền mặt còn lại chờ duyệt.
-    if (cash[0]) await api('POST', `/booking/${cash[0].id}/refund-process`, { token: adminToken, body: { approved: true, note: 'Khách đã nhận lại tiền mặt tại quầy.' } }).catch((e) => log(`  ${e.message}`));
-    if (vnpay[0]) await api('POST', `/booking/${vnpay[0].id}/refund-process`,{ token: adminToken, body: { approved: false, note: 'Suất chiếu sớm có số ghế giới hạn, rạp không nhận hoàn vé.' } }).catch((e) => log(`  ${e.message}`));
+    if (cash[0]) await api('POST', `/bookings/${cash[0].id}/refund-decision`, { token: adminToken, body: { approved: true, note: 'Khách đã nhận lại tiền mặt tại quầy.' } }).catch((e) => log(`  ${e.message}`));
+    if (vnpay[0]) await api('POST', `/bookings/${vnpay[0].id}/refund-decision`,{ token: adminToken, body: { approved: false, note: 'Suất chiếu sớm có số ghế giới hạn, rạp không nhận hoàn vé.' } }).catch((e) => log(`  ${e.message}`));
     log(`Yêu cầu hoàn tiền mới: ${vnpay.length + cash.length}`);
   }
 
@@ -1075,11 +1075,11 @@ async function seedApiFlows(adminToken) {
     const food = sql(`SELECT id FROM foods WHERE active=1 AND (branch_id IS NULL OR branch_id=${show.branch_id}) AND (stock_quantity IS NULL OR stock_quantity>0) ORDER BY (branch_id IS NULL), id LIMIT 1`)[0];
     try {
       const token = await login(buyer.username, `${buyer.username}@123`);
-      const booking = await api('POST', '/booking', {
+      const booking = await api('POST', '/bookings', {
         token,
         body: { showtimeId: Number(show.id), seatIds: seats, foods: food ? [{ foodId: Number(food.id), quantity: 1 }] : [], promotionCode: i === 1 ? 'MOVIEPTIT10' : null },
       });
-      if (i === 2) await api('DELETE', `/booking/${booking.bookingId}`, { token });
+      if (i === 2) await api('POST', `/bookings/${booking.bookingId}/cancel`, { token });
     } catch (e) {
       log(`  Bỏ qua đơn chờ của ${buyer.username}: ${e.message}`);
     }

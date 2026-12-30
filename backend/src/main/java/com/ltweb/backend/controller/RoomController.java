@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/room")
+@RequestMapping("/v1/rooms")
 @RequiredArgsConstructor
 public class RoomController {
   private final RoomService roomService;

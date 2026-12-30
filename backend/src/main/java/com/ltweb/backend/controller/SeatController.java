@@ -20,13 +20,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/seat")
+@RequestMapping("/v1")
 @RequiredArgsConstructor
 public class SeatController {
 
   private final SeatService seatService;
 
-  @PostMapping
+  @PostMapping("/seats")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<SeatResponse> createSeat(@RequestBody @Valid CreateSeatRequest request) {
     ApiResponse<SeatResponse> apiResponse = new ApiResponse<>();
@@ -35,7 +35,7 @@ public class SeatController {
     return apiResponse;
   }
 
-  @PutMapping("/{id}")
+  @PutMapping("/seats/{id}")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<SeatResponse> update(
       @PathVariable Long id, @RequestBody UpdateSeatRequest request) {
@@ -45,7 +45,7 @@ public class SeatController {
     return apiResponse;
   }
 
-  @DeleteMapping("/{id}")
+  @DeleteMapping("/seats/{id}")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<String> delete(@PathVariable Long id) {
     ApiResponse<String> apiResponse = new ApiResponse<>();
@@ -54,7 +54,7 @@ public class SeatController {
     return apiResponse;
   }
 
-  @PutMapping("/room/{roomId}/layout")
+  @PutMapping("/rooms/{roomId}/seat-layout")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<List<SeatResponse>> updateLayout(
       @PathVariable Long roomId, @RequestBody UpdateSeatLayoutRequest request) {
@@ -64,14 +64,14 @@ public class SeatController {
     return apiResponse;
   }
 
-  @GetMapping("/{id}")
+  @GetMapping("/seats/{id}")
   public ApiResponse<SeatResponse> getById(@PathVariable Long id) {
     ApiResponse<SeatResponse> apiResponse = new ApiResponse<>();
     apiResponse.setResult(seatService.getSeatById(id));
     return apiResponse;
   }
 
-  @GetMapping("/room/{roomId}")
+  @GetMapping("/rooms/{roomId}/seats")
   public ApiResponse<List<SeatResponse>> getByRoom(@PathVariable Long roomId) {
     ApiResponse<List<SeatResponse>> apiResponse = new ApiResponse<>();
     apiResponse.setResult(seatService.getSeatsByRoom(roomId));

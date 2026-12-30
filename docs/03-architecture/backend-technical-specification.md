@@ -1,7 +1,7 @@
 # TÀI LIỆU ĐẶC TẢ KIẾN TRÚC & THIẾT KẾ KỸ THUẬT BACKEND — MOVIEPTIT
 **Enterprise Software Design Description & Backend Technical Specification (SDD / TDD — Full Edition)**
 
-> Đối chiếu mã nguồn ngày 2026-12-08, commit `6910d62`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 >
 > Cập nhật ngày 2026-12-26 tại `eeba5b0`. Sau mốc đặc tả, dự án đã bổ sung kiểm tra dữ liệu tạo tài khoản, giới hạn nhập sai OTP và ẩn thông tin soát vé trên sơ đồ ghế. Xem [hợp đồng API hiện hành](../04-api/endpoints.md) và [cách xác minh OTP](../06-integrations/email.md#otp). Đối chiếu lại các nhận định rủi ro và danh sách test ở cuối tài liệu với mã trên nhánh đang làm.
 
@@ -36,7 +36,7 @@
 | --- | --- |
 | **Booking (Đơn đặt vé)** | Aggregate Root đại diện cho một giao dịch đặt 1–8 vé cùng một suất chiếu, có thể kèm bắp nước (`booking_foods`) và 1 mã khuyến mãi. Mã định danh nghiệp vụ dạng `BK-YYYYMMDD-XXXXXXXX`. |
 | **Seat Hold (Giữ ghế 2 tầng)** | Cơ chế dành riêng ghế trong `booking.holdMinutes` (mặc định 6 phút) bằng cách khóa dòng `tickets` (`HOLDING`) trong MySQL kết hợp khóa có TTL `seat_hold:{showtimeId}:{seatId}` trong Redis ([ADR-0002](../08-decisions/0002-seat-hold-redis-and-db-lock.md)). |
-| **POS / Counter Sale (Bán tại quầy)** | Luồng nhân viên (`STAFF`/`ADMIN`) tạo đơn trực tiếp cho khách vãng lai hoặc thành viên qua `POST /api/booking/staff`, cho phép bán trễ tới 15 phút sau giờ chiếu. |
+| **POS / Counter Sale (Bán tại quầy)** | Luồng nhân viên (`STAFF`/`ADMIN`) tạo đơn trực tiếp cho khách vãng lai hoặc thành viên qua `POST /api/v1/staff/bookings`, cho phép bán trễ tới 15 phút sau giờ chiếu. |
 | **Late Payment (Thanh toán trễ)** | Callback VNPay `00/00` đến sau khi ghế đã bị giải phóng (hết hạn/hủy) hoặc suất chiếu đã `CANCELLED`. Hệ thống không xuất vé mà ghi nhận `PaymentStatus.PAID`, đặt `BookingStatus.REFUND_REQUESTED` và `spendingRecorded = false` để hoàn tiền. |
 | **Two-Phase Refund (Hoàn tiền 2 pha)** | Mẫu thiết kế tách thao tác gọi cổng VNPay ra khỏi DB transaction (`Propagation.NOT_SUPPORTED`): Tx1 (`REQUIRES_NEW`) ghi marker `PROCESSING` + `refundRequestId` rồi commit → gọi HTTP VNPay → Tx2 (`REQUIRES_NEW`) ghi kết quả ([ADR-0006](../08-decisions/0006-refund-commit-before-gateway.md)). |
 | **Claim Lease (60s)** | Cơ chế chống gọi trùng hoàn tiền VNPay: nếu `refundGatewayStatus == PROCESSING` và `refundRequestedAt + 60s > now`, yêu cầu duyệt trùng trả về trạng thái hiện tại mà không gửi thêm request tới cổng. |
@@ -54,7 +54,7 @@
 3. [Mô hình Miền, Công thức Tài chính & Máy trạng thái Hình thức](#3-mô-hình-miền-công-thức-tài-chính--máy-trạng-thái-hình-thức)
 4. [Kiến trúc Dữ liệu: Từ điển 21 Bảng MySQL, 23 Repositories, Flyway & Redis](#4-kiến-trúc-dữ-liệu-từ-điển-21-bảng-mysql-23-repositories-flyway--redis)
 5. [Kiến trúc Bảo mật, Phân quyền & Mô hình Đe dọa STRIDE](#5-kiến-trúc-bảo-mật-phân-quyền--mô-hình-đe-dọa-stride)
-6. [Đặc tả Giao diện API (114 Endpoints), Hợp đồng DTO, STOMP & 65 Mã lỗi](#6-đặc-tả-giao-diện-api-114-endpoints-hợp-đồng-dto-stomp--65-mã-lỗi)
+6. [Đặc tả Giao diện API (111 Endpoints), Hợp đồng DTO, STOMP & 65 Mã lỗi](#6-đặc-tả-giao-diện-api-111-endpoints-hợp-đồng-dto-stomp--65-mã-lỗi)
 7. [8 Luồng Kỹ thuật Cốt lõi (Sequence Diagrams & Edge-Case Analysis)](#7-8-luồng-kỹ-thuật-cốt-lõi-sequence-diagrams--edge-case-analysis)
 8. [Đặc tả Tích hợp Hệ thống Bên ngoài & Giao thức Dây (Wire Contracts)](#8-đặc-tả-tích-hợp-hệ-thống-bên-ngoài--giao-thức-dây-wire-contracts)
 9. [Yêu cầu Phi chức năng, Phân tích Lỗi (FMEA) & Sổ tay Vận hành (Runbook)](#9-yêu-cầu-phi-chức-năng-phân-tích-lỗi-fmea--sổ-tay-vận-hành-runbook)
@@ -87,7 +87,7 @@ flowchart LR
     subgraph Runtime["MoviePTIT Backend JVM (Java 21 · Spring Boot 3.4.0 · Port 8081 · Context /api)"]
         direction TB
         Sec["Security Filter Chain (CORS + JwtAuthenticationFilter + OAuth2)"]
-        Api["REST MVC Layer (24 Controllers · 114 Endpoints · Max Upload 5MB/6MB)"]
+        Api["REST MVC Layer (24 Controllers · 111 Endpoints · Max Upload 5MB/6MB)"]
         Stomp["STOMP / SockJS Broker (/api/ws -> /topic · StompInboundGuard)"]
         Sched["Single-Thread TaskScheduler (4 @Scheduled Jobs)"]
         LocalFS["Local Disk Store (uploads/movies · UUID.jpg/png/webp)"]
@@ -139,12 +139,12 @@ flowchart LR
 | **Mail & QR** | `spring-boot-starter-mail`, `com.google.zxing:core`, `com.google.zxing:javase` | `3.5.3` (ZXing) | Gmail SMTP MIME email; sinh QR `240×240` PNG & giải mã ảnh QR |
 | **Code Gen** | `org.projectlombok:lombok` (`1.18.44`), `org.mapstruct:mapstruct` (`1.5.5.Final`), `lombok-mapstruct-binding` (`0.2.0`) | Pinned | Thứ tự annotation processor trong `maven-compiler-plugin:3.11.0`: Lombok → MapStruct → Binding; loại trừ Lombok khỏi fat JAR |
 | **Export** | Thuần JDK `java.util.zip.ZipOutputStream` | Java 21 | **Không dùng Apache POI** — giảm kích thước artifact và bề mặt CVE |
-| **QA & Style** | `spring-boot-starter-test`, `com.h2database:h2` (test), `spotless-maven-plugin` (`2.43.0`) + `googleJavaFormat` (`1.25.2`) | Pinned | Spotless chạy ở Maven phase `validate` với `ratchetFrom = bf27d26c04b17780279ead08e392de319651e475` và `<removeUnusedImports/>` |
+| **QA & Style** | `spring-boot-starter-test`, `com.h2database:h2` (test), `spotless-maven-plugin` (`2.43.0`) | Pinned | Spotless [kiểm tra import thừa](../07-development/coding-conventions.md#backend) ở phase `validate` |
 
 **Chuẩn lệnh Build & Verification (chạy trong `backend/`):**
 - Biên dịch nhanh: `.\mvnw.cmd -q -DskipTests compile`
 - Kiểm thử + Spotless check: `.\mvnw.cmd test` (tách thư mục build khỏi IDE: `.\mvnw.cmd "-Dbackend.build.directory=target/verification" test`)
-- Tự động chuẩn hóa format Java: `.\mvnw.cmd spotless:apply`
+- Chạy `.\mvnw.cmd spotless:apply` để xóa import thừa trong Java.
 - Đóng gói fat JAR: `.\mvnw.cmd -q -DskipTests package`
 
 ---
@@ -219,9 +219,9 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | 1 | `BookingService` | `@Transactional` / `readOnly=true` (*trừ `processRefund` không gắn*) | 5 sub-services đặt vé | Facade giữ hợp đồng ổn định cho Controller và test. |
 | 2 | `BookingCheckoutService` | `@Transactional` | `BookingPricingService`, `FoodStockService`, `PromotionService`, `StaffCustomerService`, `BookingTransactionEffects` | Tạo đơn Online (`createBooking`) và POS (`createStaffBooking`); khóa vé theo thứ tự ID, giữ ghế Redis, trừ tồn bắp nước, giữ lượt KM, sinh `BK-YYYYMMDD-XXXXXXXX`, phát `BookingPaidEvent` khi POS trả `CASH`. |
-| 3 | `BookingCommandService` | `@Transactional` | `BookingPricingService`, `BookingReleaseService`, `BookingAccessPolicy`, `RefundPolicy`, `NotificationService`, `AuditLogService` | Hủy đơn (`cancelBooking`), cập nhật đơn (`updateBooking`), áp/gỡ mã KM (`applyPromotion` — khóa khi đã chọn `VNPAY`), gửi yêu cầu hoàn (`requestRefund`). |
-| 4 | `BookingQueryService` | `@Transactional(readOnly=true)` | `BookingRepository`, `BookingSearchRepository`, `BookingAccessPolicy`, `RefundPolicy`, `BookingMapper` | Xem chi tiết, danh sách "Vé của tôi", tìm kiếm phân trang + `summary` (`searchBookings`), hàng chờ hoàn (`getRefundBookings`), tính động `refundDeadline`. |
-| 5 | `BookingRefundService` | `NOT_SUPPORTED` ở entrypoint; `TransactionTemplate(REQUIRES_NEW)` cho Tx1/Tx2 | `VnpayRefundGateway`, `BookingReleaseService`, `PaymentEventService`, `AuditLogService`, `BookingAccessPolicy`, `RefundPolicy` | Xử lý duyệt/từ chối hoàn (`processRefund`) và hoàn trực tiếp từ `/v1/vnpay/refund` (`processDirectRefund`); thực hiện hoàn tiền 2 pha ngoài DB tx + 60s Claim Lease + hoàn trừ `totalSpending`. |
+| 3 | `BookingCommandService` | `@Transactional` | `BookingPricingService`, `BookingReleaseService`, `BookingAccessPolicy`, `RefundPolicy`, `NotificationService`, `AuditLogService` | Hủy đơn (`cancelBooking`), áp/gỡ mã KM (`applyPromotion` — khóa khi đã chọn `VNPAY`), gửi yêu cầu hoàn (`requestRefund`). |
+| 4 | `BookingQueryService` | `@Transactional(readOnly=true)` | `BookingRepository`, `BookingSearchRepository`, `BookingAccessPolicy`, `RefundPolicy`, `BookingMapper` | Xem chi tiết, danh sách "Vé của tôi", tìm kiếm phân trang + `summary` (`searchBookings`), hàng chờ hoàn (`getRefundRequests`), tính động `refundDeadline`. |
+| 5 | `BookingRefundService` | `NOT_SUPPORTED` ở entrypoint; `TransactionTemplate(REQUIRES_NEW)` cho Tx1/Tx2 | `VnpayRefundGateway`, `BookingReleaseService`, `PaymentEventService`, `AuditLogService`, `BookingAccessPolicy`, `RefundPolicy` | Xử lý duyệt/từ chối hoàn (`processRefund`) và hoàn trực tiếp từ `/vnpay/refund` (`processDirectRefund`); thực hiện hoàn tiền 2 pha ngoài DB tx + 60s Claim Lease + hoàn trừ `totalSpending`. |
 | 6 | `BookingMembershipService` | Chạy trong `REQUIRES_NEW` của listener | `BookingRepository`, `UserRepository` (`FOR UPDATE`), `PromotionService` | Ghi nhận chi tiêu `totalSpending` sau thanh toán (idempotent qua `spendingRecorded`), cập nhật `MembershipTier`, chốt `promotionUsageReserved = false`. |
 | 7 | `BookingPricingService` | Tham gia tx caller | `FoodRepository`, `PromotionService` | Xác thực danh sách bắp nước (active, thuộc chi nhánh/global, không trùng ID), tính `ticketTotal`, `foodTotal`, chiết khấu KM và `totalAmount`. |
 | 8 | `BookingReleaseService` | Tham gia tx caller | `TicketRepository`, `FoodStockService`, `PromotionService`, `BookingTransactionEffects`, `SimpMessagingTemplate` | **Điểm tập trung duy nhất** trả tài nguyên: `releaseSeats` (trả vé `AVAILABLE`, xóa QR/check-in, STOMP + Redis release sau commit), `releaseUnpaid` (+ hoàn tồn bắp nước + hoàn lượt KM), `releasePromotionUsage`. |
@@ -229,7 +229,7 @@ flowchart TD
 | 10 | `BookingAccessPolicy` | Stateless `@Component` | `User`, `Booking`, `Showtime` | Tập trung toàn bộ quy tắc phân quyền đơn hàng: xem, quản lý, hủy (`MANAGER` bị loại), bán tại quầy (`MANAGER` bị loại), gửi hoàn thay khách (`staffUser != null`), duyệt hoàn. |
 | 11 | `RefundPolicy` | Stateless `@Component` | `SystemSettingService`, `Clock` | Kiểm tra `PAID && !checkedIn`, tính `refundDeadline = paidAt + refund.windowHours`, kiểm tra cửa sổ khi gửi yêu cầu (không áp lại hạn khi duyệt). |
 | 12 | `StaffCustomerService` | Tham gia tx caller | `UserRepository`, `PasswordEncoder` | Chuẩn hóa SĐT/email, tra cứu khách che giấu PII (`lookup`), đối chiếu xác nhận `confirmedCustomerId` hoặc tạo khách vãng lai `guest_*`. |
-| 13 | `VnpayService` | `@Transactional` | `BookingRepository`, `VnpayProperties`, `RestTemplate`, `BookingRefundService` | Sinh URL thanh toán VNPay v2.1.0 đã ký HMAC-SHA512; truy vấn `querydr` trực tiếp; ủy quyền `/v1/vnpay/refund` sang `BookingRefundService.processDirectRefund`. |
+| 13 | `VnpayService` | `@Transactional` | `BookingRepository`, `VnpayProperties`, `RestTemplate`, `BookingRefundService` | Sinh URL thanh toán VNPay v2.1.0 đã ký HMAC-SHA512; truy vấn `querydr` trực tiếp; ủy quyền `/vnpay/refund` sang `BookingRefundService.processDirectRefund`. |
 | 14 | `VnpayCallbackService` | `@Transactional` | `BookingRepository`, `TicketRepository`, `BookingReleaseService`, `PaymentEventService`, `NotificationService`, `ApplicationEventPublisher` | Xác minh chữ ký callback, xử lý `return` & `ipn` idempotent (`02`), xác nhận thanh toán xuất vé QR hoặc chuyển thanh toán trễ/suất hủy sang `REFUND_REQUESTED`. |
 | 15 | `VnpayRefundGateway` | Non-transactional transport | `VnpayProperties`, `RestTemplate`, `ObjectMapper`, `Clock` | Tạo payload & ký HMAC-SHA512 cho lệnh `refund` (13 trường) và `querydr` (9 trường), xác minh phản hồi constant-time (`MessageDigest.isEqual`) trên 13/15 trường. |
 | 16 | `VnpayBookings` | Package-private helper | `BookingRepository` | Tra cứu đơn theo `vnp_TxnRef` bằng `findByIdForUpdate` (nếu là số) fallback `findByBookingCodeForUpdate`; kiểm tra `isPendingPayment` & `isShowtimeCancelled`. |
@@ -264,7 +264,7 @@ flowchart TD
 | 35 | `OTPService` | Non-transactional (Redis) | Sinh OTP 6 số bằng `SecureRandom`, rate limit `5 lần/phút` (`otp:limit:*`), lưu mã 5 phút (`otp:code:*`), kiểm tra & xóa OTP. |
 | 36 | `CurrentUserProvider` | `@Component` (không cache) | Giải quyết `User` từ `SecurityContextHolder` truy vấn tươi từ DB ở mỗi lời gọi (`getOrNull`, `requireUser`). |
 | 37 | `CustomUserDetailService` | Spring `UserDetailsService` | Tải `User` theo `username` cho `DaoAuthenticationProvider`. |
-| 38 | `UserService` | Không gắn `@Transactional` | Đăng ký công khai, tạo/tìm/sửa/xóa/đổi trạng thái user cho `ADMIN`/`MANAGER` (ép `MANAGER` chỉ quản `STAFF` cùng chi nhánh), tự xem/sửa hồ sơ `/my-info` (`@PostAuthorize`). |
+| 38 | `UserService` | Không gắn `@Transactional` | Đăng ký công khai, tạo/tìm/sửa/xóa/đổi trạng thái user cho `ADMIN`/`MANAGER` (ép `MANAGER` chỉ quản `STAFF` cùng chi nhánh), tự xem/sửa hồ sơ `/users/me` (`@PostAuthorize`). |
 | 39 | `EmailService` | Non-transactional (SMTP) | Gửi email OTP văn bản và email vé HTML UTF-8 (escape HTML chống XSS trong mail) đính kèm ảnh PNG QR `240×240` dạng inline CID `ticketQr{i}`. |
 | 40 | `NotificationService` | `@Transactional` / `readOnly=true` | Phát thông báo `REFUND_REQUEST` & `LOW_STOCK` cho `ADMIN` + `MANAGER` chi nhánh; lọc tối đa 100 thông báo hiển thị; đếm chưa đọc & đánh dấu đã đọc theo từng user qua `notification_reads`. |
 
@@ -343,7 +343,7 @@ stateDiagram-v2
 | `(mới)` | `createStaffBooking` (`CASH`) | `ADMIN` hoặc `STAFF` cùng CN, `start+15m > now`, vé `AVAILABLE` & không có Redis lock, xác nhận đúng khách | `COMPLETED` | `Payment(PAID, CASH)`, `Tickets(BOOKED + QR)`, trừ tồn & lượt KM, STOMP `"BOOKED"`, `Audit(STAFF_BOOKING_CREATED)`, `BookingPaidEvent` | `BookingCheckoutService.java:115` |
 | `(mới)` | `createStaffBooking` (non-`CASH`) | Như POS trên + chiếm được Redis lock | `PENDING` | `Payment(PENDING, method)`, `Tickets(HOLDING)`, Redis `SET NX`, STOMP `"HOLDING"`, `Audit(STAFF_BOOKING_CREATED)` | `BookingCheckoutService.java:155` |
 | `PENDING` | VNPay `00/00` (đúng hạn / còn ghế) | Chữ ký hợp lệ, đúng `amount×100`, `payment==PENDING`, tất cả vé còn `HOLDING` thuộc đơn, suất không `CANCELLED` | `COMPLETED` | `Payment(PAID, providerTxnId, paidAt)`, `Tickets(BOOKED + QR)`, ghi `PaymentEvent(00)`, nhả Redis Lua, STOMP `"BOOKED"`, `BookingPaidEvent` | `VnpayCallbackService.java:182` |
-| `PENDING` | `cancelBooking` / `updateBooking(CANCELLED)` | Chủ đơn / `ADMIN` / `STAFF` cùng CN (`MANAGER` không hủy hộ), `status==PENDING` | `CANCELLED` | `Payment(CANCELLED)`, `releaseUnpaid` (vé `AVAILABLE`, hoàn tồn đồ ăn, hoàn lượt KM, nhả Redis, STOMP `"AVAILABLE"`) | `BookingCommandService.java:40` |
+| `PENDING` | `cancelBooking` | Chủ đơn / `ADMIN` / `STAFF` cùng CN (`MANAGER` không hủy hộ), `status==PENDING` | `CANCELLED` | `Payment(CANCELLED)`, `releaseUnpaid` (vé `AVAILABLE`, hoàn tồn đồ ăn, hoàn lượt KM, nhả Redis, STOMP `"AVAILABLE"`) | `BookingCommandService.java:40` |
 | `PENDING` | `BookingCleanupJob` (mỗi 120s) | `status==PENDING`, `payment==PENDING`, `expiresAt <= now` dưới `FOR UPDATE` | `CANCELLED` *(không dùng `EXPIRED`)* | `Payment(CANCELLED)`, `releaseUnpaid` (ghế + đồ ăn + KM + Redis + STOMP) | `BookingCleanupJob.java:68` |
 | `PENDING` | Hủy suất chiếu (`Showtime → CANCELLED`) | Mọi đơn `PENDING` của suất khóa theo `ORDER BY id` | `CANCELLED` | `Payment(CANCELLED)`, `releaseUnpaid` | `ShowtimeService.java:143` |
 | `PENDING` | VNPay thất bại (`!= 00/00`) | `isPendingPayment(now) && seatsHeld` | `CANCELLED` | `Payment(CANCELLED, VNPAY)`, `releaseUnpaid`, ghi `PaymentEvent(00)` | `VnpayCallbackService.java:196` |
@@ -506,7 +506,7 @@ erDiagram
 | `image_url` | `imageUrl` | `VARCHAR(255)` | YES | — | Ảnh minh họa |
 | `stock_quantity` | `stockQuantity` | `INT` | YES | — | `NULL` = không giới hạn tồn |
 | `low_stock_threshold` | `lowStockThreshold` | `INT` | YES | — | Ngưỡng cảnh báo (service mặc định `10`) |
-| `active` | `active` | `BIT(1)` | NO | `b'1'` / `true` | `DELETE /food/{id}` chuyển về `false` |
+| `active` | `active` | `BIT(1)` | NO | `b'1'` / `true` | `DELETE /foods/{id}` chuyển về `false` |
 | `created_at` / `updated_at` | `createdAt` / `updatedAt` | `DATETIME(6)` | YES | `@Creation/UpdateTimestamp` | — |
 
 #### 6. `promotions` (`Promotion.java`)
@@ -524,7 +524,7 @@ erDiagram
 | `branch_id` | `branchId` | `BIGINT` | YES | — | `NULL` = áp toàn chuỗi |
 | `start_date` / `end_date` | `startDate` / `endDate` | `DATETIME(6)` | YES | — | Khung thời gian hiệu lực |
 | `usage_limit` / `used_count` | `usageLimit` / `usedCount` | `INT` | YES / NO | `NULL` / `0` | Tăng/giảm nguyên tử ở DB |
-| `active` | `active` | `BIT(1)` | NO | `b'1'` / `true` | `DELETE /promotion/{id}` đặt `false` |
+| `active` | `active` | `BIT(1)` | NO | `b'1'` / `true` | `DELETE /promotions/{id}` đặt `false` |
 | `created_at` | `createdAt` | `DATETIME(6)` | YES | `@CreationTimestamp` | — |
 
 #### 7. `movies` (`Movie.java`) & 8. `movie_genres` (`@JoinTable`)
@@ -653,8 +653,8 @@ erDiagram
 - **`MovieCatalogSpecifications`** (`JpaSpecificationExecutor`): lọc `isPublic`, `movieName` (escaped LIKE), `status`, `ageRating`, `genreId` (dùng `EXISTS` subquery tránh nhân dòng), sắp xếp DB (`DEFAULT`, `NEWEST`, `DURATION`, `RATING` bằng correlated `COALESCE(AVG(r.score), 0.0)`), rồi 2 truy vấn gộp `findByIdIn` + `movieRatingRepository.findStatsByMovieIds`.
 - **Các Repository đọc/báo cáo khác**:
   - `BookingRepository`: `findPaidByPaymentDate`, `findPaidByShowtimeStart`, `findStaffBookingsByBusinessDate`, `findStaffCashMovements`, `countByStatusInBranch`, `countByStatusCreatedBetween`, `sumRefundedAmount`, `findExpiredBookingIds` (`ORDER BY b.id`).
-  - `TicketRepository`: 9-path `@EntityGraph` trên `findById`/`findByQrCode`; `countGroupedByShowtimeIds`; `countCheckedInBetween`.
-  - `ShowtimeRepository`: `existsOverlappingShowtime` / `Excluding` (`startTime < newEnd + 15m AND endTime > newStart - 15m`), `findByBranchAndDate` *(thiếu `@EntityGraph`)*, `findStartingBetween`, `findUpcoming`, `findMovieIdsByBranchId`.
+  - `TicketRepository`: 9-path `@EntityGraph` trên `findById`/`findByQrCode`; `countGroupedByShowtimeIds`; `countSeatsByShowtimeIds` (tổng vé và vé trống); `countCheckedInBetween`.
+  - `ShowtimeRepository`: `existsOverlappingShowtime` / `Excluding` (`startTime < newEnd + 15m AND endTime > newStart - 15m`), `findByBranchAndDate` (nạp cùng phòng và phim bằng `@EntityGraph`), `findStartingBetween`, `findUpcoming`, `findMovieIdsByBranchId`.
   - `NotificationRepository`: `findVisibleCandidates(userId, role, branchId, PageRequest.of(0, 100))`.
   - `AuditLogRepository`: `findTop100ByOrderByCreatedAtDesc`, `findTop100ByBranchIdOrderByCreatedAtDesc`.
   - `PaymentEventRepository`: `findByBookingIdOrderByCreatedAtAscIdAsc`.
@@ -758,21 +758,21 @@ flowchart LR
 
 | Nghiệp vụ | Policy / Enforcement | `ADMIN` | `MANAGER` | `STAFF` | `USER` | Anonymous |
 | --- | --- | :---: | :---: | :---: | :---: | :---: |
-| **Xem phim công khai / Catalog / Đánh giá** | `MovieService.canViewMovie` | Cả phim nháp (`isPublic=false`) | Chỉ `isPublic=true` (`GET /movie` bị lọc theo suất CN mình) | Chỉ `isPublic=true` | Chỉ `isPublic=true` | Chỉ `isPublic=true` |
-| **Xem chi nhánh (`GET /branch`)** | `BranchService.getAllBranches` | Tất cả | Chỉ CN mình | Tất cả | Tất cả | Tất cả |
-| **Xem sơ đồ ghế (`GET /ticket/showtime/{id}`)** | `TicketService:245-262` | Tất cả | Chỉ CN mình | Chỉ CN mình | Tất cả | Tất cả |
-| **Đặt vé Online (`POST /booking`)** | Authenticated | Có | Có | Có | Có | 401 |
-| **Áp mã khuyến mãi (`PATCH /booking/{id}/apply-promotion`)** | `BookingAccessPolicy.requireOwner` | Chỉ đơn tự đặt | Chỉ đơn tự đặt | Chỉ đơn tự đặt | Chỉ đơn tự đặt | 401 |
+| **Xem phim công khai / Catalog / Đánh giá** | `MovieService.canViewMovie` | Cả phim nháp (`isPublic=false`) | Chỉ `isPublic=true` (`GET /movies` giới hạn theo suất của chi nhánh, trừ khi lọc `NOW_SHOWING` hoặc `UPCOMING`) | Chỉ `isPublic=true` | Chỉ `isPublic=true` | Chỉ `isPublic=true` |
+| **Xem chi nhánh (`GET /branches`)** | `BranchService.getAllBranches` | Tất cả | Chỉ CN mình | Tất cả | Tất cả | Tất cả |
+| **Xem sơ đồ ghế (`GET /showtimes/{id}/seat-map`)** | `TicketService:245-262` | Tất cả | Chỉ CN mình | Chỉ CN mình | Tất cả | Tất cả |
+| **Đặt vé Online (`POST /bookings`)** | Authenticated | Có | Có | Có | Có | 401 |
+| **Áp mã khuyến mãi (`PUT /bookings/{id}/promotion`)** | `BookingAccessPolicy.requireOwner` | Chỉ đơn tự đặt | Chỉ đơn tự đặt | Chỉ đơn tự đặt | Chỉ đơn tự đặt | 401 |
 | **Bán vé tại Quầy & Tra cứu khách** | `requireCanCreateAtCounter` | Mọi CN | **403** | Chỉ CN mình | **403** | 401 |
-| **Xem chi tiết & Tìm kiếm đơn (`GET /booking/{id}`, `/search`)** | `requireCanView`, `toFilter` | Mọi CN | Chỉ CN mình | Chỉ CN mình | Chỉ đơn mình (không vào `/search`) | 401 |
-| **Hủy đơn `PENDING` (`DELETE /booking/{id}`)** | `requireCanCancel` | Mọi CN | **403** *(trừ đơn tự đặt)* | Chỉ CN mình | Chỉ đơn mình | 401 |
-| **Tạo URL VNPay (`POST /v1/vnpay/payment-url`)** | `VnpayService:72-85` (inline) | Mọi đơn | Chỉ đơn tự đặt | Chỉ đơn tự bán (`staffUser`) | Chỉ đơn mình | 401 |
-| **Gửi yêu cầu hoàn (`POST /booking/{id}/refund-request`)** | `requireCanRequestRefund` | Đơn mình + mọi đơn POS | Đơn mình + đơn POS cùng CN | Đơn mình + đơn POS cùng CN | Chỉ đơn mình | 401 |
-| **Duyệt/Từ chối hoàn, `querydr`, `/v1/vnpay/refund`** | `requireRefundOperator` + `requireCanRefund` | Mọi CN | Chỉ CN mình (`ACTIVE` & `!BLOCKED`) | **403** | **403** | 401 |
+| **Xem chi tiết & Tìm kiếm đơn (`GET /bookings/{id}`, `GET /bookings`)** | `requireCanView`, `toFilter` | Mọi CN | Chỉ CN mình | Chỉ CN mình | Chỉ đơn mình (không vào `GET /bookings`) | 401 |
+| **Hủy đơn `PENDING` (`POST /bookings/{id}/cancel`)** | `requireCanCancel` | Mọi CN | **403** *(trừ đơn tự đặt)* | Chỉ CN mình | Chỉ đơn mình | 401 |
+| **Tạo URL VNPay (`POST /vnpay/payment-url`)** | `VnpayService:72-85` (inline) | Mọi đơn | Chỉ đơn tự đặt | Chỉ đơn tự bán (`staffUser`) | Chỉ đơn mình | 401 |
+| **Gửi yêu cầu hoàn (`POST /bookings/{id}/refund-requests`)** | `requireCanRequestRefund` | Đơn mình + mọi đơn POS | Đơn mình + đơn POS cùng CN | Đơn mình + đơn POS cùng CN | Chỉ đơn mình | 401 |
+| **Duyệt/Từ chối hoàn, `/vnpay/transaction-query`, `/vnpay/refund`** | `requireRefundOperator` + `requireCanRefund` | Mọi CN | Chỉ CN mình (`ACTIVE` & `!BLOCKED`) | **403** | **403** | 401 |
 | **Soát vé Check-in (QR text/ảnh / Mã đơn)** | `TicketService.requireBookingCheckInAccess` | Mọi CN | Chỉ CN mình (`403 TICKET_WRONG_BRANCH`) | Chỉ CN mình (`403 TICKET_WRONG_BRANCH`) | **403** | 401 |
-| **Quản lý Phòng / Ghế / Suất chiếu** | `Room/Seat/ShowtimeService` | Mọi CN (duy nhất xóa suất) | Chỉ CN mình (không xóa suất) | Chỉ `GET /showtime/today` | Public reads | Public reads |
-| **Quản lý Đồ ăn / Khuyến mãi** | `FoodService` / `PromotionService` | Mọi CN + Global (`branchId=null`) | Chỉ CN mình (**cấm sửa/xóa Global**) | Đọc theo CN | Public/Auth reads | Public `GET /food` |
-| **Quản lý Người dùng (`/users`)** | `UserService.requireUserAccess` | Mọi vai trò | Chỉ `STAFF` cùng CN | **403** | Chỉ `/my-info` | Chỉ `POST /sign-up` |
+| **Quản lý Phòng / Ghế / Suất chiếu** | `Room/Seat/ShowtimeService` | Mọi CN (duy nhất xóa suất) | Chỉ CN mình (không xóa suất) | Chỉ `GET /showtimes/today` | Public reads | Public reads |
+| **Quản lý Đồ ăn / Khuyến mãi** | `FoodService` / `PromotionService` | Mọi CN + Global (`branchId=null`) | Chỉ CN mình (**cấm sửa/xóa Global**) | Đọc theo CN | Public/Auth reads | Public `GET /foods` |
+| **Quản lý Người dùng (`/users`)** | `UserService.requireUserAccess` | Mọi vai trò | Chỉ `STAFF` cùng CN | **403** | Chỉ `/users/me` | Chỉ `POST /auth/register` |
 | **Báo cáo Doanh thu / Vận hành / Analytics / Audit / XLSX** | `resolveScopedBranchId` | Mọi CN | Khóa cứng vào CN mình | Chỉ `/staff/dashboard` | **403** | 401 |
 | **Phim / Đạo diễn / Thể loại / Media / System Settings / Cleanup** | `@PreAuthorize("hasRole('ADMIN')")` | Toàn quyền | **403** | **403** | **403** | 401 |
 
@@ -785,26 +785,26 @@ flowchart LR
 | **R — Repudiation** (Chối bỏ hành vi) | `audit_logs` (9 `AuditAction`), `payment_events` append-only với FK `RESTRICT` chống xóa đơn, lưu `refundProcessedBy` & `checkedInBy`. | `AuditLogService` ghi `branchId` theo actor (khi `ADMIN` thao tác, `MANAGER` CN không thấy) và chạy cùng transaction (rollback nếu thao tác thất bại); chưa audit thao tác hủy đơn/đổi mật khẩu/thay đổi phim. |
 | **I — Information Disclosure** (Lộ lọt thông tin) | Ẩn chi tiết SQL trong `DataIntegrityViolationException`, che PII trong `StaffCustomerService.lookup`, bỏ `bookingId` trong `TicketMapper`, không lưu `vnp_SecureHash` trong `payment_events`. | **SEC-03**: `GlobalExceptionHandler` trả `ex.toString() + ex.getMessage()` ở 500; OAuth2 redirect rò `exception.getMessage()`; `forgotPassword` gây account enumeration; `DataSeedService` log mật khẩu mặc định qua `log.warn` và nhúng email cá nhân; `NotificationService.canView` có nguy cơ lộ thông báo cá nhân cho `ADMIN`/`MANAGER`. |
 | **D — Denial of Service** (Từ chối dịch vụ) | Pre-Redis JWT gate chặn rác trước Redis, `max-file-size: 5MB`, `maxPendingPerUser = 2`, `maxTicketsPerTransaction = 8`, `RestTemplate` timeout 5s/15s, SMTP timeout 5s. | **PERF-02**: `GET /users` không chặn max `size`; báo cáo doanh thu/analytics không giới hạn khoảng ngày (nguy cơ OOM); `BookingTicketEmailListener` chạy SMTP đồng bộ làm nghẽn thread pool; `VnpayService.queryDr` giữ `FOR UPDATE` suốt 20s; `PromotionRepository` khóa toàn bảng `promotions`. |
-| **E — Elevation of Privilege** (Leo thang đặc quyền) | `@EnableMethodSecurity`, `RoleCheckPlacementTest`, `BookingAccessPolicy`, `UserService` ép `role=USER` ở `/sign-up` và `role=STAFF` cho `MANAGER`. | **SEC-02**: HTTP session còn sống kết hợp tắt CSRF & `allowCredentials=true` sau Google OAuth2. **SEC-05**: `AccessDeniedException` trong `JwtDecoderConfig` thoát khỏi filter thành 500. |
+| **E — Elevation of Privilege** (Leo thang đặc quyền) | `@EnableMethodSecurity`, `RoleCheckPlacementTest`, `BookingAccessPolicy`, `UserService` ép `role=USER` ở `/auth/register` và `role=STAFF` cho `MANAGER`. | **SEC-02**: HTTP session còn sống kết hợp tắt CSRF & `allowCredentials=true` sau Google OAuth2. **SEC-05**: `AccessDeniedException` trong `JwtDecoderConfig` thoát khỏi filter thành 500. |
 
 ---
 
-## 6. Đặc tả Giao diện API (114 Endpoints), Hợp đồng DTO, STOMP & 65 Mã lỗi
+## 6. Đặc tả Giao diện API (111 Endpoints), Hợp đồng DTO, STOMP & 65 Mã lỗi
 
 ### 6.1 Quy ước REST Toàn cục & Envelopes
 
-- **Base URL**: `http://<host>:8081/api` (`server.port: 8081`, `server.servlet.context-path: /api`).
+- **Base URL**: `http://<host>:8081/api/v1` (`server.port: 8081`, `server.servlet.context-path: /api`).
 - **Multipart Upload**: `max-file-size: 5MB`, `max-request-size: 6MB`.
 - **Standard Envelopes**:
   - `ApiResponse<T>` (`@JsonInclude(NON_NULL)`): `{ "code": 200, "message": "...", "result": <T> }` — mọi JSON API đều trả HTTP **200 OK**.
   - `ErrorResponse`: `{ "code": <int>, "error": "<HTTP reason>", "message": "...", "timestamp": "<ISO-8601 +07:00>", "path": "/api/..." }`.
-  - `PageResponse<List<T>>` (**1-based `page`**, payload dưới **`data`**): dùng cho `/movie/catalog`, `/movie/{id}/ratings`, `/users`.
-  - `BookingPageResponse` (**0-based `page`**, payload dưới **`content`**, kèm `summary { completed, refundRequested, paidAmount }`): dùng cho `/booking/search`.
-  - **Raw / Binary responses** (không bọc `ApiResponse`): `GET /v1/vnpay/ipn` (raw `Map<String,String>`), `GET /movie/media/{filename}` (`Resource`, cache 30 ngày), `GET /admin/reports/export/*.xlsx` (`byte[]` OpenXML).
+  - `PageResponse<List<T>>` (**1-based `page`**, payload dưới **`data`**): dùng cho `/movies/catalog`, `/movies/{id}/ratings`, `/users`.
+  - `BookingPageResponse` (**1-based `page`**, payload dưới **`data`**, kèm `summary { completed, refundRequested, paidAmount }`): dùng cho `/bookings`.
+  - **Raw / Binary responses** (không bọc `ApiResponse`): `GET /vnpay/ipn` (raw `Map<String,String>`), `GET /movies/media/{filename}` (`Resource`, cache 30 ngày), `GET /admin/reports/*.xlsx` (`byte[]` OpenXML).
 
-### 6.2 Danh mục Đầy đủ Toàn bộ 114 Endpoints (115 URL Mappings — 24 Controllers)
+### 6.2 Danh mục Đầy đủ Toàn bộ 111 Endpoints (112 URL Mappings — 24 Controllers)
 
-*Đường dẫn đã lược bỏ tiền tố `/api`. Cột **Security** nêu rõ `HTTP rule / @PreAuthorize`.*
+*Đường dẫn đã lược bỏ tiền tố `/api/v1`. Xem [danh sách endpoint](../04-api/endpoints.md) để biết các URL tích hợp và đường dẫn đọc ảnh cũ. Cột **Security** nêu rõ `HTTP rule / @PreAuthorize`.*
 
 #### 1. `AuthController` (6 endpoints)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
@@ -816,149 +816,146 @@ flowchart LR
 | 5 | `POST` | `/auth/forgot-password` | `permitAll` / — | `@Valid ForgotPasswordRequest` (`email @NotBlank @Email`) | `ApiResponse<Void>` → `AuthService.forgotPassword` |
 | 6 | `POST` | `/auth/reset-password` | `permitAll` / — | `@Valid ResetPasswordRequest` (`email`, `otp`/`OTP`, `newPassword >= 6`) | `ApiResponse<Void>` → `AuthService.resetPassword` |
 
-#### 2. `UserController` (9 handlers / 10 URL mappings)
+#### 2. `UserController` (9 endpoints)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 7 | `POST` | `/sign-up` | `permitAll` / — | `@Valid CreateUserRequest` *(chỉ `password @Size(min=6)`)* | `ApiResponse<UserResponse>` → `UserService.createUser` |
-| 8 | `POST` | `/users` & `/user` | `/user` `permitAll`, `/users` auth / `ADMIN,MANAGER` | `@Valid CreateUserRequest` | `ApiResponse<UserResponse>` → `UserService.createUserByAdmin` |
+| 7 | `POST` | `/auth/register` | `permitAll` / — | `@Valid CreateUserRequest` | `ApiResponse<UserResponse>` → `UserService.createUser` |
+| 8 | `POST` | `/users` | auth / `ADMIN,MANAGER` | `@Valid CreateUserRequest` | `ApiResponse<UserResponse>` → `UserService.createUserByAdmin` |
 | 9 | `GET` | `/users` | auth / `ADMIN,MANAGER` | Query `page=1`, `size=10` *(không chặn max)*, `username`, `email`, `phone` | `ApiResponse<PageResponse<List<UserResponse>>>` → `UserService.searchUsers` |
 | 10 | `GET` | `/users/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<UserResponse>` → `UserService.getUserById` |
 | 11 | `PUT` | `/users/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateUserRequest` *(0 constraints)* | `ApiResponse<UserResponse>` → `UserService.updateUser` |
 | 12 | `DELETE` | `/users/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` (`result=null`) → `UserService.deleteUser` |
-| 13 | `PUT` | `/users/{id}/status` | auth / `ADMIN,MANAGER` | Path `id`, Query `status` (`UserStatus`, required) | `ApiResponse<UserResponse>` → `UserService.updateUserStatus` |
-| 14 | `GET` | `/my-info` | auth / — (`@PostAuthorize`) | — | `ApiResponse<UserResponse>` → `UserService.getMyInfo` |
-| 15 | `PUT` | `/my-info` | auth / — (`@PostAuthorize`) | `@Valid UpdateProfileRequest` (`dob @PastOrPresent`, `gender`, `email`) | `ApiResponse<UserResponse>` → `UserService.updateMyInfo` |
+| 13 | `PATCH` | `/users/{id}/status` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateUserStatusRequest` | `ApiResponse<UserResponse>` → `UserService.updateUserStatus` |
+| 14 | `GET` | `/users/me` | auth / — (`@PostAuthorize`) | — | `ApiResponse<UserResponse>` → `UserService.getMyInfo` |
+| 15 | `PATCH` | `/users/me` | auth / — (`@PostAuthorize`) | `@Valid UpdateProfileRequest` (`dob @PastOrPresent`, `gender`, `email`) | `ApiResponse<UserResponse>` → `UserService.updateMyInfo` |
 
-#### 3. `BookingController` (`/booking` — 13 endpoints)
+#### 3. `BookingController` (`/bookings` — 12 endpoints)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 16 | `POST` | `/booking` | auth / — | `@Valid CreateBookingRequest` (`showtimeId`, `seatIds`, `foods` qty `1..50`, `promotionCode`) | `ApiResponse<BookingResponse>` → `BookingService.createBooking` |
-| 17 | `POST` | `/booking/staff` | auth / `ADMIN,STAFF` | `@Valid StaffBookingRequest` (`showtimeId`, `seatIds`, `foods`, `customer*`, `confirmedCustomerId`, `paymentMethod`) | `ApiResponse<BookingResponse>` → `BookingService.createStaffBooking` |
-| 18 | `GET` | `/booking/search` | auth / `ADMIN,STAFF,MANAGER` | Query `BookingSearchRequest` (`q,status,paymentStatus,branchId,from,to,showtimeDate,checkedInDate,page=0,size=15..100`) | `ApiResponse<BookingPageResponse>` → `BookingService.searchBookings` |
-| 19 | `GET` | `/booking/refunds` | auth / `ADMIN,MANAGER` | — | `ApiResponse<List<BookingResponse>>` → `BookingService.getRefundBookings` |
-| 20 | `GET` | `/booking/{id}` | auth / — *(service policy)* | Path `id` | `ApiResponse<BookingResponse>` → `BookingService.getBookingById` |
-| 21 | `GET` | `/booking/my-bookings/list` | auth / — | — | `ApiResponse<List<BookingResponse>>` → `BookingService.getMyBookingsList` |
-| 22 | `GET` | `/booking/my-bookings/{id}` | auth / — | Path `id` | `ApiResponse<BookingResponse>` → `BookingService.getMyBookings` |
-| 23 | `PUT` | `/booking/{id}` | auth / `ADMIN,STAFF` | Path `id`, `@Valid UpdateBookingRequest` *(0 constraints)* | `ApiResponse<BookingResponse>` → `BookingService.updateBooking` |
-| 24 | `DELETE` | `/booking/{id}` | auth / — *(service policy)* | Path `id` | `ApiResponse<String>` (`result=null`) → `BookingService.cancelBooking` |
-| 25 | `PATCH` | `/booking/{id}/apply-promotion` | auth / — *(owner)* | Path `id`, Body `Map<String,String> {promotionCode}` | `ApiResponse<BookingResponse>` → `BookingService.applyPromotion` |
-| 26 | `POST` | `/booking/{id}/refund-request` | auth / — *(policy)* | Path `id`, Body `Map<String,String> {reason}` | `ApiResponse<BookingResponse>` → `BookingService.requestRefund` |
-| 27 | `POST` | `/booking/{id}/refund-process` | auth / `ADMIN,MANAGER` | Path `id`, Body `Map<String,Object> {approved,note}` *(legacy)* | `ApiResponse<BookingResponse>` → `BookingService.processRefund` |
-| 28 | `POST` | `/booking/{id}/refund-decision` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid ProcessRefundRequest` (`approved @NotNull`, `note <= 1000`) | `ApiResponse<BookingResponse>` → `BookingService.processRefund` |
+| 16 | `POST` | `/bookings` | auth / — | `@Valid CreateBookingRequest` (`showtimeId`, `seatIds`, `foods` qty `1..50`, `promotionCode`) | `ApiResponse<BookingResponse>` → `BookingService.createBooking` |
+| 17 | `POST` | `/staff/bookings` | auth / `ADMIN,STAFF` | `@Valid StaffBookingRequest` (`showtimeId`, `seatIds`, `foods`, `customer*`, `confirmedCustomerId`, `paymentMethod`) | `ApiResponse<BookingResponse>` → `BookingService.createStaffBooking` |
+| 18 | `GET` | `/bookings` | auth / `ADMIN,STAFF,MANAGER` | Query `BookingSearchRequest` (`q,status,paymentStatus,branchId,from,to,showtimeDate,checkedInDate,page=1,size=15 (max 100)`) | `ApiResponse<BookingPageResponse>` → `BookingService.searchBookings` |
+| 19 | `GET` | `/refund-requests` | auth / `ADMIN,MANAGER` | — | `ApiResponse<List<RefundRequestResponse>>` → `BookingService.getRefundRequests` |
+| 20 | `GET` | `/bookings/{id}` | auth / — *(service policy)* | Path `id` | `ApiResponse<BookingResponse>` → `BookingService.getBookingById` |
+| 21 | `GET` | `/users/me/bookings` | auth / — | — | `ApiResponse<List<BookingResponse>>` → `BookingService.getMyBookings` |
+| 22 | `GET` | `/users/me/bookings/{id}` | auth / — | Path `id` | `ApiResponse<BookingResponse>` → `BookingService.getMyBookingById` |
+| 23 | `POST` | `/bookings/{id}/cancel` | auth / — *(service policy)* | Path `id` | `ApiResponse<String>` (`result=null`) → `BookingService.cancelBooking` |
+| 24 | `PUT` | `/bookings/{id}/promotion` | auth / — *(owner)* | Path `id`, `@Valid ApplyPromotionRequest` | `ApiResponse<BookingResponse>` → `BookingService.applyPromotion` |
+| 25 | `POST` | `/bookings/{id}/refund-requests` | auth / — *(policy)* | Path `id`, Body `Map<String,String> {reason}` | `ApiResponse<BookingResponse>` → `BookingService.requestRefund` |
+| 26 | `DELETE` | `/bookings/{id}/promotion` | auth / — *(owner)* | Path `id` | `ApiResponse<BookingResponse>` → `BookingService.applyPromotion` |
+| 27 | `POST` | `/bookings/{id}/refund-decision` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid RefundDecisionRequest` (`approved @NotNull`, `note <= 1000`) | `ApiResponse<BookingResponse>` → `BookingService.processRefund` |
 
-#### 4. `TicketController` (`/ticket` — 7 endpoints) & 5. `StaffController` (`/staff` — 2 endpoints)
+#### 4. `TicketController` (`/tickets` — 7 endpoints) & 5. `StaffController` (`/staff` — 2 endpoints)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 29 | `GET` | `/ticket` | auth / `ADMIN` | — | `ApiResponse<List<TicketResponse>>` → `TicketService.getAllTickets` |
-| 30 | `GET` | `/ticket/showtime/{showtimeId}` | `permitAll` / — *(ops scoped CN)* | Path `showtimeId` | `ApiResponse<List<TicketResponse>>` → `TicketService.getTicketsByShowtimeId` |
-| 31 | `GET` | `/ticket/{id}` | auth / — | Path `id` | `ApiResponse<TicketResponse>` → `TicketService.getTicketById` |
-| 32 | `POST` | `/ticket/check-in` | auth / `ADMIN,STAFF,MANAGER` | `@Valid CheckInTicketRequest` (`code @NotBlank`) | `ApiResponse<TicketCheckInResponse>` → `TicketService.checkIn` |
-| 33 | `POST` | `/ticket/check-in/qr-image` | auth / `ADMIN,STAFF,MANAGER` | Multipart `qrImage` | `ApiResponse<TicketCheckInResponse>` → `TicketService.checkInByQRImage` |
-| 34 | `PUT` | `/ticket/{id}` | auth / `ADMIN` | Path `id`, `UpdateTicketRequest` *(thiếu `@Valid`)* | `ApiResponse<TicketResponse>` → `TicketService.updateTicket` |
-| 35 | `DELETE` | `/ticket/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `TicketService.deleteTicket` |
-| 36 | `GET` | `/staff/dashboard` | auth / `ADMIN,STAFF` | — | `ApiResponse<StaffDashboardResponse>` → `StaffOperationsService.getDashboard` |
-| 37 | `GET` | `/staff/customers/lookup` | auth / `ADMIN,STAFF` | Query `email`, `phone` (opt) | `ApiResponse<StaffCustomerLookupResponse>` → `StaffCustomerService.lookup` |
+| 28 | `GET` | `/tickets` | auth / `ADMIN` | — | `ApiResponse<List<TicketResponse>>` → `TicketService.getAllTickets` |
+| 29 | `GET` | `/showtimes/{showtimeId}/seat-map` | `permitAll` / — *(ops scoped CN)* | Path `showtimeId` | `ApiResponse<List<TicketResponse>>` → `TicketService.getTicketsByShowtimeId` |
+| 30 | `GET` | `/tickets/{id}` | auth / — | Path `id` | `ApiResponse<TicketResponse>` → `TicketService.getTicketById` |
+| 31 | `POST` | `/tickets/check-in` | auth / `ADMIN,STAFF,MANAGER` | `@Valid CheckInTicketRequest` (`code @NotBlank`) | `ApiResponse<TicketCheckInResponse>` → `TicketService.checkIn` |
+| 32 | `POST` | `/tickets/check-in/qr-image` | auth / `ADMIN,STAFF,MANAGER` | Multipart `qrImage` | `ApiResponse<TicketCheckInResponse>` → `TicketService.checkInByQRImage` |
+| 33 | `PUT` | `/tickets/{id}` | auth / `ADMIN` | Path `id`, `UpdateTicketRequest` *(thiếu `@Valid`)* | `ApiResponse<TicketResponse>` → `TicketService.updateTicket` |
+| 34 | `DELETE` | `/tickets/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `TicketService.deleteTicket` |
+| 35 | `GET` | `/staff/dashboard` | auth / `ADMIN,STAFF` | — | `ApiResponse<StaffDashboardResponse>` → `StaffOperationsService.getDashboard` |
+| 36 | `GET` | `/staff/customers/lookup` | auth / `ADMIN,STAFF` | Query `email`, `phone` (opt) | `ApiResponse<StaffCustomerLookupResponse>` → `StaffCustomerService.lookup` |
 
-#### 6. `VnpayController` (`/v1/vnpay` — 5 endpoints)
+#### 6. `VnpayController` (`/vnpay` — 5 endpoints)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 38 | `POST` | `/v1/vnpay/payment-url` | auth / — *(owner/seller/admin)* | `@Valid CreateVnpayRequest` (`@lombok.NonNull` bug, `@Min(1)` on `amount`) + IP | `ApiResponse<Map<String,Object>>` → `VnpayService.createPaymentUrl` |
-| 39 | `POST` | `/v1/vnpay/querydr` | `ADMIN,MANAGER` (HTTP + Method) | `@Valid QueryRequest` (`orderId`, `transDate`) + IP | `ApiResponse<String>` → `VnpayService.queryDr` |
-| 40 | `POST` | `/v1/vnpay/refund` | `ADMIN,MANAGER` (HTTP + Method) | `@Valid RefundRequest` (`trantype`, `orderId`, `transDate`, `user`, `amount >= 1`) + IP | `ApiResponse<String>` → `VnpayService.refund` |
-| 41 | `GET` | `/v1/vnpay/return` | `permitAll` / — | Query `Map<String,String>` (`vnp_*`) | `ApiResponse<Map<String,Object>>` → `VnpayCallbackService.processReturnUrl` |
-| 42 | `GET` | `/v1/vnpay/ipn` | `permitAll` / — | Query `Map<String,String>` (`vnp_*`) | **Raw `Map<String,String>`** → `VnpayCallbackService.processIpn` |
+| 37 | `POST` | `/vnpay/payment-url` | auth / — *(owner/seller/admin)* | `@Valid CreateVnpayRequest` (`@lombok.NonNull` bug, `@Min(1)` on `amount`) + IP | `ApiResponse<Map<String,Object>>` → `VnpayService.createPaymentUrl` |
+| 38 | `POST` | `/vnpay/transaction-query` | `ADMIN,MANAGER` (HTTP + Method) | `@Valid VnpayTransactionQueryRequest` (`orderId`, `transactionDate`) + IP | `ApiResponse<String>` → `VnpayService.queryDr` |
+| 39 | `POST` | `/vnpay/refund` | `ADMIN,MANAGER` (HTTP + Method) | `@Valid VnpayRefundRequest` (`transactionType`, `orderId`, `transactionDate`, `user`, `amount >= 1`) + IP | `ApiResponse<String>` → `VnpayService.refund` |
+| 40 | `GET` | `/vnpay/return` | `permitAll` / — | Query `Map<String,String>` (`vnp_*`) | `ApiResponse<Map<String,Object>>` → `VnpayCallbackService.processReturnUrl` |
+| 41 | `GET` | `/vnpay/ipn` | `permitAll` / — | Query `Map<String,String>` (`vnp_*`) | **Raw `Map<String,String>`** → `VnpayCallbackService.processIpn` |
 
-#### 7. `MovieController` (`/movie` — 11) & 8. `MovieMediaController` (`/movie/media` — 2)
+#### 7. `MovieController` (`/movies` — 9) & 8. `MovieMediaController` (`/movies/media` — 2)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 43 | `POST` | `/movie` | auth / `ADMIN` | `@Valid CreateMovieRequest` (`movieName`, `thumbnailUrl`, `durationMinutes > 0`, `genreIds`) | `ApiResponse<MovieResponse>` → `MovieService.createMovie` |
-| 44 | `GET` | `/movie` | `permitAll` / — | Query `movieName` (opt) | `ApiResponse<List<MovieResponse>>` → `MovieService.getAllMovies` |
-| 45 | `GET` | `/movie/catalog` | `permitAll` / — | Query `movieName,status,genreId,ageRating,sort=DEFAULT,page=1,size=8` | `ApiResponse<PageResponse<List<MovieResponse>>>` → `MovieService.getCatalog` |
-| 46 | `GET` | `/movie/upcoming` | `permitAll` / — | — | `ApiResponse<List<MovieResponse>>` → `MovieService.getUpcomingMovies` |
-| 47 | `GET` | `/movie/now-showing` | `permitAll` / — | — | `ApiResponse<List<MovieResponse>>` → `MovieService.getNowShowingMovies` |
-| 48 | `GET` | `/movie/{id}` | `permitAll` / — | Path `id` | `ApiResponse<MovieResponse>` → `MovieService.getMovieById` |
-| 49 | `PUT` | `/movie/{id}` | auth / `ADMIN` | Path `id`, `@Valid UpdateMovieRequest` | `ApiResponse<MovieResponse>` → `MovieService.updateMovie` |
-| 50 | `DELETE` | `/movie/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `MovieService.deleteMovie` |
-| 51 | `POST` | `/movie/{id}/rating` | auth / — | Path `id`, `@Valid RateMovieRequest` (`score 1..5`, `comment <= 500`) | `ApiResponse<MovieRatingResponse>` → `MovieService.rateMovie` |
-| 52 | `GET` | `/movie/{id}/rating/my` | `permitAll` / **`isAuthenticated()`** | Path `id` | `ApiResponse<MovieRatingResponse>` → `MovieService.getMyRating` |
-| 53 | `GET` | `/movie/{id}/ratings` | `permitAll` / — | Path `id`, Query `page=1`, `size=10` | `ApiResponse<PageResponse<List<MovieRatingResponse>>>` → `MovieService.getMovieRatings` |
-| 54 | `POST` | `/movie/media` | auth / `ADMIN` | Multipart `file` (JPEG/PNG/WebP magic bytes, `<= 5MB`) | `ApiResponse<String>` (`"/movie/media/<uuid>.<ext>"`) |
-| 55 | `GET` | `/movie/media/{filename}` | `permitAll` / — | Path `filename` (`[a-f0-9-]{36}\.(jpg\|png\|webp)`) | `ResponseEntity<Resource>` (cache 30d) |
+| 42 | `POST` | `/movies` | auth / `ADMIN` | `@Valid CreateMovieRequest` (`movieName`, `thumbnailUrl`, `durationMinutes > 0`, `genreIds`) | `ApiResponse<MovieResponse>` → `MovieService.createMovie` |
+| 43 | `GET` | `/movies` | `permitAll` / — | Query `movieName,status` (opt) | `ApiResponse<List<MovieResponse>>` → `MovieService.getAllMovies` |
+| 44 | `GET` | `/movies/catalog` | `permitAll` / — | Query `movieName,status,genreId,ageRating,sort=DEFAULT,page=1,size=8` | `ApiResponse<PageResponse<List<MovieResponse>>>` → `MovieService.getCatalog` |
+| 45 | `GET` | `/movies/{id}` | `permitAll` / — | Path `id` | `ApiResponse<MovieResponse>` → `MovieService.getMovieById` |
+| 46 | `PUT` | `/movies/{id}` | auth / `ADMIN` | Path `id`, `@Valid UpdateMovieRequest` | `ApiResponse<MovieResponse>` → `MovieService.updateMovie` |
+| 47 | `DELETE` | `/movies/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `MovieService.deleteMovie` |
+| 48 | `PUT` | `/movies/{id}/ratings/me` | auth / — | Path `id`, `@Valid RateMovieRequest` (`score 1..5`, `comment <= 500`) | `ApiResponse<MovieRatingResponse>` → `MovieService.rateMovie` |
+| 49 | `GET` | `/movies/{id}/ratings/me` | auth / **`isAuthenticated()`** | Path `id` | `ApiResponse<MovieRatingResponse>` → `MovieService.getMyRating` |
+| 50 | `GET` | `/movies/{id}/ratings` | `permitAll` / — | Path `id`, Query `page=1`, `size=10` | `ApiResponse<PageResponse<List<MovieRatingResponse>>>` → `MovieService.getMovieRatings` |
+| 51 | `POST` | `/movies/media` | auth / `ADMIN` | Multipart `file` (JPEG/PNG/WebP magic bytes, `<= 5MB`) | `ApiResponse<String>` (`"/v1/movies/media/<uuid>.<ext>"`) |
+| 52 | `GET` | `/movies/media/{filename}` | `permitAll` / — | Path `filename` (`[a-f0-9-]{36}\.(jpg\|png\|webp)`) | `ResponseEntity<Resource>` (cache 30d) |
 
-#### 9. `DirectorController` (`/director` — 5) & 10. `GenreController` (`/genre` — 5)
+#### 9. `DirectorController` (`/directors` — 5) & 10. `GenreController` (`/genres` — 5)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 56 | `GET` | `/director` | `permitAll` / — | — | `ApiResponse<List<DirectorResponse>>` → `DirectorService.getAllDirectors` |
-| 57 | `GET` | `/director/{id}` | `permitAll` / — | Path `id` | `ApiResponse<DirectorResponse>` → `DirectorService.getDirectorById` |
-| 58 | `POST` | `/director` | auth / `ADMIN` | `@Valid CreateDirectorRequest` (`name @NotBlank <= 255`, `bio <= 1000`) | `ApiResponse<DirectorResponse>` → `DirectorService.createDirector` |
-| 59 | `PUT` | `/director/{id}` | auth / `ADMIN` | Path `id`, `@Valid UpdateDirectorRequest` | `ApiResponse<DirectorResponse>` → `DirectorService.updateDirector` |
-| 60 | `DELETE` | `/director/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `DirectorService.deleteDirector` |
-| 61 | `POST` | `/genre` | auth / `ADMIN` | `@Valid CreateGenreRequest` (`name @NotBlank <= 100`) | `ApiResponse<GenreResponse>` → `GenreService.createGenre` |
-| 62 | `GET` | `/genre` | `permitAll` / — | — | `ApiResponse<List<GenreResponse>>` → `GenreService.getAllGenres` |
-| 63 | `GET` | `/genre/{id}` | `permitAll` / — | Path `id` | `ApiResponse<GenreResponse>` → `GenreService.getGenreById` |
-| 64 | `PUT` | `/genre/{id}` | auth / `ADMIN` | Path `id`, `@Valid UpdateGenreRequest` | `ApiResponse<GenreResponse>` → `GenreService.updateGenre` |
-| 65 | `DELETE` | `/genre/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `GenreService.deleteGenre` |
+| 53 | `GET` | `/directors` | `permitAll` / — | — | `ApiResponse<List<DirectorResponse>>` → `DirectorService.getAllDirectors` |
+| 54 | `GET` | `/directors/{id}` | `permitAll` / — | Path `id` | `ApiResponse<DirectorResponse>` → `DirectorService.getDirectorById` |
+| 55 | `POST` | `/directors` | auth / `ADMIN` | `@Valid CreateDirectorRequest` (`name @NotBlank <= 255`, `bio <= 1000`) | `ApiResponse<DirectorResponse>` → `DirectorService.createDirector` |
+| 56 | `PUT` | `/directors/{id}` | auth / `ADMIN` | Path `id`, `@Valid UpdateDirectorRequest` | `ApiResponse<DirectorResponse>` → `DirectorService.updateDirector` |
+| 57 | `DELETE` | `/directors/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `DirectorService.deleteDirector` |
+| 58 | `POST` | `/genres` | auth / `ADMIN` | `@Valid CreateGenreRequest` (`name @NotBlank <= 100`) | `ApiResponse<GenreResponse>` → `GenreService.createGenre` |
+| 59 | `GET` | `/genres` | `permitAll` / — | — | `ApiResponse<List<GenreResponse>>` → `GenreService.getAllGenres` |
+| 60 | `GET` | `/genres/{id}` | `permitAll` / — | Path `id` | `ApiResponse<GenreResponse>` → `GenreService.getGenreById` |
+| 61 | `PUT` | `/genres/{id}` | auth / `ADMIN` | Path `id`, `@Valid UpdateGenreRequest` | `ApiResponse<GenreResponse>` → `GenreService.updateGenre` |
+| 62 | `DELETE` | `/genres/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `GenreService.deleteGenre` |
 
-#### 11. `BranchController` (`/branch` — 5), 12. `RoomController` (`/room` — 5) & 13. `SeatController` (`/seat` — 6)
+#### 11. `BranchController` (`/branches` — 5), 12. `RoomController` (`/rooms` — 5) & 13. `SeatController` (`/seats` — 6)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 66 | `POST` | `/branch` | auth / `ADMIN` | `@Valid CreateBranchRequest` (`branchCode <= 50`, `name <= 255`) | `ApiResponse<BranchResponse>` → `BranchService.createBranch` |
-| 67 | `GET` | `/branch` | `permitAll` / — | — | `ApiResponse<List<BranchResponse>>` → `BranchService.getAllBranches` |
-| 68 | `GET` | `/branch/{id}` | `permitAll` / **`ADMIN,MANAGER`** | Path `id` | `ApiResponse<BranchResponse>` → `BranchService.getBranchById` |
-| 69 | `PUT` | `/branch/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateBranchRequest` | `ApiResponse<BranchResponse>` → `BranchService.updateBranch` |
-| 70 | `DELETE` | `/branch/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `BranchService.deleteBranch` |
-| 71 | `POST` | `/room` | auth / `ADMIN,MANAGER` | `@Valid CreateRoomRequest` (`code`, `seatCapacity >= 1`, `branchId`, `roomTechnology`) | `ApiResponse<RoomResponse>` → `RoomService.createRoom` |
-| 72 | `GET` | `/room` | `permitAll` / **`ADMIN,MANAGER`** | Query `branchId`, `status` (`RoomStatus`) | `ApiResponse<List<RoomResponse>>` → `RoomService.getAllRooms` |
-| 73 | `GET` | `/room/{id}` | `permitAll` / **`ADMIN,MANAGER`** | Path `id` | `ApiResponse<RoomResponse>` → `RoomService.getRoomById` |
-| 74 | `PUT` | `/room/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateRoomRequest` | `ApiResponse<RoomResponse>` → `RoomService.updateRoom` |
-| 75 | `DELETE` | `/room/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` → `RoomService.deleteRoom` |
-| 76 | `POST` | `/seat` | auth / `ADMIN,MANAGER` | `@Valid CreateSeatRequest` (`roomId`, `seatCode`) | `ApiResponse<SeatResponse>` → `SeatService.createSeat` |
-| 77 | `PUT` | `/seat/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `UpdateSeatRequest` *(**THIẾU `@Valid`**)* | `ApiResponse<SeatResponse>` → `SeatService.updateSeat` |
-| 78 | `DELETE` | `/seat/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` → `SeatService.deleteSeat` |
-| 79 | `PUT` | `/seat/room/{roomId}/layout` | auth / `ADMIN,MANAGER` | Path `roomId`, `UpdateSeatLayoutRequest` *(thiếu `@Valid`)* | `ApiResponse<List<SeatResponse>>` → `SeatService.updateSeatLayout` |
-| 80 | `GET` | `/seat/{id}` | auth / — | Path `id` | `ApiResponse<SeatResponse>` → `SeatService.getSeatById` |
-| 81 | `GET` | `/seat/room/{roomId}` | auth / — | Path `roomId` | `ApiResponse<List<SeatResponse>>` → `SeatService.getSeatsByRoom` |
+| 63 | `POST` | `/branches` | auth / `ADMIN` | `@Valid CreateBranchRequest` (`branchCode <= 50`, `name <= 255`) | `ApiResponse<BranchResponse>` → `BranchService.createBranch` |
+| 64 | `GET` | `/branches` | `permitAll` / — | — | `ApiResponse<List<BranchResponse>>` → `BranchService.getAllBranches` |
+| 65 | `GET` | `/branches/{id}` | auth / **`ADMIN,MANAGER`** | Path `id` | `ApiResponse<BranchResponse>` → `BranchService.getBranchById` |
+| 66 | `PUT` | `/branches/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateBranchRequest` | `ApiResponse<BranchResponse>` → `BranchService.updateBranch` |
+| 67 | `DELETE` | `/branches/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `BranchService.deleteBranch` |
+| 68 | `POST` | `/rooms` | auth / `ADMIN,MANAGER` | `@Valid CreateRoomRequest` (`code`, `seatCapacity >= 1`, `branchId`, `roomTechnology`) | `ApiResponse<RoomResponse>` → `RoomService.createRoom` |
+| 69 | `GET` | `/rooms` | auth / **`ADMIN,MANAGER`** | Query `branchId`, `status` (`RoomStatus`) | `ApiResponse<List<RoomResponse>>` → `RoomService.getAllRooms` |
+| 70 | `GET` | `/rooms/{id}` | auth / **`ADMIN,MANAGER`** | Path `id` | `ApiResponse<RoomResponse>` → `RoomService.getRoomById` |
+| 71 | `PUT` | `/rooms/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateRoomRequest` | `ApiResponse<RoomResponse>` → `RoomService.updateRoom` |
+| 72 | `DELETE` | `/rooms/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` → `RoomService.deleteRoom` |
+| 73 | `POST` | `/seats` | auth / `ADMIN,MANAGER` | `@Valid CreateSeatRequest` (`roomId`, `seatCode`) | `ApiResponse<SeatResponse>` → `SeatService.createSeat` |
+| 74 | `PUT` | `/seats/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `UpdateSeatRequest` *(**THIẾU `@Valid`**)* | `ApiResponse<SeatResponse>` → `SeatService.updateSeat` |
+| 75 | `DELETE` | `/seats/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` → `SeatService.deleteSeat` |
+| 76 | `PUT` | `/rooms/{roomId}/seat-layout` | auth / `ADMIN,MANAGER` | Path `roomId`, `UpdateSeatLayoutRequest` *(thiếu `@Valid`)* | `ApiResponse<List<SeatResponse>>` → `SeatService.updateSeatLayout` |
+| 77 | `GET` | `/seats/{id}` | auth / — | Path `id` | `ApiResponse<SeatResponse>` → `SeatService.getSeatById` |
+| 78 | `GET` | `/rooms/{roomId}/seats` | auth / — | Path `roomId` | `ApiResponse<List<SeatResponse>>` → `SeatService.getSeatsByRoom` |
 
-#### 14. `ShowtimeController` (`/showtime` — 9), 15. `FoodController` (`/food` — 6) & 16. `PromotionController` (`/promotion` — 6)
+#### 14. `ShowtimeController` (`/showtimes` — 9), 15. `FoodController` (`/foods` — 6) & 16. `PromotionController` (`/promotions` — 6)
 | # | Method | Path | Security (`HTTP` / `@PreAuthorize`) | Input & Validation | Response & Service |
 | --: | --- | --- | --- | --- | --- |
-| 82 | `GET` | `/showtime` | `permitAll` / — | — | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getAll` |
-| 83 | `GET` | `/showtime/today` | `permitAll` / **`ADMIN,STAFF`** | — | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getToday` |
-| 84 | `POST` | `/showtime` | auth / `ADMIN,MANAGER` | `@Valid CreateShowtimeRequest` (`ticketPrice >= 1`, `start/end @Future`, `screeningFormat`) | `ApiResponse<ShowtimeResponse>` → `ShowtimeService.createShowtime` |
-| 85 | `PUT` | `/showtime/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateShowtimeRequest` | `ApiResponse<ShowtimeResponse>` → `ShowtimeService.update` |
-| 86 | `DELETE` | `/showtime/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `ShowtimeService.delete` |
-| 87 | `GET` | `/showtime/{id}` | `permitAll` / — | Path `id` | `ApiResponse<ShowtimeResponse>` → `ShowtimeService.getById` |
-| 88 | `GET` | `/showtime/room/{roomId}` | `permitAll` / **`ADMIN,MANAGER`** | Path `roomId` | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getByRoom` |
-| 89 | `GET` | `/showtime/movie/{movieId}` | `permitAll` / — | Path `movieId` | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getByMovie` |
-| 90 | `GET` | `/showtime/branch/{branchId}` | `permitAll` / — | Path `branchId`, Query `date` (ISO opt) | `ApiResponse<List<Map<String,Object>>>` → `ShowtimeService.getByBranch` |
-| 91 | `POST` | `/food` | auth / `ADMIN,MANAGER` | `@Valid CreateFoodRequest` (`name`, `price > 0`, `stock >= 0`) | `ApiResponse<FoodResponse>` → `FoodService.createFood` |
-| 92 | `GET` | `/food` | `permitAll` / — | — | `ApiResponse<List<FoodResponse>>` → `FoodService.getAvailableFoods` |
-| 93 | `GET` | `/food/all` | `permitAll` / **`ADMIN,MANAGER`** | — | `ApiResponse<List<FoodResponse>>` → `FoodService.getAllFoods` |
-| 94 | `GET` | `/food/{id}` | `permitAll` / — | Path `id` | `ApiResponse<FoodResponse>` → `FoodService.getFoodById` |
-| 95 | `PUT` | `/food/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateFoodRequest` (`unlimitedStock`) | `ApiResponse<FoodResponse>` → `FoodService.updateFood` |
-| 96 | `DELETE` | `/food/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` (soft-disable) → `FoodService.deleteFood` |
-| 97 | `POST` | `/promotion` | auth / `ADMIN,MANAGER` | `@Valid CreatePromotionRequest` (`code`, `discountPercent 1..100`, `start/endDate`) | `ApiResponse<PromotionResponse>` → `PromotionService.createPromotion` |
-| 98 | `GET` | `/promotion` | auth / `ADMIN,MANAGER` | — | `ApiResponse<List<PromotionResponse>>` → `PromotionService.getAllPromotions` |
-| 99 | `GET` | `/promotion/available` | auth / `isAuthenticated()` | — | `ApiResponse<List<PromotionResponse>>` → `PromotionService.getAvailablePromotions` |
-| 100 | `PUT` | `/promotion/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid CreatePromotionRequest` | `ApiResponse<PromotionResponse>` → `PromotionService.updatePromotion` |
-| 101 | `DELETE` | `/promotion/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` (soft-disable) → `PromotionService.deletePromotion` |
-| 102 | `POST` | `/promotion/validate` | auth / `isAuthenticated()` | Body `Map{code, orderAmount, branchId}` *(không `@Valid`)* | `ApiResponse<Map<String,Object>>` → `PromotionService.validatePromotion` |
+| 79 | `GET` | `/showtimes` | `permitAll` / — | — | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getAll` |
+| 80 | `GET` | `/showtimes/today` | auth / **`ADMIN,STAFF`** | — | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getToday` |
+| 81 | `POST` | `/showtimes` | auth / `ADMIN,MANAGER` | `@Valid CreateShowtimeRequest` (`ticketPrice >= 1`, `start/end @Future`, `screeningFormat`) | `ApiResponse<ShowtimeResponse>` → `ShowtimeService.createShowtime` |
+| 82 | `PUT` | `/showtimes/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateShowtimeRequest` | `ApiResponse<ShowtimeResponse>` → `ShowtimeService.update` |
+| 83 | `DELETE` | `/showtimes/{id}` | auth / `ADMIN` | Path `id` | `ApiResponse<String>` → `ShowtimeService.delete` |
+| 84 | `GET` | `/showtimes/{id}` | `permitAll` / — | Path `id` | `ApiResponse<ShowtimeResponse>` → `ShowtimeService.getById` |
+| 85 | `GET` | `/rooms/{roomId}/showtimes` | auth / **`ADMIN,MANAGER`** | Path `roomId` | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getByRoom` |
+| 86 | `GET` | `/movies/{movieId}/showtimes` | `permitAll` / — | Path `movieId` | `ApiResponse<List<ShowtimeResponse>>` → `ShowtimeService.getByMovie` |
+| 87 | `GET` | `/branches/{branchId}/schedule` | `permitAll` / — | Path `branchId`, Query `date` (ISO opt) | `ApiResponse<List<Map<String,Object>>>` → `ShowtimeService.getByBranch` |
+| 88 | `POST` | `/foods` | auth / `ADMIN,MANAGER` | `@Valid CreateFoodRequest` (`name`, `price > 0`, `stock >= 0`) | `ApiResponse<FoodResponse>` → `FoodService.createFood` |
+| 89 | `GET` | `/foods` | `permitAll` / — | — | `ApiResponse<List<FoodResponse>>` → `FoodService.getAvailableFoods` |
+| 90 | `GET` | `/admin/foods` | auth / **`ADMIN,MANAGER`** | — | `ApiResponse<List<FoodResponse>>` → `FoodService.getAllFoods` |
+| 91 | `GET` | `/foods/{id}` | `permitAll` / — | Path `id` | `ApiResponse<FoodResponse>` → `FoodService.getFoodById` |
+| 92 | `PUT` | `/foods/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid UpdateFoodRequest` (`unlimitedStock`) | `ApiResponse<FoodResponse>` → `FoodService.updateFood` |
+| 93 | `DELETE` | `/foods/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` (soft-disable) → `FoodService.deleteFood` |
+| 94 | `POST` | `/promotions` | auth / `ADMIN,MANAGER` | `@Valid CreatePromotionRequest` (`code`, `discountPercent 1..100`, `start/endDate`) | `ApiResponse<PromotionResponse>` → `PromotionService.createPromotion` |
+| 95 | `GET` | `/promotions` | auth / `ADMIN,MANAGER` | — | `ApiResponse<List<PromotionResponse>>` → `PromotionService.getAllPromotions` |
+| 96 | `GET` | `/promotions/available` | auth / `isAuthenticated()` | — | `ApiResponse<List<PromotionResponse>>` → `PromotionService.getAvailablePromotions` |
+| 97 | `PUT` | `/promotions/{id}` | auth / `ADMIN,MANAGER` | Path `id`, `@Valid CreatePromotionRequest` | `ApiResponse<PromotionResponse>` → `PromotionService.updatePromotion` |
+| 98 | `DELETE` | `/promotions/{id}` | auth / `ADMIN,MANAGER` | Path `id` | `ApiResponse<String>` (soft-disable) → `PromotionService.deletePromotion` |
+| 99 | `POST` | `/promotions/validate` | auth / `isAuthenticated()` | Body `Map{code, orderAmount, branchId}` *(không `@Valid`)* | `ApiResponse<Map<String,Object>>` → `PromotionService.validatePromotion` |
 
 #### 17–24. Các Controller Quản trị, Báo cáo, Xuất XLSX, Thông báo, Cấu hình & Bảo trì (12 endpoints)
 | # | Controller | Method | Path | Security | Input / Response / Service |
 | --: | --- | --- | --- | --- | --- |
-| 103 | `AdminAnalyticsController` | `GET` | `/admin/analytics/dashboard` | `ADMIN,MANAGER` | Query `from`, `to` → `AdminAnalyticsResponse` (`AdminAnalyticsService.getDashboard`) |
-| 104 | `RevenueReportController` | `GET` | `/admin/reports/revenue` | `ADMIN,MANAGER` | Query `from,to,branchId,movieId,staffId,paymentMethod` → `RevenueReportResponse` |
-| 105 | `OperationsReportController` | `GET` | `/admin/operations/daily-report` | `ADMIN,MANAGER` | Query `date`, `branchId` → `OperationsReportResponse` |
-| 106 | `ReportExportController` | `GET` | `/admin/reports/export/revenue.xlsx` | `ADMIN,MANAGER` | Query giống `/revenue` → Binary `.xlsx` (`revenue-report.xlsx`, max 200 rows) |
-| 107 | `ReportExportController` | `GET` | `/admin/reports/export/operations.xlsx` | `ADMIN,MANAGER` | Query `date`, `branchId` → Binary `.xlsx` (`operations-report.xlsx`, 5 KPIs) |
-| 108 | `AuditLogController` | `GET` | `/admin/audit-logs` | `ADMIN,MANAGER` | — → Top 100 `AuditLogResponse` (`AuditLogService.getRecentLogs`) |
-| 109 | `NotificationController` | `GET` | `/notifications` | `isAuthenticated()` | — → Tối đa 100 `NotificationResponse` (`NotificationService.getMyNotifications`) |
-| 110 | `NotificationController` | `GET` | `/notifications/unread-count` | `isAuthenticated()` | — → `ApiResponse<Long>` (`NotificationService.countUnread`) |
-| 111 | `NotificationController` | `POST` | `/notifications/{id}/read` | `isAuthenticated()` | Path `id` → `NotificationResponse` (`NotificationService.markRead`) |
-| 112 | `SystemSettingController` | `GET` | `/admin/settings` | `ADMIN` | — → `List<SystemSettingResponse>` (`SystemSettingService.getAllSettings`) |
-| 113 | `SystemSettingController` | `PUT` | `/admin/settings/{settingKey}` | `ADMIN` | Path `settingKey`, `@Valid UpdateSystemSettingRequest` → `SystemSettingResponse` |
-| 114 | `CleanupController` | `DELETE` | `/v1/cleanup/database` | `ADMIN` + `dev & !prod` + `cleanup-enabled=true` | Truncate 16 bảng + re-seed `DataSeedService` → `ApiResponse<String>` |
+| 100 | `AdminAnalyticsController` | `GET` | `/admin/analytics/dashboard` | `ADMIN,MANAGER` | Query `from`, `to` → `AdminAnalyticsResponse` (`AdminAnalyticsService.getDashboard`) |
+| 101 | `RevenueReportController` | `GET` | `/admin/reports/revenue` | `ADMIN,MANAGER` | Query `from,to,branchId,movieId,staffId,paymentMethod` → `RevenueReportResponse` |
+| 102 | `OperationsReportController` | `GET` | `/admin/reports/operations` | `ADMIN,MANAGER` | Query `date`, `branchId` → `OperationsReportResponse` |
+| 103 | `ReportExportController` | `GET` | `/admin/reports/revenue.xlsx` | `ADMIN,MANAGER` | Query giống `/revenue` → Binary `.xlsx` (`revenue-report.xlsx`, max 200 rows) |
+| 104 | `ReportExportController` | `GET` | `/admin/reports/operations.xlsx` | `ADMIN,MANAGER` | Query `date`, `branchId` → Binary `.xlsx` (`operations-report.xlsx`, 5 KPIs) |
+| 105 | `AuditLogController` | `GET` | `/admin/audit-logs` | `ADMIN,MANAGER` | — → Top 100 `AuditLogResponse` (`AuditLogService.getRecentLogs`) |
+| 106 | `NotificationController` | `GET` | `/notifications` | `isAuthenticated()` | — → Tối đa 100 `NotificationResponse` (`NotificationService.getMyNotifications`) |
+| 107 | `NotificationController` | `GET` | `/notifications/unread-count` | `isAuthenticated()` | — → `ApiResponse<Long>` (`NotificationService.countUnread`) |
+| 108 | `NotificationController` | `POST` | `/notifications/{id}/read` | `isAuthenticated()` | Path `id` → `NotificationResponse` (`NotificationService.markRead`) |
+| 109 | `SystemSettingController` | `GET` | `/admin/settings` | `ADMIN` | — → `List<SystemSettingResponse>` (`SystemSettingService.getAllSettings`) |
+| 110 | `SystemSettingController` | `PUT` | `/admin/settings/{settingKey}` | `ADMIN` | Path `settingKey`, `@Valid UpdateSystemSettingRequest` → `SystemSettingResponse` |
+| 111 | `CleanupController` | `POST` | `/admin/demo-data/reset` | `ADMIN` + `dev & !prod` + `cleanup-enabled=true` | Truncate 16 bảng + re-seed `DataSeedService` → `ApiResponse<String>` |
 
 ### 6.3 Hợp đồng JSON Chuẩn các DTO Trọng tâm & 10 MapStruct Mappers
 
@@ -985,7 +982,7 @@ flowchart LR
   "refundDeadline": "2026-12-09T19:02:15",
   "paymentCreatedAt": "2026-12-08T19:00:10",
   "movieName": "Dune: Part Two",
-  "movieThumbnailUrl": "/movie/media/...",
+  "movieThumbnailUrl": "/v1/movies/media/...",
   "roomName": "Phòng 02 - IMAX",
   "branchId": 1,
   "branchName": "MoviePTIT Quận 1",
@@ -1069,7 +1066,7 @@ sequenceDiagram
     participant Redis as Redis
     participant STOMP as STOMP Broker
 
-    SPA->>BCS: POST /api/booking {showtimeId, seatIds, foods, promotionCode}
+    SPA->>BCS: POST /api/v1/bookings {showtimeId, seatIds, foods, promotionCode}
     BCS->>DB: Check bookable (OPEN, movie.isPublic, room/branch ACTIVE, start > now) + pendingCount < maxPendingPerUser
     BCS->>DB: SELECT tickets WHERE showtime_id=? AND seat_id IN (...) ORDER BY id FOR UPDATE
     alt Count != uniqueSeatIds.size hoặc có vé != AVAILABLE
@@ -1111,12 +1108,12 @@ sequenceDiagram
     participant Post as After-Commit (STOMP + Event)
 
     opt Nhân viên tra cứu khách trước khi bán
-        POS->>SCS: GET /api/staff/customers/lookup?phone=0901234567
+        POS->>SCS: GET /api/v1/staff/customers/lookup?phone=0901234567
         SCS->>DB: findByPhoneNumber / findByEmail (chuẩn hóa +84/84 -> 0)
         SCS-->>POS: 200 {matched, customerId, maskedName, maskedEmail, maskedPhone, guestAccount}
     end
 
-    POS->>BCS: POST /api/booking/staff {showtimeId, seatIds, customer*, confirmedCustomerId, paymentMethod}
+    POS->>BCS: POST /api/v1/staff/bookings {showtimeId, seatIds, customer*, confirmedCustomerId, paymentMethod}
     BCS->>BCS: requireCanCreateAtCounter (ADMIN hoặc STAFF cùng CN; MANAGER bị 403) + grace 15 phút sau startTime
     BCS->>DB: findSeatsForUpdate ORDER BY id + check Redis seat_hold:* (chặn đè ghế online đang giữ)
     BCS->>SCS: getOrCreateStaffCustomer(req)
@@ -1194,7 +1191,7 @@ sequenceDiagram
     participant GW as VnpayRefundGateway (RestTemplate)
     participant VNP as VNPay Merchant API
 
-    Ops->>Ref: POST /api/booking/{id}/refund-decision {approved, note}
+    Ops->>Ref: POST /api/v1/bookings/{id}/refund-decision {approved, note}
     rect rgb(244, 250, 240)
         Note over Ref,DB: Phase 1 — Tx1 (REQUIRES_NEW)
         Ref->>DB: entityManager.clear() + findByIdForUpdate(id) + check requireCanRefund & RefundPolicy
@@ -1235,8 +1232,8 @@ sequenceDiagram
 ### 7.5 Luồng 5 — Soát vé Check-in QR (Text · Image ZXing · Mã đơn)
 
 1. **Giải mã đầu vào**:
-   - `POST /api/ticket/check-in/qr-image`: `QRCodeReaderService` kiểm tra `Content-Type` bắt đầu `image/`, đọc `BufferedImage` và giải mã bằng ZXing `MultiFormatReader` (`TRY_HARDER`, `ALSO_INVERTED`, `HybridBinarizer`) thử lần lượt ảnh gốc `1x` → phóng bicubic `2x` → `3x` (không thấy → `400 QR_CODE_NOT_FOUND`).
-   - `POST /api/ticket/check-in`: từ chối chuỗi chỉ gồm chữ số (`^\d+$` → `400 CHECKIN_CODE_NOT_ACCEPTED`).
+   - `POST /api/v1/tickets/check-in/qr-image`: `QRCodeReaderService` kiểm tra `Content-Type` bắt đầu `image/`, đọc `BufferedImage` và giải mã bằng ZXing `MultiFormatReader` (`TRY_HARDER`, `ALSO_INVERTED`, `HybridBinarizer`) thử lần lượt ảnh gốc `1x` → phóng bicubic `2x` → `3x` (không thấy → `400 QR_CODE_NOT_FOUND`).
+   - `POST /api/v1/tickets/check-in`: từ chối chuỗi chỉ gồm chữ số (`^\d+$` → `400 CHECKIN_CODE_NOT_ACCEPTED`).
 2. **Định vị vé**:
    - Nếu chuỗi chứa token `TICKET=<id>` (định dạng `CINEMAHUB|BOOKING=<code>|TICKET=<id>|SEAT=<seat>`): nạp vé theo `id` và đòi hỏi `code.equals(ticket.qrCode)` tuyệt đối → soát đúng **1 vé**.
    - Nếu không khớp QR: tra `bookingRepository.findByBookingCode(code)` → soát đồng loạt **toàn bộ vé** thuộc đơn.
@@ -1257,7 +1254,7 @@ sequenceDiagram
     participant Redis as Redis
     participant DB as MySQL
 
-    Client->>Auth: POST /api/auth/refresh {refreshToken}
+    Client->>Auth: POST /api/v1/auth/refresh {refreshToken}
     Auth->>JWT: verifyRefreshToken(refreshToken)
     JWT->>JWT: Pre-Redis 4-step gate (HS512, token_use="refresh", exp/iat/nbf, UserRole)
     JWT->>Redis: EVAL Lua CAS-DEL auth:refresh:active:{jti} ARGV=sub
@@ -1493,19 +1490,19 @@ Toàn bộ mã kiểm thử nằm tại `backend/src/test/java/com/ltweb/backend
 | **REL-01** | **Hoàn tiền VNPay kẹt vĩnh viễn ở `UNKNOWN` khi rớt mạng lần đầu** — [BookingRefundService.java](../../backend/src/main/java/com/ltweb/backend/service/BookingRefundService.java#L129-L179), [VnpayRefundGateway.java](../../backend/src/main/java/com/ltweb/backend/service/VnpayRefundGateway.java#L181-L199) | Lần gọi `SUBMIT` đầu timeout trước khi tới VNPay → DB lưu `UNKNOWN`. Lần duyệt sau bị ép chạy `QUERY` → VNPay trả giao dịch gốc `vnp_TransactionType="01"` → map tiếp về `UNKNOWN`, không thể gửi lại hay từ chối. | Bổ sung quy trình đối soát/reconcile có kiểm soát cho `ADMIN` (ghi nhận `AuditLog` + `PaymentEvent` đối chiếu mã tra soát VNPay) hoặc phân biệt rõ `connectTimeout` (chưa kết nối TCP) với `readTimeout`, và cho phép đánh dấu `FAILED` sau khi đối soát cổng xác nhận không có giao dịch `type=02`. |
 | **REL-02** | **Gửi Email SMTP đồng bộ chặn HTTP thread của VNPay IPN & POS** — [BookingTicketEmailListener.java](../../backend/src/main/java/com/ltweb/backend/service/BookingTicketEmailListener.java#L22-L37) | Không có `@EnableAsync`/`@Async`: Gmail SMTP chậm 10–15s khiến VNPay IPN timeout và gửi retry liên tục, nhân viên quầy phải chờ đơ màn hình khi thu tiền mặt. | Bật `@EnableAsync` với bounded `ThreadPoolTaskExecutor` riêng (`emailExecutor`) và gắn `@Async("emailExecutor")` trên `BookingTicketEmailListener.onBookingPaid`. |
 | **REL-03** | **Race condition giữa `MembershipUpdateListener` và hoàn tiền tức thì** — [BookingMembershipService.java](../../backend/src/main/java/com/ltweb/backend/service/BookingMembershipService.java#L24-L63), [BookingRefundService.java](../../backend/src/main/java/com/ltweb/backend/service/BookingRefundService.java#L242-L254) | Hoàn tiền ngay sau khi thanh toán chạy trước khi listener commit: `complete()` thấy `spendingRecorded == null` nên trừ oan `totalSpending` và đặt `false`; listener sau đó thấy `!= null` nên bỏ qua → chi tiêu khách bị hụt vĩnh viễn. | Khóa `bookingRepository.findByIdForUpdate(bookingId)` trong `BookingMembershipService.updateMembershipAfterPayment` (trước khi đọc `spendingRecorded`) và đặt `spendingRecorded = false` ngay lúc khởi tạo đơn mới (chỉ giữ `null` cho bản ghi cũ trước V2). |
-| **REL-04** | **`VnpayService.queryDr` giữ khóa `FOR UPDATE` suốt 20s gọi mạng** — [VnpayService.java](../../backend/src/main/java/com/ltweb/backend/service/VnpayService.java#L159-L203) | Endpoint `POST /v1/vnpay/querydr` gắn `@Transactional` và gọi `findByTxnRef` (`FOR UPDATE`) rồi chờ `restTemplate.postForEntity` ra internet, chặn mọi thao tác khác lên đơn. | Bỏ `@Transactional` ở `queryDr`, chỉ đọc snapshot thông tin `booking`/`payment` trong một truy vấn `readOnly` ngắn (không `FOR UPDATE`) rồi mới gọi `RestTemplate`. |
+| **REL-04** | **`VnpayService.queryDr` giữ khóa `FOR UPDATE` suốt 20s gọi mạng** — [VnpayService.java](../../backend/src/main/java/com/ltweb/backend/service/VnpayService.java#L159-L203) | Endpoint `POST /vnpay/transaction-query` gắn `@Transactional` và gọi `findByTxnRef` (`FOR UPDATE`) rồi chờ `restTemplate.postForEntity` ra internet, chặn mọi thao tác khác lên đơn. | Bỏ `@Transactional` ở `queryDr`, chỉ đọc snapshot thông tin `booking`/`payment` trong một truy vấn `readOnly` ngắn (không `FOR UPDATE`) rồi mới gọi `RestTemplate`. |
 | **REL-05** | **Khóa toàn bảng `promotions` & Deadlock `foods`** — [PromotionRepository.java](../../backend/src/main/java/com/ltweb/backend/repository/PromotionRepository.java#L24-L43), [FoodRepository.java](../../backend/src/main/java/com/ltweb/backend/repository/FoodRepository.java#L22-L23) | `WHERE upper(p.code) = upper(:code)` chặn sử dụng index `uk_promotions_code` trên MySQL `utf8mb4_unicode_ci`, gây InnoDB table-level row lock; `FoodRepository.findByIdIn` khóa bi quan không có `ORDER BY f.id`. | 1) Lưu `promotion.code` chuẩn hóa uppercase lúc tạo/sửa và đổi query thành `WHERE p.code = :code` (tận dụng unique index) + thêm `clearAutomatically = true`.<br>2) Đổi `FoodRepository.findByIdIn` thành `@Query("... WHERE f.id IN :ids ORDER BY f.id") findByIdInForUpdate(...)`. |
 | **REL-06** | **Sai lệch nghiệp vụ Hoàn vé, Hủy suất & `User.bookings` Cascade** — [RefundPolicy.java](../../backend/src/main/java/com/ltweb/backend/service/RefundPolicy.java#L29-L44), [ShowtimeRepository.java](../../backend/src/main/java/com/ltweb/backend/repository/ShowtimeRepository.java#L34-L73), [User.java](../../backend/src/main/java/com/ltweb/backend/entity/User.java#L92-L94) | Khách không đi xem vẫn được yêu cầu hoàn 100% **sau khi phim đã chiếu xong** miễn trong 24h thanh toán; suất `CANCELLED` vẫn chặn tạo suất mới trùng giờ; `User.bookings` có `CascadeType.ALL` (gồm `REMOVE`) xung đột với `payment_events` RESTRICT. | 1) Trong `RefundPolicy`, chặn khách tự yêu cầu hoàn khi `now >= showtime.startTime` (hoặc trước giờ chiếu N phút theo setting), ngoại trừ suất `CANCELLED`.<br>2) Thêm `AND s.status <> com.ltweb.backend.enums.ShowtimeStatus.CANCELLED` vào `existsOverlappingShowtime*`.<br>3) Bỏ `CascadeType.ALL` trên `User.bookings` (không cho xóa user đã có booking; dùng `UserStatus.INACTIVE`/`BLOCKED`). |
-| **REL-07** | **Thiếu `@Valid`, nhầm `@lombok.NonNull` & ghi đè `null` ở `UserMapper`** — [CreateVnpayRequest.java](../../backend/src/main/java/com/ltweb/backend/dto/request/CreateVnpayRequest.java#L4-L7), [SeatController.java](../../backend/src/main/java/com/ltweb/backend/controller/SeatController.java#L41), [UserMapper.java](../../backend/src/main/java/com/ltweb/backend/mapper/UserMapper.java#L28-L37) | `amount=null` lọt qua `CreateVnpayRequest`; `UpdateSeatRequest`, `AuthController.{login,refresh,changePassword}` không chạy Bean Validation; `PUT /users/{id}` thiếu trường sẽ ghi đè `null`; `POST /promotion/validate` dùng `Map` dễ văng `NumberFormatException`/`NPE` 500. | Thay `@lombok.NonNull` bằng `@jakarta.validation.constraints.NotNull`; thêm `@Valid` + constraints cho mọi Request DTO (kể cả tạo DTO riêng `ValidatePromotionRequest`, `ApplyPromotionRequest`, `RefundBookingRequest`); thêm `nullValuePropertyMappingStrategy = IGNORE` vào `UserMapper.updateUser`. |
+| **REL-07** | **Thiếu `@Valid`, nhầm `@lombok.NonNull` & ghi đè `null` ở `UserMapper`** — [CreateVnpayRequest.java](../../backend/src/main/java/com/ltweb/backend/dto/request/CreateVnpayRequest.java#L4-L7), [SeatController.java](../../backend/src/main/java/com/ltweb/backend/controller/SeatController.java#L41), [UserMapper.java](../../backend/src/main/java/com/ltweb/backend/mapper/UserMapper.java#L28-L37) | `amount=null` lọt qua `CreateVnpayRequest`; `UpdateSeatRequest`, `AuthController.{login,refresh,changePassword}` không chạy Bean Validation; `PUT /users/{id}` thiếu trường sẽ ghi đè `null`; `POST /promotions/validate` dùng `Map` dễ văng `NumberFormatException`/`NPE` 500. | Thay `@lombok.NonNull` bằng `@jakarta.validation.constraints.NotNull`; thêm `@Valid` + constraints cho mọi Request DTO (kể cả tạo DTO riêng `ValidatePromotionRequest`, `ApplyPromotionRequest`, `RefundBookingRequest`); thêm `nullValuePropertyMappingStrategy = IGNORE` vào `UserMapper.updateUser`. |
 
 ### 12.3 Mức P2 & P3 — Hiệu năng, Nhất quán Dữ liệu, API Governance & Bảo trì
 
 | ID | Mức | Hạng mục & Mã nguồn | Khuyến nghị xử lý |
 | --- | :---: | --- | --- |
 | **PERF-01** | P2 | **Thiếu 7 nhóm Index báo cáo & tìm kiếm** (`V1`–`V7`, `BookingRepository`, `ShowtimeRepository`) | Phát hành migration **`V8__reporting_and_ops_indexes.sql`** (xem đề xuất DDL mục 12.4). |
-| **PERF-02** | P2 | **N+1 `ShowtimeService` (2×N COUNT) & Heap scan không giới hạn** ([ShowtimeService.java](../../backend/src/main/java/com/ltweb/backend/service/ShowtimeService.java#L397-L405), [AdminAnalyticsService.java](../../backend/src/main/java/com/ltweb/backend/service/AdminAnalyticsService.java#L113-L128), [DataConsistencyJob.java](../../backend/src/main/java/com/ltweb/backend/job/DataConsistencyJob.java#L73-L75)) | Dùng `ticketRepository.countGroupedByShowtimeIds` + `countAvailableGroupedByShowtimeIds`; thêm `@EntityGraph` vào `ShowtimeRepository.findByBranchAndDate`; chặn max `size <= 100` ở `GET /users` và max khoảng ngày (VD: `<= 366 ngày`) ở báo cáo; đổi `buildRevenueTrend` sang `Map<LocalDate, ...>` (`O(N)`); đẩy đối soát `reconcileSpending` sang SQL pagination thay vì `findAll()` cả bảng `users`. |
+| **PERF-02** | P2 | **Đọc dữ liệu không giới hạn** ([AdminAnalyticsService.java](../../backend/src/main/java/com/ltweb/backend/service/AdminAnalyticsService.java#L113-L128), [DataConsistencyJob.java](../../backend/src/main/java/com/ltweb/backend/job/DataConsistencyJob.java#L73-L75)) | Chặn max `size <= 100` ở `GET /users` và max khoảng ngày (VD: `<= 366 ngày`) ở báo cáo; đổi `buildRevenueTrend` sang `Map<LocalDate, ...>` (`O(N)`); đẩy đối soát `reconcileSpending` sang SQL pagination thay vì `findAll()` cả bảng `users`. |
 | **DATA-01** | P2 | **Đồng hồ `LocalDateTime.now()`, lỗi phạm vi `Notification` & lệch chỉ số báo cáo** ([User.java](../../backend/src/main/java/com/ltweb/backend/entity/User.java#L96-L105), [NotificationService.java](../../backend/src/main/java/com/ltweb/backend/service/NotificationService.java#L153-L180), [BookingSearchRepositoryImpl.java](../../backend/src/main/java/com/ltweb/backend/repository/BookingSearchRepositoryImpl.java#L72-L77)) | Dùng injected `Clock` thay `LocalDateTime.now()` trong `User`/`SystemSetting`; sửa `findVisibleCandidates` thành `(n.recipientRole IS NULL AND n.recipientUserId IS NULL)` và kiểm tra `recipientUserId == null` trong `canView` cho `ADMIN`/`MANAGER`; đồng nhất định nghĩa `paidAmount` & `totalCapacity` giữa các báo cáo; sửa `ShowtimeService.getByBranch` dùng `date.plusDays(1).atStartOfDay()` thay `LocalTime.MAX`. |
-| **API-01** | P2 | **Bất đồng nhất REST, 6 rule `permitAll` chết & thiếu fallback Redis khi đọc ghế** ([SecurityConfig.java](../../backend/src/main/java/com/ltweb/backend/config/SecurityConfig.java#L80-L97), [TicketService.java](../../backend/src/main/java/com/ltweb/backend/service/TicketService.java#L96-L123)) | Gỡ/thu hẹp 6 rule `permitAll` đang bị `@PreAuthorize` chặn để anonymous nhận đúng `401` thay `403`; bọc `try/catch` fallback DB cho `redisTemplate.opsForValue().multiGet` ở sơ đồ ghế; đánh dấu `@Deprecated` và lên lịch gỡ `/booking/{id}/refund-process`; chuẩn hóa `BookingStatus.EXPIRED` (xóa hoặc ghi đúng khi hết hạn). |
+| **API-01** | P2 | **Sơ đồ ghế phụ thuộc Redis** ([TicketService.java](../../backend/src/main/java/com/ltweb/backend/service/TicketService.java)) | Đánh giá cách xử lý khi Redis không phản hồi trong lúc lấy trạng thái giữ ghế. |
 | **OPS-01** | P2 | **Cắt ngầm 200 dòng XLSX, đảo thứ tự Seeder & `@PostConstruct @Transactional`** ([ReportExportController.java](../../backend/src/main/java/com/ltweb/backend/controller/ReportExportController.java#L58-L94), [DataSeeder.java](../../backend/src/main/java/com/ltweb/backend/config/DataSeeder.java#L29-L126), [SystemSettingService.java](../../backend/src/main/java/com/ltweb/backend/service/SystemSettingService.java#L30-L39)) | Tách truy vấn export XLSX không cắt 200 dòng (streaming hoặc giới hạn rõ kèm cảnh báo) và lọc ký tự điều khiển XML `0x00–0x1F`; gắn `@Order(1)` cho `ApplicationInitConfig` để luôn chạy trước `DataSeeder (@Order(2))`; bỏ `cleanOldData()` vi phạm `fk_payment_events_booking`; chuyển `seedDefaults()` sang `ApplicationReadyEvent` để `@Transactional` hoạt động qua Spring proxy và thêm cache ngắn cho `SystemSettingService.getInt`. |
 | **MAINT-01** | P3 | **Nợ kỹ thuật nhỏ**: `CurrentUserProvider` bị bypass ở 8 service (`BranchService` query DB cho `"anonymousUser"`), `RoomService.generateSeats` tràn `'A'+r` khi `rows > 26`, `JwtAuthenticationEntryPoint` tạo `new ObjectMapper()` mỗi 401, `WebConfig.java` rỗng, `DataSeedService` log mật khẩu demo. | Tái sử dụng thống nhất `CurrentUserProvider`, inject shared `ObjectMapper` + `Clock`, sinh tên hàng dạng Excel (`A..Z, AA..`), xóa `WebConfig.java` rỗng và loại bỏ email cá nhân khỏi `DataSeedService`. |
 
@@ -1530,5 +1527,5 @@ CREATE INDEX idx_movies_public_status         ON movies (is_public, status, rele
 | Giai đoạn | Thời lượng dự kiến | Trọng tâm hạng mục | Tiêu chí nghiệm thu (Exit Criteria) |
 | --- | :---: | --- | --- |
 | **Phase 1 — Security & Financial Hardening** | 1–2 tuần | `SEC-01`..`SEC-05`, `REL-01`, `REL-06`, `REL-07` | 100% lỗ hổng P0 đóng; không còn 500 leak stack/4xx; OTP có chống brute-force; OAuth2 stateless/hủy session; `UNKNOWN` refund có lối thoát đối soát an toàn; toàn bộ DTO mutation có `@Valid`. |
-| **Phase 2 — Concurrency, Reliability & DB Tuning** | 1–2 tuần | `REL-02`..`REL-05`, `PERF-01`, `PERF-02`, `DATA-01`, `OPS-01` | Email vé chạy `@Async`; `queryDr` không giữ `FOR UPDATE`; `BookingMembershipService` khóa `FOR UPDATE`; `V8` indexes áp dụng & xác nhận bằng `EXPLAIN`; xóa N+1 ở `ShowtimeService`; fallback DB khi Redis down ở sơ đồ ghế. |
+| **Phase 2 — Concurrency, Reliability & DB Tuning** | 1–2 tuần | `REL-02`..`REL-05`, `PERF-01`, `PERF-02`, `DATA-01`, `OPS-01` | Email vé chạy `@Async`; `queryDr` không giữ `FOR UPDATE`; `BookingMembershipService` khóa `FOR UPDATE`; `V8` indexes áp dụng & xác nhận bằng `EXPLAIN`; fallback DB khi Redis down ở sơ đồ ghế. |
 | **Phase 3 — Production Scale, Observability & QA** | 2–3 tuần | `API-01`, `MAINT-01`, Actuator/Metrics, ShedLock, Object Storage, Testcontainers + JaCoCo | Có `/actuator/health` & Prometheus metrics; MDC Correlation ID; Testcontainers chạy tự động Flyway `V1`–`V8` & đa luồng MySQL/Redis thật trong CI; độ phủ test service `>= 80%`; sẵn sàng mở rộng đa node với STOMP Relay + ShedLock + S3/MinIO. |
