@@ -18,100 +18,101 @@ export const authApi = {
 
 // ==================== USER ====================
 export const userApi = {
-  register: (data) => axiosClient.post('/sign-up', data, { skipAuth: true }),
+  register: (data) => axiosClient.post('/auth/register', data, { skipAuth: true }),
   create: (data) => axiosClient.post('/users', data),
   getAll: (params) => axiosClient.get('/users', { params: { size: 1000, ...params } }),
   getById: (id) => axiosClient.get(`/users/${id}`),
   update: (id, data) => axiosClient.put(`/users/${id}`, data),
   delete: (id) => axiosClient.delete(`/users/${id}`),
-  getMyInfo: () => axiosClient.get('/my-info'),
-  updateMyInfo: (data) => axiosClient.put('/my-info', data),
-  updateStatus: (id, status) => axiosClient.put(`/users/${id}/status`, null, { params: { status } }),
+  getMyInfo: () => axiosClient.get('/users/me'),
+  updateMyInfo: (data) => axiosClient.patch('/users/me', data),
+  updateStatus: (id, status) => axiosClient.patch(`/users/${id}/status`, { status }),
 };
 
 // ==================== MOVIE ====================
 export const movieApi = {
-  create: (data) => axiosClient.post('/movie', data),
-  getAll: (params) => axiosClient.get('/movie', { params }),
+  create: (data) => axiosClient.post('/movies', data),
+  getAll: (params) => axiosClient.get('/movies', { params }),
   // Trang khách: lọc, sắp xếp, phân trang ở backend. params: movieName, status, genreId,
   // ageRating, sort (DEFAULT | RATING | NEWEST | DURATION), page (từ 1), size (tối đa 50).
-  getCatalog: (params) => axiosClient.get('/movie/catalog', { params }),
-  getNowShowing: () => axiosClient.get('/movie/now-showing'),
-  getUpcoming: () => axiosClient.get('/movie/upcoming'),
-  getById: (id) => axiosClient.get(`/movie/${id}`),
-  getMyRating: (id) => axiosClient.get(`/movie/${id}/rating/my`),
+  getCatalog: (params) => axiosClient.get('/movies/catalog', { params }),
+  uploadMedia: (data) => axiosClient.post('/movies/media', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  getNowShowing: () => axiosClient.get('/movies', { params: { status: 'NOW_SHOWING' } }),
+  getUpcoming: () => axiosClient.get('/movies', { params: { status: 'UPCOMING' } }),
+  getById: (id) => axiosClient.get(`/movies/${id}`),
+  getMyRating: (id) => axiosClient.get(`/movies/${id}/ratings/me`),
   // result: { data, page, size, totalElements, totalPages }, mới nhất trước.
-  getRatings: (id, params) => axiosClient.get(`/movie/${id}/ratings`, { params }),
-  rate: (id, score, comment) => axiosClient.post(`/movie/${id}/rating`, { score, comment }),
-  update: (id, data) => axiosClient.put(`/movie/${id}`, data),
-  delete: (id) => axiosClient.delete(`/movie/${id}`),
+  getRatings: (id, params) => axiosClient.get(`/movies/${id}/ratings`, { params }),
+  rate: (id, score, comment) => axiosClient.put(`/movies/${id}/ratings/me`, { score, comment }),
+  update: (id, data) => axiosClient.put(`/movies/${id}`, data),
+  delete: (id) => axiosClient.delete(`/movies/${id}`),
 };
 
 // ==================== GENRE ====================
 export const genreApi = {
-  create: (data) => axiosClient.post('/genre', data),
-  getAll: () => axiosClient.get('/genre'),
-  update: (id, data) => axiosClient.put(`/genre/${id}`, data),
-  delete: (id) => axiosClient.delete(`/genre/${id}`),
+  create: (data) => axiosClient.post('/genres', data),
+  getAll: () => axiosClient.get('/genres'),
+  update: (id, data) => axiosClient.put(`/genres/${id}`, data),
+  delete: (id) => axiosClient.delete(`/genres/${id}`),
 };
 
 // ==================== DIRECTOR ====================
 export const directorApi = {
-  create: (data) => axiosClient.post('/director', data),
-  getAll: () => axiosClient.get('/director'),
-  getById: (id) => axiosClient.get(`/director/${id}`),
-  update: (id, data) => axiosClient.put(`/director/${id}`, data),
-  delete: (id) => axiosClient.delete(`/director/${id}`),
+  create: (data) => axiosClient.post('/directors', data),
+  getAll: () => axiosClient.get('/directors'),
+  getById: (id) => axiosClient.get(`/directors/${id}`),
+  update: (id, data) => axiosClient.put(`/directors/${id}`, data),
+  delete: (id) => axiosClient.delete(`/directors/${id}`),
 };
 
 // ==================== BRANCH ====================
 export const branchApi = {
-  create: (data) => axiosClient.post('/branch', data),
-  getAll: () => axiosClient.get('/branch'),
-  getById: (id) => axiosClient.get(`/branch/${id}`),
-  update: (id, data) => axiosClient.put(`/branch/${id}`, data),
-  delete: (id) => axiosClient.delete(`/branch/${id}`),
+  create: (data) => axiosClient.post('/branches', data),
+  getAll: () => axiosClient.get('/branches'),
+  getById: (id) => axiosClient.get(`/branches/${id}`),
+  update: (id, data) => axiosClient.put(`/branches/${id}`, data),
+  delete: (id) => axiosClient.delete(`/branches/${id}`),
 };
 
 // ==================== ROOM ====================
 export const roomApi = {
-  create: (data) => axiosClient.post('/room', data),
-  getAll: () => axiosClient.get('/room'),
-  getById: (id) => axiosClient.get(`/room/${id}`),
-  update: (id, data) => axiosClient.put(`/room/${id}`, data),
-  delete: (id) => axiosClient.delete(`/room/${id}`),
+  create: (data) => axiosClient.post('/rooms', data),
+  getAll: () => axiosClient.get('/rooms'),
+  getById: (id) => axiosClient.get(`/rooms/${id}`),
+  update: (id, data) => axiosClient.put(`/rooms/${id}`, data),
+  delete: (id) => axiosClient.delete(`/rooms/${id}`),
 };
 
 // ==================== SEAT ====================
 export const seatApi = {
-  getByRoom: (roomId) => axiosClient.get(`/seat/room/${roomId}`),
-  updateLayout: (roomId, data) => axiosClient.put(`/seat/room/${roomId}/layout`, data),
+  getByRoom: (roomId) => axiosClient.get(`/rooms/${roomId}/seats`),
+  updateLayout: (roomId, data) => axiosClient.put(`/rooms/${roomId}/seat-layout`, data),
 };
 
 // ==================== SHOWTIME ====================
 export const showtimeApi = {
-  getAll: () => axiosClient.get('/showtime'),
-  getToday: () => axiosClient.get('/showtime/today'),
-  create: (data) => axiosClient.post('/showtime', data),
-  getById: (id) => axiosClient.get(`/showtime/${id}`),
-  getByMovie: (movieId) => axiosClient.get(`/showtime/movie/${movieId}`),
-  getByRoom: (roomId) => axiosClient.get(`/showtime/room/${roomId}`),
-  getByBranch: (branchId, date) => axiosClient.get(`/showtime/branch/${branchId}`, { params: { date } }),
-  update: (id, data) => axiosClient.put(`/showtime/${id}`, data),
-  delete: (id) => axiosClient.delete(`/showtime/${id}`),
+  getAll: () => axiosClient.get('/showtimes'),
+  getToday: () => axiosClient.get('/showtimes/today'),
+  create: (data) => axiosClient.post('/showtimes', data),
+  getById: (id) => axiosClient.get(`/showtimes/${id}`),
+  getByMovie: (movieId) => axiosClient.get(`/movies/${movieId}/showtimes`),
+  getByRoom: (roomId) => axiosClient.get(`/rooms/${roomId}/showtimes`),
+  getByBranch: (branchId, date) => axiosClient.get(`/branches/${branchId}/schedule`, { params: { date } }),
+  update: (id, data) => axiosClient.put(`/showtimes/${id}`, data),
+  delete: (id) => axiosClient.delete(`/showtimes/${id}`),
 };
 
 // ==================== TICKET ====================
 export const ticketApi = {
-  getAll: () => axiosClient.get('/ticket'),
-  getById: (id) => axiosClient.get(`/ticket/${id}`),
-  getByShowtimeId: (showtimeId) => axiosClient.get(`/ticket/showtime/${showtimeId}`),
-  update: (id, data) => axiosClient.put(`/ticket/${id}`, data),
-  checkIn: (data) => axiosClient.post('/ticket/check-in', data),
+  getAll: () => axiosClient.get('/tickets'),
+  getById: (id) => axiosClient.get(`/tickets/${id}`),
+  getByShowtimeId: (showtimeId) => axiosClient.get(`/showtimes/${showtimeId}/seat-map`),
+  update: (id, data) => axiosClient.put(`/tickets/${id}`, data),
+  checkIn: (data) => axiosClient.post('/tickets/check-in', data),
   checkInByQRImage: (file) => {
     const formData = new FormData();
     formData.append('qrImage', file);
-    return axiosClient.post('/ticket/check-in/qr-image', formData, {
+    return axiosClient.post('/tickets/check-in/qr-image', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
@@ -119,33 +120,33 @@ export const ticketApi = {
 
 // ==================== FOOD ====================
 export const foodApi = {
-  getAll: () => axiosClient.get('/food'),
-  getAllAdmin: () => axiosClient.get('/food/all'),
-  getById: (id) => axiosClient.get(`/food/${id}`),
-  create: (data) => axiosClient.post('/food', data),
-  update: (id, data) => axiosClient.put(`/food/${id}`, data),
-  delete: (id) => axiosClient.delete(`/food/${id}`),
+  getAll: () => axiosClient.get('/foods'),
+  getAllAdmin: () => axiosClient.get('/admin/foods'),
+  getById: (id) => axiosClient.get(`/foods/${id}`),
+  create: (data) => axiosClient.post('/foods', data),
+  update: (id, data) => axiosClient.put(`/foods/${id}`, data),
+  delete: (id) => axiosClient.delete(`/foods/${id}`),
 };
 
 // ==================== BOOKING ====================
 export const bookingApi = {
-  create: (data) => axiosClient.post('/booking', data),
-  staffCreate: (data) => axiosClient.post('/booking/staff', data),
+  create: (data) => axiosClient.post('/bookings', data),
+  staffCreate: (data) => axiosClient.post('/staff/bookings', data),
   // Danh sách đơn quản lý theo trang: { q, status, paymentStatus, branchId, from, to,
-  // showtimeDate, checkedInDate, page (từ 0), size } → { content, totalElements, totalPages, summary }.
-  search: (params) => axiosClient.get('/booking/search', { params }),
-  getById: (id) => axiosClient.get(`/booking/${id}`),
-  getMyBookings: () => axiosClient.get('/booking/my-bookings/list'),
-  getMyBookingById: (id) => axiosClient.get(`/booking/my-bookings/${id}`),
-  update: (id, data) => axiosClient.put(`/booking/${id}`, data),
-  cancel: (id) => axiosClient.delete(`/booking/${id}`),
+  // showtimeDate, checkedInDate, page (từ 1), size } → { data, totalElements, totalPages, summary }.
+  search: (params) => axiosClient.get('/bookings', { params }),
+  getById: (id) => axiosClient.get(`/bookings/${id}`),
+  getMyBookings: () => axiosClient.get('/users/me/bookings'),
+  getMyBookingById: (id) => axiosClient.get(`/users/me/bookings/${id}`),
+  cancel: (id) => axiosClient.post(`/bookings/${id}/cancel`),
   applyPromotion: (id, promotionCode) =>
-    axiosClient.patch(`/booking/${id}/apply-promotion`, { promotionCode }),
+    axiosClient.put(`/bookings/${id}/promotion`, { promotionCode }),
+  removePromotion: (id) => axiosClient.delete(`/bookings/${id}/promotion`),
   requestRefund: (id, reason) =>
-    axiosClient.post(`/booking/${id}/refund-request`, { reason }),
+    axiosClient.post(`/bookings/${id}/refund-requests`, { reason }),
   processRefund: (id, approved, note) =>
-    axiosClient.post(`/booking/${id}/refund-process`, { approved, note }),
-  getRefunds: () => axiosClient.get('/booking/refunds'),
+    axiosClient.post(`/bookings/${id}/refund-decision`, { approved, note }),
+  getRefunds: () => axiosClient.get('/refund-requests'),
 };
 
 // ==================== ADMIN ANALYTICS ====================
@@ -154,15 +155,15 @@ export const analyticsApi = {
 };
 
 export const operationsApi = {
-  getDailyReport: (params) => axiosClient.get('/admin/operations/daily-report', { params }),
+  getDailyReport: (params) => axiosClient.get('/admin/reports/operations', { params }),
 };
 
 export const reportsApi = {
   getRevenue: (params) => axiosClient.get('/admin/reports/revenue', { params }),
   exportRevenue: (params) =>
-    axiosClient.get('/admin/reports/export/revenue.xlsx', { params, responseType: 'blob' }),
+    axiosClient.get('/admin/reports/revenue.xlsx', { params, responseType: 'blob' }),
   exportOperations: (params) =>
-    axiosClient.get('/admin/reports/export/operations.xlsx', { params, responseType: 'blob' }),
+    axiosClient.get('/admin/reports/operations.xlsx', { params, responseType: 'blob' }),
 };
 
 export const notificationApi = {
@@ -190,20 +191,20 @@ export const staffApi = {
 
 // ==================== PROMOTION ====================
 export const promotionApi = {
-  getAll: () => axiosClient.get('/promotion'),
-  getAvailable: () => axiosClient.get('/promotion/available'),
-  create: (data) => axiosClient.post('/promotion', data),
-  update: (id, data) => axiosClient.put(`/promotion/${id}`, data),
-  delete: (id) => axiosClient.delete(`/promotion/${id}`),
-  validate: (data) => axiosClient.post('/promotion/validate', data),
+  getAll: () => axiosClient.get('/promotions'),
+  getAvailable: () => axiosClient.get('/promotions/available'),
+  create: (data) => axiosClient.post('/promotions', data),
+  update: (id, data) => axiosClient.put(`/promotions/${id}`, data),
+  delete: (id) => axiosClient.delete(`/promotions/${id}`),
+  validate: (data) => axiosClient.post('/promotions/validate', data),
 };
 
 // ==================== VNPAY ====================
 export const vnpayApi = {
-  createPaymentUrl: (data) => axiosClient.post('/v1/vnpay/payment-url', data),
-  handleReturn: (params) => axiosClient.get('/v1/vnpay/return', { params }),
-  queryTransaction: (data) => axiosClient.post('/v1/vnpay/querydr', data),
-  refund: (data) => axiosClient.post('/v1/vnpay/refund', data),
+  createPaymentUrl: (data) => axiosClient.post('/vnpay/payment-url', data),
+  handleReturn: (params) => axiosClient.get('/vnpay/return', { params }),
+  queryTransaction: (data) => axiosClient.post('/vnpay/transaction-query', data),
+  refund: (data) => axiosClient.post('/vnpay/refund', data),
 };
 
 export default axiosClient;

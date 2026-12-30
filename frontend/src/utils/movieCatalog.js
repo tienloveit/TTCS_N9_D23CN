@@ -1,5 +1,5 @@
 /**
- * Tham số cho GET /movie/catalog từ bộ lọc của trang danh sách phim.
+ * Tham số cho GET /movies/catalog từ bộ lọc của trang danh sách phim.
  * Giá trị 'ALL' hay chuỗi rỗng nghĩa là không lọc theo trường đó.
  */
 export function buildCatalogQuery({ search, status, genre, age, sort, page, size }) {

@@ -3,7 +3,7 @@ package com.ltweb.backend.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.ltweb.backend.controller.UserController;
@@ -76,7 +76,7 @@ class UserProfileSecurityTest {
   @Test
   void profileUpdatePersistsDobAndPreservesOmittedFieldsAndAuthority() throws Exception {
     mvc.perform(
-            put("/my-info")
+            patch("/v1/users/me")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fullName\":\"Updated\",\"dob\":\"2000-01-15\"}"))
         .andExpect(status().isOk())
@@ -91,7 +91,7 @@ class UserProfileSecurityTest {
   @Test
   void emptyContactsClearStoredValues() throws Exception {
     mvc.perform(
-            put("/my-info")
+            patch("/v1/users/me")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fullName\":\"\",\"email\":\"\",\"phoneNumber\":\"\"}"))
         .andExpect(status().isOk());
@@ -103,7 +103,7 @@ class UserProfileSecurityTest {
   @Test
   void craftedProfileRequestCannotOverwriteAdministrativeOrMembershipFields() throws Exception {
     mvc.perform(
-            put("/my-info")
+            patch("/v1/users/me")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
@@ -124,7 +124,7 @@ class UserProfileSecurityTest {
   @Test
   void invalidProfileInputIsRejectedBeforePersistence() throws Exception {
     mvc.perform(
-            put("/my-info")
+            patch("/v1/users/me")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"dob\":\"2999-01-01\",\"email\":\"invalid\",\"gender\":\"INVALID\"}"))
         .andExpect(status().isBadRequest());

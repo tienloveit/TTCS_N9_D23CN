@@ -1,6 +1,6 @@
 # Vai trò và quyền
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 ## Ba lớp kiểm tra
 
@@ -23,8 +23,8 @@ Ký hiệu: **✓** được làm trên toàn hệ thống, **CN** chỉ với d
 | Chức năng | Khách chưa đăng nhập | USER | STAFF | MANAGER | ADMIN |
 | --- | --- | --- | --- | --- | --- |
 | Xem phim công khai, lịch chiếu, sơ đồ ghế, bắp nước | ✓ | ✓ | ✓ | ✓ | ✓ (thấy cả phim ẩn) |
-| Đặt vé online (`POST /booking`) | — | ✓ | ✓ | ✓ | ✓ |
-| Xem chi tiết đơn (`GET /booking/{id}`) | — | Của mình | Của mình, CN | Của mình, CN | ✓ |
+| Đặt vé online (`POST /bookings`) | — | ✓ | ✓ | ✓ | ✓ |
+| Xem chi tiết đơn (`GET /bookings/{id}`) | — | Của mình | Của mình, CN | Của mình, CN | ✓ |
 | Lấy URL thanh toán VNPay cho đơn chờ | — | Của mình | Của mình, đơn mình bán | Của mình | ✓ |
 | Hủy đơn đang chờ thanh toán | — | Của mình | Của mình, CN | Của mình | ✓ |
 | Áp hoặc bỏ mã khuyến mãi cho đơn | — | Của mình | Của mình | Của mình | Của mình |
@@ -38,12 +38,12 @@ Mọi tài khoản đăng nhập đều có thể đặt vé online cho chính m
 
 | Chức năng | STAFF | MANAGER | ADMIN |
 | --- | --- | --- | --- |
-| Bán vé tại quầy (`POST /booking/staff`) | CN | — | ✓ |
+| Bán vé tại quầy (`POST /staff/bookings`) | CN | — | ✓ |
 | Tra cứu khách tại quầy | ✓ | — | ✓ |
 | Dashboard nhân viên | Số liệu của chính mình, check-in và hoàn tiền theo CN | — | ✓ |
-| Soát vé (`/ticket/check-in`) | CN | CN (API cho phép, giao diện chưa có trang riêng) | ✓ |
-| Tìm kiếm và xem danh sách đơn (`/booking/search`) | CN | CN | ✓, lọc được theo chi nhánh |
-| Sửa trạng thái đơn (`PUT /booking/{id}`) | CN, chỉ được hủy | — | ✓, chỉ được hủy |
+| Soát vé (`/tickets/check-in`) | CN | CN (API cho phép, giao diện chưa có trang riêng) | ✓ |
+| Tìm kiếm và xem danh sách đơn (`/bookings`) | CN | CN | ✓, lọc được theo chi nhánh |
+| Hủy đơn đang chờ thanh toán (`POST /bookings/{id}/cancel`) | CN | Chỉ đơn của mình | ✓ |
 
 ### Quản lý
 
@@ -78,15 +78,13 @@ Mọi tài khoản đăng nhập đều xem được thông báo của mình. Th
 
 ## Route công khai ở backend
 
-`SecurityConfig` cho phép gọi không cần token:
+Các đường dẫn REST tính từ `/api/v1`. OAuth2 và SockJS tính từ `/api`. `SecurityConfig` cho phép các yêu cầu sau khi không có token.
 
-- `POST /sign-up`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`.
+- `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`.
 - `/oauth2/**`, `/login/oauth2/**` (Google OAuth2).
-- `GET /v1/vnpay/return`, `GET /v1/vnpay/ipn` (VNPay gọi).
+- `GET /vnpay/return`, `GET /vnpay/ipn` (VNPay gọi).
 - `/ws/**` (SockJS).
-- `GET` dưới `/movie`, `/showtime`, `/ticket/showtime`, `/genre`, `/director`, `/food`, `/branch`, `/room`, và `POST /user`.
-
-Route công khai ở filter vẫn có thể bị `@PreAuthorize` chặn. Ví dụ `GET /showtime/today` cần ADMIN hoặc STAFF, `GET /room/**`, `GET /food/all`, `GET /branch/{id}` cần ADMIN hoặc MANAGER, `POST /user` cần ADMIN hoặc MANAGER. Quyền đầy đủ của từng endpoint nằm trong [endpoints.md](../04-api/endpoints.md).
+- `GET` cho các tài nguyên công khai trong [danh sách endpoint](../04-api/endpoints.md). `SecurityConfig` khai báo riêng từng mẫu đường dẫn. Sơ đồ ghế của suất chiếu công khai, còn danh sách ghế của phòng yêu cầu đăng nhập.
 
 Request gửi kèm Bearer token không hợp lệ bị trả 401 ngay cả ở route công khai, vì filter xác thực chạy trước. Request không có header `Authorization` thì đi tiếp bình thường.
 

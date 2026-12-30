@@ -1,6 +1,6 @@
 # MoviePTIT — Hệ thống đặt vé xem phim
 
-> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 MoviePTIT là hệ thống đặt vé cho chuỗi rạp nhiều chi nhánh. Khách đặt vé trên website, nhân viên bán vé và soát vé tại quầy, còn quản lý chi nhánh và quản trị viên điều hành suất chiếu, hoàn tiền, khuyến mãi và báo cáo trong khu quản trị. Một ghế có thể được bán ở cả website lẫn quầy, nên hệ thống phải bảo đảm ghế không bị bán hai lần, tiền thu khớp với vé đã xuất và mỗi chi nhánh chỉ thao tác trên dữ liệu của mình.
 
@@ -210,7 +210,7 @@ Frontend là một SPA React gọi thẳng backend qua REST, không qua proxy. B
 
 | Kênh | Giao thức | Điểm vào |
 | --- | --- | --- |
-| Frontend gọi backend | HTTP JSON, header `Authorization: Bearer <access token>` | `http://localhost:8081/api` |
+| Frontend gọi backend | HTTP JSON, header `Authorization: Bearer <access token>` | `http://localhost:8081/api/v1` |
 | Backend đẩy trạng thái ghế | STOMP qua SockJS, chỉ chiều từ server xuống | `/api/ws`, topic `/topic/showtime/{showtimeId}/seats` |
 | VNPay báo kết quả | IPN do máy chủ VNPay gọi, return URL khi trình duyệt quay về | `/api/v1/vnpay/ipn`, `/payment/vnpay-return` |
 | Đăng nhập Google | OAuth2 authorization code | `/api/login/oauth2/code/google` |
@@ -251,7 +251,7 @@ Chi tiết kiến trúc nằm trong [overview.md](docs/03-architecture/overview.
 | Dữ liệu | MySQL 8.0.16 trở lên (schema `cinema`, InnoDB, `utf8mb4`), Redis 6 trở lên |
 | Tích hợp | VNPay sandbox API 2.1.0, Google OAuth2 và OpenID Connect, Gmail SMTP |
 | Kiểm thử | JUnit 5, Mockito, AssertJ, MockMvc và H2 chế độ MySQL cho backend, `node:test` cho frontend |
-| Chất lượng code, CI | Spotless với Google Java Format 1.25.2, ESLint 9, script kiểm mã màu và luật giao diện khu vận hành, GitHub Actions |
+| Chất lượng code, CI | Spotless kiểm tra import thừa trong Java, ESLint 9, script kiểm mã màu và luật giao diện khu vận hành, GitHub Actions |
 
 ## Cấu trúc thư mục
 
@@ -272,8 +272,7 @@ TTCS_N9_D23CN/
 │   │   └── db/migration/          Migration Flyway V1 tới V7
 │   ├── src/test/java/             Test JUnit, không cần MySQL và Redis
 │   ├── scripts/demo-seed.mjs      Bổ sung dữ liệu demo qua API và SQL
-│   ├── seed-data.ps1              Xóa và tạo lại dữ liệu demo
-│   └── migrations/                Script chạy tay cho database có trước Flyway
+│   └── seed-data.ps1              Xóa và tạo lại dữ liệu demo
 ├── frontend/                      SPA React build bằng Vite
 │   ├── src/
 │   │   ├── api/                   Axios client, gắn token, làm mới token, các nhóm API
@@ -327,7 +326,7 @@ Quan hệ chính:
 
 ## API
 
-Base URL là `http://localhost:8081/api`. Dự án chưa có Swagger, danh mục endpoint đầy đủ kèm quyền nằm trong [endpoints.md](docs/04-api/endpoints.md).
+Base URL là `http://localhost:8081/api/v1`. Dự án chưa có Swagger, danh mục endpoint đầy đủ kèm quyền nằm trong [endpoints.md](docs/04-api/endpoints.md).
 
 Phần lớn endpoint trả về dạng:
 
@@ -343,7 +342,7 @@ Lỗi trả HTTP status tương ứng:
   "error": "Bad Request",
   "message": "One or more selected tickets are not available",
   "timestamp": "2026-11-21T12:00:00.000+00:00",
-  "path": "/api/booking"
+  "path": "/api/v1/bookings"
 }
 ```
 
@@ -351,15 +350,15 @@ Access token sống 30 phút, refresh token sống 30 ngày, cả hai ký HS512.
 
 | Nhóm | Endpoint chính |
 | --- | --- |
-| Xác thực, tài khoản | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`, `POST /sign-up`, `GET /oauth2/authorization/google`, `/users`, `/my-info` |
-| Phim | `/movie`, `GET /movie/catalog`, `/movie/{id}/rating`, `GET /movie/{id}/ratings`, `POST /movie/media`, `/genre`, `/director` |
-| Rạp | `/branch`, `/room`, `/seat`, `PUT /seat/room/{roomId}/layout` |
-| Suất chiếu, vé | `/showtime`, `GET /showtime/branch/{branchId}?date=`, `GET /ticket/showtime/{showtimeId}`, `POST /ticket/check-in`, `POST /ticket/check-in/qr-image` |
-| Đặt vé | `POST /booking`, `POST /booking/staff`, `GET /booking/search`, `GET /booking/my-bookings/list`, `DELETE /booking/{id}`, `PATCH /booking/{id}/apply-promotion`, `POST /booking/{id}/refund-request`, `POST /booking/{id}/refund-process` |
-| Bắp nước, khuyến mãi | `/food`, `/promotion`, `GET /promotion/available`, `POST /promotion/validate` |
-| VNPay | `POST /v1/vnpay/payment-url`, `GET /v1/vnpay/return`, `GET /v1/vnpay/ipn`, `POST /v1/vnpay/querydr`, `POST /v1/vnpay/refund` |
-| Vận hành, báo cáo | `GET /staff/dashboard`, `/admin/analytics/dashboard`, `/admin/operations/daily-report`, `/admin/reports/revenue`, `/admin/reports/export/*.xlsx`, `/notifications`, `/admin/audit-logs`, `/admin/settings` |
-| WebSocket | SockJS `/ws`, topic `/topic/showtime/{showtimeId}/seats` |
+| Xác thực, tài khoản | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`, `POST /auth/register`, `GET /api/oauth2/authorization/google`, `/users`, `/users/me` |
+| Phim | `/movies`, `GET /movies/catalog`, `/movies/{id}/ratings/me`, `GET /movies/{id}/ratings`, `POST /movies/media`, `/genres`, `/directors` |
+| Rạp | `/branches`, `/rooms`, `/seats`, `PUT /rooms/{roomId}/seat-layout` |
+| Suất chiếu, vé | `/showtimes`, `GET /branches/{branchId}/schedule?date=`, `GET /showtimes/{showtimeId}/seat-map`, `POST /tickets/check-in`, `POST /tickets/check-in/qr-image` |
+| Đặt vé | `POST /bookings`, `POST /staff/bookings`, `GET /bookings`, `GET /users/me/bookings`, `POST /bookings/{id}/cancel`, `PUT/DELETE /bookings/{id}/promotion`, `POST /bookings/{id}/refund-requests`, `POST /bookings/{id}/refund-decision` |
+| Bắp nước, khuyến mãi | `/foods`, `/promotions`, `GET /promotions/available`, `POST /promotions/validate` |
+| VNPay | `POST /vnpay/payment-url`, `GET /vnpay/return`, `GET /vnpay/ipn`, `POST /vnpay/transaction-query`, `POST /vnpay/refund` |
+| Vận hành, báo cáo | `GET /staff/dashboard`, `/admin/analytics/dashboard`, `/admin/reports/operations`, `/admin/reports/revenue`, `/admin/reports/*.xlsx`, `/notifications`, `/admin/audit-logs`, `/admin/settings` |
+| WebSocket | SockJS `/api/ws`, topic `/topic/showtime/{showtimeId}/seats` |
 
 Quy ước chung như phân trang, kiểu ngày giờ và bảng mã lỗi nằm trong [conventions.md](docs/04-api/conventions.md). Cách cập nhật ghế realtime nằm trong [realtime.md](docs/04-api/realtime.md).
 
@@ -426,7 +425,7 @@ Trên Linux/macOS, tạo `.env` bằng `cp -n backend/.env.example backend/.env`
 
 | Kiểm tra | Cách làm | Kết quả đúng |
 | --- | --- | --- |
-| API công khai | `Invoke-RestMethod http://localhost:8081/api/movie/now-showing` | JSON có `code: 200` và mảng `result` |
+| API công khai | `Invoke-RestMethod http://localhost:8081/api/v1/movies?status=NOW_SHOWING` | JSON có `code: 200` và mảng `result` |
 | Đăng nhập | Đăng nhập lần lượt bằng các tài khoản demo | Mỗi vai trò vào đúng khu làm việc |
 | Realtime | Mở cùng một màn chọn ghế ở hai tab, đặt ghế ở tab thứ nhất | Tab thứ hai thấy ghế đổi trạng thái mà không cần tải lại |
 | Redis | `redis-cli keys "seat_hold:*"` sau khi tạo đơn | Có key giữ ghế với TTL khoảng 6 phút |
@@ -465,7 +464,7 @@ Backend đọc `backend/.env`, tạo từ `backend/.env.example`. Biến môi tr
 
 Thiếu biến bắt buộc thì backend dừng khi khởi động với lỗi `Could not resolve placeholder`. Biến nào chưa cần thử thì điền giá trị giả, luồng dùng dịch vụ đó sẽ báo lỗi khi được gọi.
 
-Frontend đọc `frontend/.env` khi Vite khởi động. Biến duy nhất là `VITE_API_BASE_URL`, mặc định `http://localhost:8081/api`, phải có hậu tố `/api`. Mọi biến `VITE_*` nằm trong bundle nên không đặt bí mật ở frontend.
+Frontend đọc `frontend/.env` khi Vite khởi động. Biến duy nhất là `VITE_API_BASE_URL`, mặc định `http://localhost:8081/api`, phải có hậu tố `/api`. Axios tự thêm `/v1` khi gọi REST. Mọi biến `VITE_*` nằm trong bundle nên không đặt bí mật ở frontend.
 
 Danh sách đầy đủ nằm trong [configuration.md](docs/01-getting-started/configuration.md).
 

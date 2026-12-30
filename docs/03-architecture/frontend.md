@@ -1,6 +1,6 @@
 # Kiến trúc frontend
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Mã nguồn ở `frontend/src/`. Ứng dụng là một SPA React 19 build bằng Vite 8, không dùng TypeScript, PostCSS hay Tailwind. CSS viết thuần.
 
@@ -102,9 +102,9 @@ Trên desktop, tên đăng nhập ở Navbar là nút mở menu tài khoản g�
 
 **axiosClient** ([axiosClient.js](../../frontend/src/api/axiosClient.js)):
 
-- `baseURL` là `VITE_API_BASE_URL`, mặc định `http://localhost:8081/api`.
+- `baseURL` của Axios là `VITE_API_BASE_URL` nối với `/v1`, mặc định `http://localhost:8081/api/v1`. OAuth2 và SockJS dùng URL gốc kết thúc bằng `/api`.
 - Gắn `Authorization: Bearer <accessToken>` cho mọi request, trừ request có `skipAuth: true`.
-- Khi nhận 401, thử lại request đó tối đa một lần. Nhiều request lỗi cùng lúc dùng chung một lần gọi `/auth/refresh` (biến `refreshRequest`). Phản hồi 401 đến muộn của request gửi bằng token cũ dùng lại token đã làm mới, không refresh thêm.
+- Khi nhận 401, thử lại request đó tối đa một lần. Nhiều request lỗi cùng lúc dùng chung một lần gọi `/api/v1/auth/refresh` (biến `refreshRequest`). Phản hồi 401 đến muộn của request gửi bằng token cũ dùng lại token đã làm mới, không refresh thêm.
 - Refresh thất bại thì xóa token và chuyển tới `/login`.
 - Mật khẩu hiện tại sai khi đổi mật khẩu trả 400 (`Password incorrect`), nên không kích hoạt refresh.
 - 403 không kích hoạt refresh.
@@ -144,7 +144,7 @@ Dùng các hàm này khi so sánh với thời điểm hiện tại. `new Date('
 
 | Khu vực | Điểm vào | Ghi chú |
 | --- | --- | --- |
-| Khám phá phim | `Home/HomePage.jsx`, `MovieList/MovieListPage.jsx`, `MovieDetail/MovieDetailPage.jsx` | Danh sách lọc theo từ khóa, trạng thái, tuổi, thể loại qua `GET /movie/catalog`; backend lọc, sắp xếp và phân trang, tham số dựng bằng `utils/movieCatalog.js`. Chi tiết phim gom suất theo ngày và rạp, có trailer và đánh giá tải từng trang 5 bản. |
+| Khám phá phim | `Home/HomePage.jsx`, `MovieList/MovieListPage.jsx`, `MovieDetail/MovieDetailPage.jsx` | Danh sách lọc theo từ khóa, trạng thái, tuổi, thể loại qua `GET /movies/catalog`; backend lọc, sắp xếp và phân trang, tham số dựng bằng `utils/movieCatalog.js`. Trang chi tiết phim lấy thông tin phòng từ suất chiếu và thành phố từ danh sách chi nhánh. Khách xem lịch theo ngày và rạp mà không cần quyền quản lý phòng. Trang có trailer và tải từng trang 5 đánh giá. |
 | Lịch chiếu theo rạp | `Schedule/SchedulePage.jsx`, `scheduleModel.js` | Tên rạp làm tiêu đề, đổi rạp qua hộp thoại `CinemaPicker`. Dải 14 ngày từ hôm nay theo giờ rạp. Hai cách xem cùng dữ liệu: "Theo phim" (suất nhóm theo định dạng, mỗi suất là một cuống vé) và "Theo giờ" (mọi suất xếp theo giờ, kèm giá vé backend trả về). Lọc theo buổi và tên phim trên dữ liệu đã tải. Rạp, ngày, cách xem nằm trên URL, rạp được nhớ ở localStorage. `/branch/:branchId` chỉ chuyển hướng. Ẩn suất đã bắt đầu. Phép tính thuần nằm trong `scheduleModel.js`, có test `tests/scheduleModel.test.mjs`. |
 | Chọn ghế | `SeatSelect/SeatSelectPage.jsx` | Tải suất, vé, bắp nước, nghe STOMP, gọi `bookingApi.create`. Xem công khai, đặt vé cần đăng nhập. |
 | Thanh toán | `Payment/PaymentPage.jsx`, `PaymentResultPage.jsx` | Đếm ngược theo `expiresAt` của backend. Thiếu `expiresAt` thì hiện cảnh báo, không tự ước tính. Áp hoặc bỏ mã, lấy URL VNPay. Trang kết quả gửi query string về backend và chỉ hiển thị kết quả backend xác nhận. |
@@ -154,7 +154,7 @@ Dùng các hàm này khi so sánh với thời điểm hiện tại. `new Date('
 | Soát vé | `Staff/checkin/CheckInPage.jsx` | Giữ state, camera (jsQR) và gọi API. Giao diện tách ở `CheckInScannerTab`, `CheckInLookupTab`, `CheckInVerdictPanel`, `CheckInHistoryLog`, hàm định dạng và phiên soát lưu localStorage ở `checkInUtils.js`. Tab tra cứu gọi `bookingApi.search` (đơn `COMPLETED`/`PAID`, từ khóa, `showtimeDate` hôm nay khi lọc Hôm nay, tối đa 25 đơn). Lúc mở trang, lịch sử phiên được bổ sung từ đơn có vé soát hôm nay (`checkedInDate`). |
 | Tổng quan ca | `Staff/StaffDashboardPage.jsx` | Làm mới mỗi 60 giây khi tab hiện. `ShowtimeRail` lấy lịch trong ngày qua `useShiftSchedule.js`, đọc giờ rạp và mở bước chọn ghế từ suất còn bán. Dữ liệu ca gồm đơn cần xử lý, giao dịch gần đây, doanh thu, vé đã bán, vé đã soát và đối soát két. Hạn giữ ghế lấy từ `expiresAt`. Đồng hồ chung ở `utils/useNow.js`. |
 | Quản lý đơn | `Admin/BookingManagement.jsx` | Dùng chung cho ADMIN, MANAGER và STAFF. 15 đơn mỗi trang, ô tìm kiếm chờ 300 ms. Dòng đã chọn giữ qua các trang để xuất XLSX trên trình duyệt. Có nút "Yêu cầu hoàn thay khách" cho đơn tại quầy. |
-| Phim và suất chiếu | `Admin/MovieManagement.jsx`, `MovieForm.jsx`, `ShowtimeManagement.jsx` | Upload poster/banner qua `POST /movie/media`. Lịch suất theo ngày/phòng và chế độ danh sách. |
+| Phim và suất chiếu | `Admin/MovieManagement.jsx`, `MovieForm.jsx`, `ShowtimeManagement.jsx` | Upload poster/banner qua `POST /movies/media`. Lịch suất theo ngày/phòng và chế độ danh sách. |
 | Hoàn tiền | `Admin/RefundManagementPage.jsx` | Chỉ báo thành công khi đơn trả về `REFUNDED`. |
 | Báo cáo | `Admin/AdminDashboard.jsx`, `RevenueReportPage.jsx`, `OperationsReportPage.jsx` | XLSX tải dạng blob từ backend. |
 

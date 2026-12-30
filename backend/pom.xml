@@ -139,22 +139,21 @@
                 <artifactId>spotless-maven-plugin</artifactId>
                 <version>2.43.0</version>
                 <configuration>
-                    <!-- Adopt formatting incrementally from the pre-refactor baseline. -->
+                    <!-- Check imports only in files changed since the pre-refactor baseline. -->
                     <ratchetFrom>bf27d26c04b17780279ead08e392de319651e475</ratchetFrom>
                     <java>
                         <includes>
                             <include>src/main/java/**/*.java</include>
                             <include>src/test/java/**/*.java</include>
                         </includes>
-                        <googleJavaFormat>
-                            <version>1.25.2</version>
-                        </googleJavaFormat>
-                        <removeUnusedImports/>
+                        <removeUnusedImports>
+                            <engine>cleanthat-javaparser-unnecessaryimport</engine>
+                        </removeUnusedImports>
                     </java>
                 </configuration>
                 <executions>
                     <execution>
-                        <id>check-java-format</id>
+                        <id>check-unused-imports</id>
                         <!-- Run Spotless with Maven on the project JDK, outside the IDE's embedded Maven. -->
                         <?m2e ignore?>
                         <phase>validate</phase>

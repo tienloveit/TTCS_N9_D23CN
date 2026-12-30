@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/admin/analytics")
+@RequestMapping("/v1/admin/analytics")
 @RequiredArgsConstructor
 public class AdminAnalyticsController {
   private final AdminAnalyticsService adminAnalyticsService;

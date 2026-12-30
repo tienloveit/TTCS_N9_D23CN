@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/admin/reports/export")
+@RequestMapping("/v1/admin/reports")
 @RequiredArgsConstructor
 public class ReportExportController {
   private static final MediaType XLSX_MEDIA_TYPE =

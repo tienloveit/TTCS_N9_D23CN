@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/promotion")
+@RequestMapping("/v1/promotions")
 @RequiredArgsConstructor
 public class PromotionController {
 

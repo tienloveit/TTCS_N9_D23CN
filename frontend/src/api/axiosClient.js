@@ -1,9 +1,10 @@
 import axios from 'axios';
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/api';
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/api').replace(/\/$/, '');
+const REST_BASE_URL = `${API_BASE_URL}/v1`;
 
 const axiosClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: REST_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -37,7 +38,7 @@ axiosClient.interceptors.response.use(
           if (!refreshRequest) {
             const refreshToken = localStorage.getItem('refreshToken');
             if (!refreshToken) throw new Error('No refresh token');
-            refreshRequest = axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken })
+            refreshRequest = axios.post(`${REST_BASE_URL}/auth/refresh`, { refreshToken })
               .then((res) => {
                 const tokens = res.data.result;
                 localStorage.setItem('accessToken', tokens.accessToken);

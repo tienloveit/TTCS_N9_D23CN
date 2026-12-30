@@ -96,7 +96,7 @@ export default function CheckInPage() {
         size: LOOKUP_LIMIT,
       });
       if (request !== lookupRequest.current) return;
-      setBookings(res.data.result?.content || []);
+      setBookings(res.data.result?.data || []);
     } catch {
       if (request === lookupRequest.current) setLookupError('Không tải được danh sách đơn đặt vé.');
     } finally {
@@ -114,7 +114,7 @@ export default function CheckInPage() {
         size: HISTORY_LIMIT,
       });
       const dbCheckedToday = [];
-      (res.data.result?.content || []).forEach((b) => {
+      (res.data.result?.data || []).forEach((b) => {
         const checkedTickets = (b.tickets || []).filter((t) => {
           if (!t.checkedInAt) return false;
           return toCinemaDateKey(t.checkedInAt) === todayKey;

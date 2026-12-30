@@ -1,6 +1,6 @@
 # Cập nhật ghế realtime
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Khi một ghế đổi trạng thái, backend phát sự kiện tới mọi trình duyệt đang mở sơ đồ ghế của suất đó, gồm cả trang khách và màn bán vé tại quầy. Sự kiện chỉ để cập nhật giao diện. Backend vẫn kiểm tra lại ghế khi tạo đơn.
 
@@ -49,7 +49,7 @@ Khóa Redis hết TTL tự nhiên **không** phát sự kiện. Ghế chỉ đư
 
 Hai trang dùng cùng cách: [SeatSelectPage.jsx](../../frontend/src/pages/SeatSelect/SeatSelectPage.jsx) và [StaffBookingPage.jsx](../../frontend/src/pages/Staff/booking/StaffBookingPage.jsx).
 
-1. Tải sơ đồ ban đầu bằng `GET /ticket/showtime/{showtimeId}`. Mỗi vé có `displayStatus` đã gộp DB và Redis.
+1. Tải sơ đồ ban đầu bằng `GET /showtimes/{showtimeId}/seat-map`. Mỗi vé có `displayStatus` đã gộp DB và Redis.
 2. Tạo `Client` của `@stomp/stompjs` với `webSocketFactory: () => new SockJS(...)`, `reconnectDelay: 5000`.
 3. Trong `onConnect`, đăng ký topic của suất. Mỗi tin nhắn cập nhật `displayStatus` của vé có `seatId` tương ứng.
 4. Nếu `status` khác `AVAILABLE` và ghế đó đang được chọn, bỏ ghế khỏi lựa chọn. Màn quầy hiện thêm cảnh báo.
@@ -73,7 +73,7 @@ client.activate();
 
 - SockJS tự thử lại mỗi 5 giây và đăng ký lại topic trong `onConnect`.
 - Broker không lưu lịch sử. Sự kiện phát ra trong lúc mất kết nối bị mất, và trang hiện không tải lại sơ đồ sau khi kết nối lại, nên sơ đồ có thể cũ cho tới khi người dùng tải lại trang.
-- Không có hậu quả về dữ liệu: nếu người dùng chọn một ghế thực ra đã bị giữ, `POST /booking` trả `TICKET_NOT_AVAILABLE`.
-- Cải tiến nên làm khi sửa trang: gọi lại `GET /ticket/showtime/{id}` trong `onConnect` từ lần kết nối thứ hai trở đi.
+- Không có hậu quả về dữ liệu: nếu người dùng chọn một ghế thực ra đã bị giữ, `POST /bookings` trả `TICKET_NOT_AVAILABLE`.
+- Cải tiến nên làm khi sửa trang: gọi lại `GET /showtimes/{id}/seat-map` trong `onConnect` từ lần kết nối thứ hai trở đi.
 
 Kiểm tra kết nối: tab Network của DevTools có request `.../api/ws/info` trả 200 và một kết nối WebSocket hoặc xhr-streaming. Nếu `info` lỗi, kiểm tra `VITE_API_BASE_URL` và backend có đang chạy.

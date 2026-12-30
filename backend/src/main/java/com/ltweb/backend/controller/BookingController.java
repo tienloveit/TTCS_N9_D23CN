@@ -1,13 +1,14 @@
 package com.ltweb.backend.controller;
 
+import com.ltweb.backend.dto.request.ApplyPromotionRequest;
 import com.ltweb.backend.dto.request.BookingSearchRequest;
 import com.ltweb.backend.dto.request.CreateBookingRequest;
-import com.ltweb.backend.dto.request.ProcessRefundRequest;
+import com.ltweb.backend.dto.request.RefundDecisionRequest;
 import com.ltweb.backend.dto.request.StaffBookingRequest;
-import com.ltweb.backend.dto.request.UpdateBookingRequest;
 import com.ltweb.backend.dto.response.ApiResponse;
 import com.ltweb.backend.dto.response.BookingPageResponse;
 import com.ltweb.backend.dto.response.BookingResponse;
+import com.ltweb.backend.dto.response.RefundRequestResponse;
 import com.ltweb.backend.service.BookingService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -16,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -25,13 +25,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/booking")
+@RequestMapping("/v1")
 @RequiredArgsConstructor
 public class BookingController {
 
   private final BookingService bookingService;
 
-  @PostMapping
+  @PostMapping("/bookings")
   public ApiResponse<BookingResponse> createBooking(
       @RequestBody @Valid CreateBookingRequest request) {
     ApiResponse<BookingResponse> apiResponse = new ApiResponse<>();
@@ -40,7 +40,7 @@ public class BookingController {
     return apiResponse;
   }
 
-  @PostMapping("/staff")
+  @PostMapping("/staff/bookings")
   @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
   public ApiResponse<BookingResponse> createStaffBooking(
       @RequestBody @Valid StaffBookingRequest request) {
@@ -51,7 +51,7 @@ public class BookingController {
   }
 
   /** Danh sách đơn quản lý theo trang; tham số xem {@link BookingSearchRequest}. */
-  @GetMapping("/search")
+  @GetMapping("/bookings")
   @PreAuthorize("hasAnyRole('ADMIN','STAFF','MANAGER')")
   public ApiResponse<BookingPageResponse> searchBookings(BookingSearchRequest request) {
     ApiResponse<BookingPageResponse> apiResponse = new ApiResponse<>();
@@ -59,46 +59,36 @@ public class BookingController {
     return apiResponse;
   }
 
-  @GetMapping("/refunds")
+  @GetMapping("/refund-requests")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-  public ApiResponse<List<BookingResponse>> getRefundBookings() {
-    ApiResponse<List<BookingResponse>> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(bookingService.getRefundBookings());
+  public ApiResponse<List<RefundRequestResponse>> getRefundRequests() {
+    ApiResponse<List<RefundRequestResponse>> apiResponse = new ApiResponse<>();
+    apiResponse.setResult(bookingService.getRefundRequests());
     return apiResponse;
   }
 
-  @GetMapping("/{id}")
+  @GetMapping("/bookings/{id}")
   public ApiResponse<BookingResponse> getBookingById(@PathVariable("id") Long id) {
     ApiResponse<BookingResponse> apiResponse = new ApiResponse<>();
     apiResponse.setResult(bookingService.getBookingById(id));
     return apiResponse;
   }
 
-  @GetMapping("/my-bookings/list")
-  public ApiResponse<List<BookingResponse>> getMyBookingsList() {
+  @GetMapping("/users/me/bookings")
+  public ApiResponse<List<BookingResponse>> getMyBookings() {
     ApiResponse<List<BookingResponse>> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(bookingService.getMyBookingsList());
+    apiResponse.setResult(bookingService.getMyBookings());
     return apiResponse;
   }
 
-  @GetMapping("/my-bookings/{id}")
+  @GetMapping("/users/me/bookings/{id}")
   public ApiResponse<BookingResponse> getMyBooking(@PathVariable("id") Long id) {
     ApiResponse<BookingResponse> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(bookingService.getMyBookings(id));
+    apiResponse.setResult(bookingService.getMyBookingById(id));
     return apiResponse;
   }
 
-  @PutMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-  public ApiResponse<BookingResponse> updateBooking(
-      @PathVariable("id") Long id, @RequestBody @Valid UpdateBookingRequest request) {
-    ApiResponse<BookingResponse> apiResponse = new ApiResponse<>();
-    apiResponse.setMessage("Booking updated successfully!");
-    apiResponse.setResult(bookingService.updateBooking(id, request));
-    return apiResponse;
-  }
-
-  @DeleteMapping("/{id}")
+  @PostMapping("/bookings/{id}/cancel")
   public ApiResponse<String> cancelBooking(@PathVariable("id") Long id) {
     bookingService.cancelBooking(id);
     ApiResponse<String> apiResponse = new ApiResponse<>();
@@ -106,18 +96,19 @@ public class BookingController {
     return apiResponse;
   }
 
-  @PatchMapping("/{id}/apply-promotion")
+  @PutMapping("/bookings/{id}/promotion")
   public ApiResponse<BookingResponse> applyPromotion(
-      @PathVariable("id") Long id, @RequestBody Map<String, String> body) {
-    String code = body.get("promotionCode");
-    ApiResponse<BookingResponse> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(bookingService.applyPromotion(id, code));
-    apiResponse.setMessage(
-        code != null && !code.isBlank() ? "Promotion applied!" : "Promotion removed!");
-    return apiResponse;
+      @PathVariable Long id, @RequestBody @Valid ApplyPromotionRequest request) {
+    return new ApiResponse<>(
+        200, "Promotion applied!", bookingService.applyPromotion(id, request.promotionCode()));
   }
 
-  @PostMapping("/{id}/refund-request")
+  @DeleteMapping("/bookings/{id}/promotion")
+  public ApiResponse<BookingResponse> removePromotion(@PathVariable Long id) {
+    return new ApiResponse<>(200, "Promotion removed!", bookingService.applyPromotion(id, null));
+  }
+
+  @PostMapping("/bookings/{id}/refund-requests")
   public ApiResponse<BookingResponse> requestRefund(
       @PathVariable("id") Long id, @RequestBody Map<String, String> body) {
     String reason = body.getOrDefault("reason", "");
@@ -127,27 +118,10 @@ public class BookingController {
     return apiResponse;
   }
 
-  @PostMapping("/{id}/refund-process")
-  @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-  public ApiResponse<BookingResponse> processRefund(
-      @PathVariable("id") Long id, @RequestBody Map<String, Object> body) {
-    boolean approved = Boolean.TRUE.equals(body.get("approved"));
-    String note = body.get("note") == null ? null : String.valueOf(body.get("note"));
-    ApiResponse<BookingResponse> apiResponse = new ApiResponse<>();
-    apiResponse.setResult(bookingService.processRefund(id, approved, note));
-    apiResponse.setMessage(
-        !approved
-            ? "Refund rejected!"
-            : apiResponse.getResult().getStatus() == com.ltweb.backend.enums.BookingStatus.REFUNDED
-                ? "Refund confirmed!"
-                : "Refund is awaiting gateway confirmation.");
-    return apiResponse;
-  }
-
-  @PostMapping("/{id}/refund-decision")
+  @PostMapping("/bookings/{id}/refund-decision")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<BookingResponse> decideRefund(
-      @PathVariable("id") Long id, @RequestBody @Valid ProcessRefundRequest request) {
+      @PathVariable("id") Long id, @RequestBody @Valid RefundDecisionRequest request) {
     ApiResponse<BookingResponse> apiResponse = new ApiResponse<>();
     apiResponse.setResult(
         bookingService.processRefund(id, request.getApproved(), request.getNote()));

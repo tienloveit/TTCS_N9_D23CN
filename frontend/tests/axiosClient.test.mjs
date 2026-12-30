@@ -33,10 +33,27 @@ async function loadClient() {
   };
   const rejectExpired = () => client.interceptors.response.handlers[0].rejected({
     response: { status: 401 },
-    config: { url: '/my-info', headers: { Authorization: 'Bearer old-access' } },
+    config: { url: '/users/me', headers: { Authorization: 'Bearer old-access' } },
   });
   return { client, storage, window, rejectExpired, retried };
 }
+
+test('REST and token refresh use the same versioned URL', async () => {
+  const { client, rejectExpired } = await loadClient();
+  assert.equal(client.defaults.baseURL, 'http://localhost:8081/api/v1');
+  const previousAdapter = axios.defaults.adapter;
+  let url;
+  axios.defaults.adapter = async (config) => {
+    url = config.url;
+    return { status: 200, data: { result: { accessToken: 'new', refreshToken: 'new' } } };
+  };
+  try {
+    await rejectExpired();
+    assert.equal(url, client.defaults.baseURL + '/auth/refresh');
+  } finally {
+    axios.defaults.adapter = previousAdapter;
+  }
+});
 
 test('an incorrect current password reaches the form without refreshing the session', async () => {
   const fixture = await loadClient();

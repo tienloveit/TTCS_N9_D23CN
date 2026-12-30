@@ -71,12 +71,12 @@ class BookingRefundDeadlineTest {
   @ValueSource(ints = {1, 12, 48})
   void listAndBothDetailEndpointsExposeConfiguredDeadline(int hours) {
     when(settings.getInt(SystemSettingService.REFUND_WINDOW_HOURS, 24)).thenReturn(hours);
-    assertThat(service.getMyBookingsList().getFirst().getRefundDeadline())
+    assertThat(service.getMyBookings().getFirst().getRefundDeadline())
         .isEqualTo(paidAt.plusHours(hours));
-    assertThat(service.getMyBookings(5L).getRefundDeadline()).isEqualTo(paidAt.plusHours(hours));
+    assertThat(service.getMyBookingById(5L).getRefundDeadline()).isEqualTo(paidAt.plusHours(hours));
     assertThat(service.getBookingById(5L).getRefundDeadline()).isEqualTo(paidAt.plusHours(hours));
     when(settings.getInt(SystemSettingService.REFUND_WINDOW_HOURS, 24)).thenReturn(hours + 3);
-    assertThat(service.getMyBookingsList().getFirst().getRefundDeadline())
+    assertThat(service.getMyBookings().getFirst().getRefundDeadline())
         .isEqualTo(paidAt.plusHours(hours + 3));
   }
 
@@ -84,20 +84,20 @@ class BookingRefundDeadlineTest {
   void checkedInOrUnpaidOrClosedBookingsHaveNoRefundDeadline() {
     when(settings.getInt(anyString(), anyInt())).thenReturn(48);
     booking.getTickets().add(Ticket.builder().checkedInAt(LocalDateTime.now()).build());
-    assertThat(service.getMyBookings(5L).getRefundDeadline()).isNull();
+    assertThat(service.getMyBookingById(5L).getRefundDeadline()).isNull();
     booking.getTickets().clear();
     booking.getPayment().setPaymentStatus(PaymentStatus.PENDING);
-    assertThat(service.getMyBookings(5L).getRefundDeadline()).isNull();
+    assertThat(service.getMyBookingById(5L).getRefundDeadline()).isNull();
     booking.getPayment().setPaymentStatus(PaymentStatus.PAID);
     booking.setStatus(BookingStatus.REFUNDED);
-    assertThat(service.getMyBookings(5L).getRefundDeadline()).isNull();
+    assertThat(service.getMyBookingById(5L).getRefundDeadline()).isNull();
   }
 
   @Test
   void deadlineAndRefundRequestUseSameConfiguredWindow() {
     when(settings.getInt(SystemSettingService.REFUND_WINDOW_HOURS, 24)).thenReturn(1);
     when(bookings.findByIdForUpdate(5L)).thenReturn(Optional.of(booking));
-    assertThat(service.getMyBookings(5L).getRefundDeadline()).isBefore(LocalDateTime.now());
+    assertThat(service.getMyBookingById(5L).getRefundDeadline()).isBefore(LocalDateTime.now());
     assertThatThrownBy(() -> service.requestRefund(5L, "Changed plans"))
         .isInstanceOf(AppException.class)
         .extracting("errorCode")

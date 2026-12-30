@@ -1,6 +1,6 @@
 package com.ltweb.backend.service;
 
-import com.ltweb.backend.dto.request.RefundRequest;
+import com.ltweb.backend.dto.request.VnpayRefundRequest;
 import com.ltweb.backend.dto.response.BookingResponse;
 import com.ltweb.backend.entity.Booking;
 import com.ltweb.backend.entity.Payment;
@@ -72,12 +72,12 @@ public class BookingRefundService {
   }
 
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
-  public BookingResponse processDirectRefund(RefundRequest request, String ip) {
+  public BookingResponse processDirectRefund(VnpayRefundRequest request, String ip) {
     return process(null, request, true, null, ip);
   }
 
   private BookingResponse process(
-      Long id, RefundRequest direct, boolean approved, String note, String ip) {
+      Long id, VnpayRefundRequest direct, boolean approved, String note, String ip) {
     Decision decision =
         Objects.requireNonNull(
             transaction().execute(status -> prepare(id, direct, approved, note, ip)),
@@ -106,7 +106,7 @@ public class BookingRefundService {
   }
 
   private Decision prepare(
-      Long id, RefundRequest direct, boolean approved, String note, String ip) {
+      Long id, VnpayRefundRequest direct, boolean approved, String note, String ip) {
     // OSIV can reuse a persistence context across transactions in the same HTTP request.
     entityManager.clear();
     User operator = currentOperator();
@@ -116,7 +116,7 @@ public class BookingRefundService {
     if (payment == null) throw new AppException(ErrorCode.BOOKING_CANNOT_REFUND);
     if (direct != null
         && (payment.getPaymentMethod() != PaymentMethod.VNPAY
-            || !"02".equals(direct.getTrantype())
+            || !"02".equals(direct.getTransactionType())
             || direct.getAmount() == null
             || payment.getAmount() == null
             || BigDecimal.valueOf(direct.getAmount()).compareTo(payment.getAmount()) != 0)) {

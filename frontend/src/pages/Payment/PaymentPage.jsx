@@ -153,7 +153,7 @@ export default function PaymentPage() {
     setApplyingPromo(true);
     setPromoError('');
     try {
-      const res = await bookingApi.applyPromotion(bookingId, '');
+      const res = await bookingApi.removePromotion(bookingId);
       setBooking(res.data.result);
     } catch {
       // ignore

@@ -1,8 +1,8 @@
 package com.ltweb.backend.controller;
 
 import com.ltweb.backend.dto.request.CreateVnpayRequest;
-import com.ltweb.backend.dto.request.QueryRequest;
-import com.ltweb.backend.dto.request.RefundRequest;
+import com.ltweb.backend.dto.request.VnpayTransactionQueryRequest;
+import com.ltweb.backend.dto.request.VnpayRefundRequest;
 import com.ltweb.backend.dto.response.ApiResponse;
 import com.ltweb.backend.service.VnpayCallbackService;
 import com.ltweb.backend.service.VnpayService;
@@ -36,10 +36,10 @@ public class VnpayController {
     return new ApiResponse<>(200, "success", data);
   }
 
-  @PostMapping("/querydr")
+  @PostMapping("/transaction-query")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-  public ApiResponse<String> querydr(
-      @Valid @RequestBody QueryRequest request, HttpServletRequest servletRequest) {
+  public ApiResponse<String> queryTransaction(
+      @Valid @RequestBody VnpayTransactionQueryRequest request, HttpServletRequest servletRequest) {
     String data = vnpayService.queryDr(request, servletRequest);
     return new ApiResponse<>(200, "success", data);
   }
@@ -47,7 +47,7 @@ public class VnpayController {
   @PostMapping("/refund")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<String> refund(
-      @Valid @RequestBody RefundRequest request, HttpServletRequest servletRequest) {
+      @Valid @RequestBody VnpayRefundRequest request, HttpServletRequest servletRequest) {
     String data = vnpayService.refund(request, servletRequest);
     return new ApiResponse<>(200, "success", data);
   }

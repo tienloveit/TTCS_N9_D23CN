@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import com.ltweb.backend.dto.request.RefundRequest;
+import com.ltweb.backend.dto.request.VnpayRefundRequest;
 import com.ltweb.backend.dto.response.BookingResponse;
 import com.ltweb.backend.entity.*;
 import com.ltweb.backend.enums.*;
@@ -314,10 +314,10 @@ class BookingRefundFlowTest {
   void directGatewayEndpointUsesTheSameAttemptAndCannotBypassUnknownState() {
     when(gateway.refund(any())).thenReturn(VnpayRefundGateway.Result.unknown());
     service.processRefund(5L, true, null);
-    RefundRequest request = new RefundRequest();
+    VnpayRefundRequest request = new VnpayRefundRequest();
     request.setOrderId("5");
     request.setAmount(100000L);
-    request.setTrantype("02");
+    request.setTransactionType("02");
     when(gateway.query(any())).thenReturn(success());
     assertThat(service.processDirectRefund(request, "127.0.0.1").getStatus())
         .isEqualTo(BookingStatus.REFUNDED);

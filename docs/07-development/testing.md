@@ -1,6 +1,6 @@
 # Kiểm thử
 
-> Đối chiếu mã nguồn ngày 2026-12-26, commit `eeba5b0`.
+> Đối chiếu mã nguồn ngày 2026-12-30, commit `508bae7` và thay đổi cấu hình Spotless tại nhánh hiện tại.
 
 ## Lệnh
 
@@ -13,7 +13,7 @@
 | Chạy một method | `.\mvnw.cmd "-Dtest=BookingCheckoutRulesTest#customerCannotHoldMoreThanTheConfiguredNumberOfPendingBookings" test` | tương tự, bỏ dấu ngoặc kép |
 | Compile nhanh | `.\mvnw.cmd -q -DskipTests compile` | |
 | Đóng gói, giảm log | `.\mvnw.cmd -q -DskipTests package` | `sh ./mvnw -q -DskipTests package` |
-| Kiểm tra, sửa định dạng | `.\mvnw.cmd spotless:check`, `spotless:apply` | |
+| Kiểm tra và xóa import thừa | `.\mvnw.cmd spotless:check`, `.\mvnw.cmd spotless:apply` | |
 | Tách thư mục build khỏi IDE | `.\mvnw.cmd "-Dbackend.build.directory=target/verification" test` | |
 
 Toàn bộ test không cần MySQL hay Redis đang chạy, trừ `PaymentPersistenceIntegrationTest`. Redis được giả lập, các test cần database dùng H2.

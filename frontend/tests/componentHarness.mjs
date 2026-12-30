@@ -1,14 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { transformWithOxc } from 'vite';
+import * as cinemaFormats from '../src/utils/cinemaFormats.js';
+import * as movieCatalog from '../src/utils/movieCatalog.js';
 import * as cinemaTime from '../src/utils/cinemaTime.js';
 import * as paymentStatus from '../src/utils/paymentStatus.js';
 import * as bookingStatus from '../src/utils/bookingStatus.js';
 
 // Execute the actual page with lightweight hooks and a JSX tree, without browser I/O.
-export async function loadPage(path, initialState, services = {}) {
+export async function loadPage(path, initialState, services = {}, { params = {}, auth } = {}) {
   const state = [...initialState];
   const notifications = [];
+  const effects = [];
   let cursor = 0;
   const context = vm.createContext({ console, URLSearchParams, Intl });
   const jsx = (type, props) => ({ type, props: props || {} });
@@ -20,26 +23,30 @@ export async function loadPage(path, initialState, services = {}) {
       if (!(index in state)) state[index] = typeof initial === 'function' ? initial() : initial;
       return [state[index], next => { state[index] = typeof next === 'function' ? next(state[index]) : next; }];
     },
-    useEffect() {},
+    useEffect(effect) { effects.push(effect); },
     useMemo: compute => compute(),
     useCallback: callback => callback,
     useRef: value => ({ current: value }),
   };
-  const icons = ['Award', 'Check', 'Copy', 'Edit', 'Gift', 'Key', 'Spark', 'User',
+  const icons = ['Calendar', 'Clock', 'Globe', 'Play', 'Star', 'Award', 'Check', 'Copy', 'Edit', 'Gift', 'Key', 'Spark', 'User',
     'AlertCircle', 'ArrowRight', 'Bell', 'CheckCircle', 'Lock', 'Timer', 'ChevronLeft', 'ChevronRight', 'CreditCard', 'Download', 'Eye', 'EyeOff', 'List', 'Refresh', 'Search', 'Ticket', 'X'];
   const dependencies = {
     react: hooks,
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
-    'react-router-dom': { Link: 'Link', useLocation: () => ({ hash: '#info' }), useNavigate: () => () => {} },
+    'react-router-dom': { Link: 'Link', useParams: () => params, useLocation: () => ({ hash: '#info' }), useNavigate: () => () => {} },
     'react-toastify': { toast },
     '../../api': { bookingApi: {}, branchApi: {}, userApi: {}, authApi: {}, promotionApi: {}, ...services },
-    '../../context/useAuth': { useAuth: () => ({ isAdmin: true, isManager: false }) },
+    '../../context/useAuth': { useAuth: () => auth ?? { isAdmin: true, isManager: false } },
     '../../components/Common/Badge': { default: 'Badge' },
     '../../components/Common/Button': { default: 'Button' },
     '../../components/Common/ConfirmDialog': { default: 'ConfirmDialog' },
     '../../components/Ops': Object.fromEntries(['Code', 'DataTable', 'Field', 'FilterBar', 'Money', 'OpsButton',
       'OpsConfirm', 'OpsDrawer', 'OpsPage', 'OpsPanel', 'Pagination', 'Select', 'StatStrip', 'StatusBadge',
       'Textarea', 'TextInput'].map(name => [name, name])),
+    '../../components/Common/SafeImage': { default: 'SafeImage' },
+    '../../components/Common/useModalDialog': { default: () => ({}) },
+    '../../utils/movieCatalog': { ...movieCatalog },
+    '../../utils/cinemaFormats': { ...cinemaFormats },
     '../../utils/cinemaTime': { ...cinemaTime },
     '../../utils/paymentStatus': { ...paymentStatus },
     '../../components/Common/Skeleton': { SkeletonBox: 'SkeletonBox' },
@@ -60,7 +67,12 @@ export async function loadPage(path, initialState, services = {}) {
   await module.evaluate();
   return {
     state, notifications,
-    render(props = {}) { cursor = 0; return module.namespace.default(props); },
+    render(props = {}) {
+      cursor = 0;
+      effects.length = 0;
+      return module.namespace.default(props);
+    },
+    runEffects() { effects.splice(0).forEach(effect => effect()); },
   };
 }
 

@@ -1,6 +1,6 @@
 # Ca kiểm thử: Quản trị viên (ADMIN)
 
-> Đối chiếu mã nguồn ngày 2026-11-21, commit `4319c45`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 - Người kiểm thử:
 - Ngày chạy:
@@ -23,4 +23,4 @@
 | A-11 | Xóa suất đã có đơn | Một suất có đơn | 1) Xóa suất đó | Bị từ chối vì suất đã có đơn. Suất chưa có đơn xóa được. | |
 | A-12 | Bán vé tại quầy | Suất ở chi nhánh bất kỳ | 1) Mở `/staff/booking` bằng `admin`, bán một vé tiền mặt | Bán được ở mọi chi nhánh. Đơn ghi người bán là `admin`. | |
 | A-13 | Duyệt hoàn mọi chi nhánh | Đơn chờ hoàn ở hai chi nhánh | 1) Mở `/admin/refunds` | Thấy và xử lý được đơn của cả hai chi nhánh. | |
-| A-14 | API cleanup chỉ có ở môi trường dev | Backend chạy không có profile `dev` | 1) Gọi `DELETE /api/v1/cleanup/database` bằng token `admin` | Trả 404, không xóa dữ liệu. | |
+| A-14 | API cleanup chỉ có ở môi trường dev | Backend chạy không có profile `dev` | 1) Gọi `POST /api/v1/admin/demo-data/reset` bằng token `admin` | Trả 404, không xóa dữ liệu. | |

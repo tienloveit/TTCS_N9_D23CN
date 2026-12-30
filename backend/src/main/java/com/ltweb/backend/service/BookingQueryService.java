@@ -3,6 +3,7 @@ package com.ltweb.backend.service;
 import com.ltweb.backend.dto.request.BookingSearchRequest;
 import com.ltweb.backend.dto.response.BookingPageResponse;
 import com.ltweb.backend.dto.response.BookingResponse;
+import com.ltweb.backend.dto.response.RefundRequestResponse;
 import com.ltweb.backend.entity.Booking;
 import com.ltweb.backend.entity.User;
 import com.ltweb.backend.enums.BookingStatus;
@@ -51,7 +52,7 @@ public class BookingQueryService {
       return emptyPage(page, size);
     }
 
-    Page<Long> ids = bookingRepository.searchIds(filter.get(), PageRequest.of(page, size));
+    Page<Long> ids = bookingRepository.searchIds(filter.get(), PageRequest.of(page - 1, size));
     Map<Long, Booking> byId =
         ids.isEmpty()
             ? Map.of()
@@ -59,24 +60,19 @@ public class BookingQueryService {
                 .collect(Collectors.toMap(Booking::getId, Function.identity()));
     BookingSearchRepository.Totals totals = bookingRepository.totals(filter.get());
 
-    return BookingPageResponse.builder()
-        .content(
-            ids.getContent().stream()
-                .map(byId::get)
-                .filter(Objects::nonNull)
-                .map(bookingMapper::toBookingResponse)
-                .toList())
-        .page(page)
-        .size(size)
-        .totalElements(ids.getTotalElements())
-        .totalPages(ids.getTotalPages())
-        .summary(
-            BookingPageResponse.Summary.builder()
-                .completed(totals.completed())
-                .refundRequested(totals.refundRequested())
-                .paidAmount(totals.paidAmount())
-                .build())
-        .build();
+    List<BookingResponse> data =
+        ids.getContent().stream()
+            .map(byId::get)
+            .filter(Objects::nonNull)
+            .map(bookingMapper::toBookingResponse)
+            .toList();
+    return new BookingPageResponse(
+        data, page, size, ids.getTotalElements(), ids.getTotalPages(),
+        BookingPageResponse.Summary.builder()
+            .completed(totals.completed())
+            .refundRequested(totals.refundRequested())
+            .paidAmount(totals.paidAmount())
+            .build());
   }
 
   /** Bộ lọc theo quyền; rỗng khi người dùng không có phạm vi xem hoặc bộ lọc không thể khớp. */
@@ -133,23 +129,19 @@ public class BookingQueryService {
   }
 
   private static BookingPageResponse emptyPage(int page, int size) {
-    return BookingPageResponse.builder()
-        .content(List.of())
-        .page(page)
-        .size(size)
-        .summary(
-            BookingPageResponse.Summary.builder().paidAmount(java.math.BigDecimal.ZERO).build())
-        .build();
+    return new BookingPageResponse(
+        List.of(), page, size, 0, 0,
+        BookingPageResponse.Summary.builder().paidAmount(java.math.BigDecimal.ZERO).build());
   }
 
-  public List<BookingResponse> getRefundBookings() {
+  public List<RefundRequestResponse> getRefundRequests() {
     return scopedBookings(REFUND_STATUSES).stream()
         .sorted(
             java.util.Comparator.comparing(
                     Booking::getUpdatedAt,
                     java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
                 .reversed())
-        .map(bookingMapper::toBookingResponse)
+        .map(bookingMapper::toRefundRequestResponse)
         .toList();
   }
 
@@ -159,7 +151,7 @@ public class BookingQueryService {
     return withRefundDeadline(booking, getRefundWindowHours());
   }
 
-  public BookingResponse getMyBookings(Long bookingId) {
+  public BookingResponse getMyBookingById(Long bookingId) {
     User user = getUserCurrent();
 
     Booking booking = getBooking(bookingId);
@@ -169,7 +161,7 @@ public class BookingQueryService {
     return withRefundDeadline(booking, getRefundWindowHours());
   }
 
-  public List<BookingResponse> getMyBookingsList() {
+  public List<BookingResponse> getMyBookings() {
     User user = getUserCurrent();
     int refundWindowHours = getRefundWindowHours();
 

@@ -1,7 +1,7 @@
 import { formatScreening } from '../../utils/cinemaFormats';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { branchApi, movieApi, roomApi, showtimeApi } from '../../api';
+import { branchApi, movieApi, showtimeApi } from '../../api';
 import SafeImage from '../../components/Common/SafeImage';
 import { useAuth } from '../../context/useAuth';
 import useModalDialog from '../../components/Common/useModalDialog';
@@ -65,7 +65,6 @@ export default function MovieDetailPage() {
   const [movie, setMovie] = useState(null);
   const [showtimes, setShowtimes] = useState([]);
   const [branches, setBranches] = useState([]);
-  const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showTrailer, setShowTrailer] = useState(false);
   const trailerDialog = useModalDialog(showTrailer, () => setShowTrailer(false));
@@ -91,15 +90,13 @@ export default function MovieDetailPage() {
       }
 
       try {
-        const [showtimeRes, branchRes, roomRes] = await Promise.allSettled([
+        const [showtimeRes, branchRes] = await Promise.allSettled([
           showtimeApi.getByMovie(id),
           branchApi.getAll(),
-          roomApi.getAll(),
         ]);
 
         if (showtimeRes.status === 'fulfilled') setShowtimes(showtimeRes.value.data.result || []);
         if (branchRes.status === 'fulfilled') setBranches(branchRes.value.data.result || []);
-        if (roomRes.status === 'fulfilled') setRooms(roomRes.value.data.result || []);
       } catch (err) {
         console.error('Showtime/Branch fetch error:', err);
       }
@@ -170,16 +167,6 @@ export default function MovieDetailPage() {
     return map;
   }, [branches]);
 
-  const roomById = useMemo(() => {
-    const map = new Map();
-    rooms.forEach((room) => {
-      if (room.id != null) {
-        map.set(String(room.id), room);
-      }
-    });
-    return map;
-  }, [rooms]);
-
   const scheduleDates = useMemo(
     () =>
       Array.from({ length: DATE_WINDOW_SIZE }, (_, index) =>
@@ -201,26 +188,24 @@ export default function MovieDetailPage() {
         return true;
       })
       .map((showtime) => {
-        const room = roomById.get(String(showtime.roomId));
-        const branchId = showtime.branchId ?? room?.branchId ?? null;
+        const { branchId } = showtime;
         const branch = branchId != null ? branchById.get(String(branchId)) : null;
         const branchName = showtime.branchName || branch?.name || 'Rạp chưa xác định';
-        const roomName = showtime.roomName || room?.name || 'Phòng chưa xác định';
+        const roomName = showtime.roomName || 'Phòng chưa xác định';
 
         return {
           ...showtime,
           dateKey: showtime.startTime ? showtime.startTime.split('T')[0] : '',
-          branchId,
           branchKey: branchId != null ? String(branchId) : `name:${branchName}`,
           branchName,
           city: branch?.city || 'Khác',
           roomName,
-          roomTypeLabel: getRoomTypeLabel(formatScreening(showtime.screeningFormat, showtime.roomTechnology || room?.roomTechnology)),
+          roomTypeLabel: getRoomTypeLabel(formatScreening(showtime.screeningFormat, showtime.roomTechnology)),
           subtitleLabel,
         };
       })
       .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
-  }, [branchById, movie?.subtitle, roomById, showtimes]);
+  }, [branchById, movie?.subtitle, showtimes]);
 
 
   const cityOptions = useMemo(() => {

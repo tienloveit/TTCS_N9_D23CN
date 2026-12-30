@@ -63,10 +63,24 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
   void deleteByShowtimeId(Long showtimeId);
 
-  int countByShowtimeId(Long showtimeId);
+  interface SeatCount {
+    Long getShowtimeId();
 
-  int countByShowtimeIdAndTicketStatus(
-      Long showtimeId, com.ltweb.backend.enums.TicketStatus status);
+    long getTotal();
+
+    long getAvailable();
+  }
+
+  @Query(
+      """
+      select t.showtime.id as showtimeId, count(t) as total,
+             sum(case when t.ticketStatus = com.ltweb.backend.enums.TicketStatus.AVAILABLE
+                      then 1 else 0 end) as available
+      from Ticket t
+      where t.showtime.id in :showtimeIds
+      group by t.showtime.id
+      """)
+  List<SeatCount> countSeatsByShowtimeIds(@Param("showtimeIds") Collection<Long> showtimeIds);
 
   /** Số vé theo từng suất trong một truy vấn: mỗi dòng là {showtimeId, count}. */
   @Query(

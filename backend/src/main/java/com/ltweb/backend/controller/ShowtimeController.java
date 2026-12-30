@@ -23,20 +23,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/showtime")
+@RequestMapping("/v1")
 @RequiredArgsConstructor
 public class ShowtimeController {
 
   private final ShowtimeService showtimeService;
 
-  @GetMapping
+  @GetMapping("/showtimes")
   public ApiResponse<List<ShowtimeResponse>> getAll() {
     ApiResponse<List<ShowtimeResponse>> apiResponse = new ApiResponse<>();
     apiResponse.setResult(showtimeService.getAll());
     return apiResponse;
   }
 
-  @GetMapping("/today")
+  @GetMapping("/showtimes/today")
   @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
   public ApiResponse<List<ShowtimeResponse>> getToday() {
     ApiResponse<List<ShowtimeResponse>> apiResponse = new ApiResponse<>();
@@ -44,7 +44,7 @@ public class ShowtimeController {
     return apiResponse;
   }
 
-  @PostMapping
+  @PostMapping("/showtimes")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<ShowtimeResponse> create(@Valid @RequestBody CreateShowtimeRequest request) {
     ApiResponse<ShowtimeResponse> apiResponse = new ApiResponse<>();
@@ -53,7 +53,7 @@ public class ShowtimeController {
     return apiResponse;
   }
 
-  @PutMapping("/{id}")
+  @PutMapping("/showtimes/{id}")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<ShowtimeResponse> update(
       @PathVariable Long id, @Valid @RequestBody UpdateShowtimeRequest request) {
@@ -63,7 +63,7 @@ public class ShowtimeController {
     return apiResponse;
   }
 
-  @DeleteMapping("/{id}")
+  @DeleteMapping("/showtimes/{id}")
   @PreAuthorize("hasRole('ADMIN')")
   public ApiResponse<String> delete(@PathVariable Long id) {
     ApiResponse<String> apiResponse = new ApiResponse<>();
@@ -72,14 +72,14 @@ public class ShowtimeController {
     return apiResponse;
   }
 
-  @GetMapping("/{id}")
+  @GetMapping("/showtimes/{id}")
   public ApiResponse<ShowtimeResponse> getById(@PathVariable Long id) {
     ApiResponse<ShowtimeResponse> apiResponse = new ApiResponse<>();
     apiResponse.setResult(showtimeService.getById(id));
     return apiResponse;
   }
 
-  @GetMapping("/room/{roomId}")
+  @GetMapping("/rooms/{roomId}/showtimes")
   @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
   public ApiResponse<List<ShowtimeResponse>> getByRoom(@PathVariable Long roomId) {
     ApiResponse<List<ShowtimeResponse>> apiResponse = new ApiResponse<>();
@@ -87,14 +87,14 @@ public class ShowtimeController {
     return apiResponse;
   }
 
-  @GetMapping("/movie/{movieId}")
+  @GetMapping("/movies/{movieId}/showtimes")
   public ApiResponse<List<ShowtimeResponse>> getByMovie(@PathVariable Long movieId) {
     ApiResponse<List<ShowtimeResponse>> apiResponse = new ApiResponse<>();
     apiResponse.setResult(showtimeService.getByMovie(movieId));
     return apiResponse;
   }
 
-  @GetMapping("/branch/{branchId}")
+  @GetMapping("/branches/{branchId}/schedule")
   public ApiResponse<List<Map<String, Object>>> getByBranch(
       @PathVariable Long branchId,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

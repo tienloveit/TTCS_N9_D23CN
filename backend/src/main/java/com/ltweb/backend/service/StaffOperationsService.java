@@ -10,7 +10,6 @@ import com.ltweb.backend.entity.User;
 import com.ltweb.backend.enums.BookingStatus;
 import com.ltweb.backend.enums.PaymentMethod;
 import com.ltweb.backend.enums.PaymentStatus;
-import com.ltweb.backend.enums.TicketStatus;
 import com.ltweb.backend.enums.UserRole;
 import com.ltweb.backend.exception.AppException;
 import com.ltweb.backend.exception.ErrorCode;
@@ -97,9 +96,12 @@ public class StaffOperationsService {
     long refundRequests =
         bookingRepository.countByStatusInBranch(BookingStatus.REFUND_REQUESTED, branchId);
 
+    List<Showtime> upcoming =
+        showtimeRepository.findUpcoming(branchId, now, PageRequest.of(0, DASHBOARD_LIMIT));
+    var counts = ShowtimeSeatCounts.load(ticketRepository, upcoming);
     List<StaffDashboardResponse.UpcomingShowtime> upcomingShowtimes =
-        showtimeRepository.findUpcoming(branchId, now, PageRequest.of(0, DASHBOARD_LIMIT)).stream()
-            .map(this::toUpcomingShowtime)
+        upcoming.stream()
+            .map(s -> toUpcomingShowtime(s, counts.getOrDefault(s.getId(), ShowtimeSeatCounts.EMPTY)))
             .toList();
 
     List<BookingResponse> recentBookings =
@@ -130,10 +132,8 @@ public class StaffOperationsService {
         .build();
   }
 
-  private StaffDashboardResponse.UpcomingShowtime toUpcomingShowtime(Showtime showtime) {
-    int totalSeats = ticketRepository.countByShowtimeId(showtime.getId());
-    int availableSeats =
-        ticketRepository.countByShowtimeIdAndTicketStatus(showtime.getId(), TicketStatus.AVAILABLE);
+  private StaffDashboardResponse.UpcomingShowtime toUpcomingShowtime(
+      Showtime showtime, ShowtimeSeatCounts seats) {
     return StaffDashboardResponse.UpcomingShowtime.builder()
         .showtimeId(showtime.getId())
         .movieName(showtime.getMovie() == null ? null : showtime.getMovie().getMovieName())
@@ -144,8 +144,8 @@ public class StaffOperationsService {
                 : showtime.getRoom().getBranch().getName())
         .startTime(showtime.getStartTime())
         .endTime(showtime.getEndTime())
-        .availableSeats(availableSeats)
-        .totalSeats(totalSeats)
+        .availableSeats(seats.available())
+        .totalSeats(seats.total())
         .build();
   }
 

@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
- * Tham số query của {@code GET /booking/search}. Ngày tính theo giờ rạp và gồm cả hai đầu.
+ * Tham số query của {@code GET /v1/bookings}. Ngày tính theo giờ rạp và gồm cả hai đầu.
  *
  * @param q mã đơn, tài khoản khách, phim, chi nhánh, mã ghế hoặc mã vé
  * @param paymentStatus tên {@code PaymentStatus} hoặc {@code NO_TRANSACTION}
@@ -13,7 +13,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @param to ngày đặt đến
  * @param showtimeDate ngày chiếu
  * @param checkedInDate ngày có vé được soát
- * @param page trang, bắt đầu từ 0
+ * @param page trang, bắt đầu từ 1
  * @param size số đơn mỗi trang, tối đa {@link #MAX_SIZE}
  */
 public record BookingSearchRequest(
@@ -32,7 +32,7 @@ public record BookingSearchRequest(
   public static final String NO_TRANSACTION = "NO_TRANSACTION";
 
   public int pageOrDefault() {
-    return page == null ? 0 : Math.max(page, 0);
+    return page == null ? 1 : Math.max(page, 1);
   }
 
   public int sizeOrDefault() {

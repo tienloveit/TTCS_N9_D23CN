@@ -1,6 +1,6 @@
 # ADR-0003: Tách `Payment` khỏi `Booking`
 
-> Đối chiếu mã nguồn ngày 2026-11-21, commit `4319c45`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 - **Trạng thái:** Chấp nhận
 - **Ngày:** 2026-11-21 (ghi lại quyết định áp dụng từ script `20261111_extract_booking_payments.sql`)
@@ -27,6 +27,6 @@ Ban đầu bảng `bookings` chứa cả thông tin đơn (suất, ghế, khách
 
 ## Hệ quả
 
-- Database cũ phải chạy `20261111_extract_booking_payments.sql` trước Flyway. Xem [migrations.md](../05-database/migrations.md#script-chạy-tay-cho-database-rất-cũ).
+- Database còn lưu thông tin thanh toán trong `bookings` cần tách bảng trước khi dùng Flyway. Xem [database rất cũ](../05-database/migrations.md#database-rất-cũ).
 - Query báo cáo phải join `payments` khi lọc theo phương thức hoặc ngày thanh toán.
 - `payments` chỉ giữ trạng thái và lần hoàn gần nhất. Lịch sử đầy đủ nằm ở `payment_events`.

@@ -1,6 +1,6 @@
 # Migration
 
-> Đối chiếu mã nguồn ngày 2026-11-21, commit `4319c45`.
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Schema do Flyway quản lý ([ADR-0005](../08-decisions/0005-flyway-owns-schema.md)). Các bước thêm một migration mới nằm trong [add-migration.md](../07-development/how-to/add-migration.md). File này mô tả quy tắc và lịch sử.
 
@@ -35,7 +35,7 @@ Tạo schema `cinema` (utf8mb4) rồi khởi động backend. Flyway chạy V1 t
 
 Với database đã có bảng nhưng chưa có `flyway_schema_history`, cấu hình `baseline-on-migrate: true` và `baseline-version: 1` làm Flyway ghi mốc V1 mà không chạy V1, rồi chạy V2 trở đi.
 
-Điều kiện: database phải ở trạng thái sau các script `20261111_*` (khóa chính `id`, bảng `payments` tách riêng...). Nếu chưa, chạy các script đó trước theo [bảng dưới](#script-chạy-tay-cho-database-rất-cũ).
+Database phải dùng khóa chính `id` và đã tách bảng `payments` trước khi Flyway tiếp quản. Với schema cũ hơn, xem [hướng dẫn cho database rất cũ](#database-rất-cũ).
 
 Trước lần đầu khởi động phiên bản có Flyway, sao lưu database.
 
@@ -66,21 +66,9 @@ MySQL không rollback DDL, nên một migration lỗi có thể đã chạy mộ
 
 3. Khởi động lại backend.
 
-## Script chạy tay cho database rất cũ
+## Database rất cũ
 
-[backend/migrations/](../../backend/migrations) chỉ còn các script `20261111_*` cho database có trước đợt chuyển khóa chính sang `id` và tách bảng `payments` (còn khóa chính `branch_id`, `movie_id`, `booking_id`). Chạy khi backend đang dừng, sau khi sao lưu, **theo thứ tự phụ thuộc dưới đây, không chạy cả thư mục theo thứ tự tên file**. Sau đó mới khởi động backend để Flyway baseline và chạy V2.
-
-| Thứ tự | Thay đổi | Script và điều kiện |
-| --- | --- | --- |
-| 1 | Đổi khóa chính sang `id` | `20261111_primary_keys_to_id.sql`. Giữ giá trị, AUTO_INCREMENT, cập nhật khóa ngoại. Chạy trước các script tham chiếu cột `id`. |
-| 2 | Chi nhánh, phòng, ghế | `20261111_branch_room_constraints.sql`, `20261111_seat_constraints.sql`. Mã phòng tối đa 50 ký tự. Ghế cần mã và vị trí hợp lệ, không trùng trong phòng. |
-| 3 | Công nghệ phòng, định dạng chiếu | `20261111_screening_format_room_technology.sql`. Phòng 2D/3D cũ thành `STANDARD`, định dạng 3D chuyển sang suất chiếu. Kiểm tra lại định dạng của suất IMAX/4DX cũ. |
-| 4 | Thời gian, trạng thái, giá suất | `20261111_showtime_time_constraints.sql`, `20261111_showtime_status_not_null.sql`, `20261111_showtime_ticket_price.sql`. Sửa suất thiếu giờ, giờ kết thúc sai hoặc trạng thái NULL trước. |
-| 5 | Metadata và hiển thị phim | `20261111_movie_editor.sql` thêm metadata và cột `published`. Sau đó `20261111_movie_is_public.sql` nếu còn `published`. `20261111_remove_movie_inactive.sql` yêu cầu xử lý phim `INACTIVE` trước. |
-| 6 | Timestamp phim và đánh giá | `20261111_movie_timestamps_director_names.sql` thêm timestamp, cho phép đạo diễn trùng tên. `20261111_movie_rating_timestamps_not_null.sql` điền timestamp thiếu trước khi đặt NOT NULL. |
-| 7 | Đơn và vé | `20261111_booking_booked_staff.sql`, `20261111_ticket_checked_in_by.sql`, `20261111_ticket_status_booking_code_not_null.sql`. Sửa NULL ở trạng thái vé hoặc mã đơn trước. |
-| 8 | Tách payment một-một | `20261111_extract_booking_payments.sql`. Đối chiếu dữ liệu rồi mới xóa các cột payment trong `bookings`. |
-| 9 | Dọn cấu hình và bảng cũ | `20261111_remove_per_movie_ticket_limit.sql`. `20261111_remove_staff_handover.sql` **trước** `20261111_remove_staff_scheduling.sql` (bản đầu còn giữ `STAFF_SCHEDULE`, bản sau mới loại). `20261111_drop_unused_food_stock_transactions.sql` chỉ xóa bảng lịch sử cũ, tồn hiện tại vẫn ở `foods`. |
+Nếu database còn dùng khóa chính `branch_id`, `movie_id`, `booking_id` hoặc lưu thông tin thanh toán trực tiếp trong `bookings`, cần nâng cấp schema trước khi khởi động backend có Flyway. Các script thủ công và thứ tự thực hiện được lưu trong lịch sử Git tại commit `508bae7`. Xem hướng dẫn bằng `git show 508bae7:docs/05-database/migrations.md`. Sao lưu database và dừng backend trước khi xử lý.
 
 ## Kiểm tra sau khi đổi schema
 

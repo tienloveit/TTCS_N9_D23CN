@@ -61,7 +61,7 @@ class SensitiveApiSecurityTest {
             ctx -> {
               assertThat(ctx).doesNotHaveBean(CleanupController.class);
               mockMvc(ctx.getSourceApplicationContext(), ctx.getBean(FilterChainProxy.class))
-                  .perform(request("DELETE", "/v1/cleanup/database", "ADMIN"))
+                  .perform(request("POST", "/v1/admin/demo-data/reset", "ADMIN"))
                   .andExpect(status().isNotFound());
               verify(ctx.getBean(JdbcTemplate.class), never()).execute(anyString());
               verifyNoInteractions(ctx.getBean(DataSeedService.class));
@@ -86,16 +86,16 @@ class SensitiveApiSecurityTest {
               assertThat(ctx).hasSingleBean(CleanupController.class);
               MockMvc mvc =
                   mockMvc(ctx.getSourceApplicationContext(), ctx.getBean(FilterChainProxy.class));
-              mvc.perform(request("DELETE", "/v1/cleanup/database", null))
+              mvc.perform(request("POST", "/v1/admin/demo-data/reset", null))
                   .andExpect(status().isUnauthorized());
               for (String role : new String[] {"USER", "STAFF", "MANAGER"}) {
-                mvc.perform(request("DELETE", "/v1/cleanup/database", role))
+                mvc.perform(request("POST", "/v1/admin/demo-data/reset", role))
                     .andExpect(status().isForbidden());
               }
               verify(ctx.getBean(JdbcTemplate.class), never()).execute(anyString());
               verifyNoInteractions(ctx.getBean(DataSeedService.class));
               // JDBC and seeding are mocks: this test never resets a real database.
-              mvc.perform(request("DELETE", "/v1/cleanup/database", "ADMIN"))
+              mvc.perform(request("POST", "/v1/admin/demo-data/reset", "ADMIN"))
                   .andExpect(status().isOk());
               verify(ctx.getBean(DataSeedService.class)).seedInitialData();
             });
@@ -108,7 +108,7 @@ class SensitiveApiSecurityTest {
             ctx -> {
               MockMvc mvc =
                   mockMvc(ctx.getSourceApplicationContext(), ctx.getBean(FilterChainProxy.class));
-              for (String route : new String[] {"/v1/vnpay/querydr", "/v1/vnpay/refund"}) {
+              for (String route : new String[] {"/v1/vnpay/transaction-query", "/v1/vnpay/refund"}) {
                 mvc.perform(request("POST", route, null).content("{}"))
                     .andExpect(status().isUnauthorized());
                 for (String role : new String[] {"USER", "STAFF"}) {
@@ -118,10 +118,10 @@ class SensitiveApiSecurityTest {
               }
               verifyNoInteractions(ctx.getBean(VnpayService.class));
               String body =
-                  "{\"orderId\":\"17\",\"transDate\":\"20261112102030\","
-                      + "\"trantype\":\"02\",\"amount\":125000,\"user\":\"ignored\"}";
+                  "{\"orderId\":\"17\",\"transactionDate\":\"20261112102030\","
+                      + "\"transactionType\":\"02\",\"amount\":125000,\"user\":\"ignored\"}";
               for (String role : new String[] {"ADMIN", "MANAGER"}) {
-                mvc.perform(request("POST", "/v1/vnpay/querydr", role).content(body))
+                mvc.perform(request("POST", "/v1/vnpay/transaction-query", role).content(body))
                     .andExpect(status().isOk());
                 mvc.perform(request("POST", "/v1/vnpay/refund", role).content(body))
                     .andExpect(status().isOk());
@@ -151,13 +151,13 @@ class SensitiveApiSecurityTest {
               MockMvc mvc =
                   mockMvc(ctx.getSourceApplicationContext(), ctx.getBean(FilterChainProxy.class));
               String[][] adminOnly = {
-                {"POST", "/genre", "{\"name\":\"Hành động\"}"},
-                {"PUT", "/genre/1", "{\"name\":\"Hành động\"}"},
-                {"DELETE", "/genre/1", null},
-                {"POST", "/director", "{\"name\":\"Lý Hải\"}"},
-                {"PUT", "/director/1", "{\"name\":\"Lý Hải\"}"},
-                {"DELETE", "/director/1", null},
-                {"DELETE", "/showtime/1", null}
+                {"POST", "/v1/genres", "{\"name\":\"Hành động\"}"},
+                {"PUT", "/v1/genres/1", "{\"name\":\"Hành động\"}"},
+                {"DELETE", "/v1/genres/1", null},
+                {"POST", "/v1/directors", "{\"name\":\"Lý Hải\"}"},
+                {"PUT", "/v1/directors/1", "{\"name\":\"Lý Hải\"}"},
+                {"DELETE", "/v1/directors/1", null},
+                {"DELETE", "/v1/showtimes/1", null}
               };
               for (String[] route : adminOnly) {
                 for (String role : new String[] {"USER", "STAFF", "MANAGER"}) {
@@ -166,10 +166,11 @@ class SensitiveApiSecurityTest {
                 }
               }
               String[][] adminOrManager = {
-                {"GET", "/users", null},
-                {"GET", "/users/1", null},
-                {"PUT", "/users/1", "{\"fullName\":\"Nhân viên\"}"},
-                {"DELETE", "/users/1", null}
+                {"PATCH", "/v1/users/1/status", "{\"status\":\"ACTIVE\"}"},
+                {"GET", "/v1/users", null},
+                {"GET", "/v1/users/1", null},
+                {"PUT", "/v1/users/1", "{\"fullName\":\"Nhân viên\"}"},
+                {"DELETE", "/v1/users/1", null}
               };
               for (String[] route : adminOrManager) {
                 for (String role : new String[] {"USER", "STAFF"}) {
@@ -183,9 +184,12 @@ class SensitiveApiSecurityTest {
                   ctx.getBean(ShowtimeService.class),
                   ctx.getBean(UserService.class));
 
-              mvc.perform(request("DELETE", "/showtime/1", "ADMIN")).andExpect(status().isOk());
+              mvc.perform(request("DELETE", "/v1/showtimes/1", "ADMIN")).andExpect(status().isOk());
               verify(ctx.getBean(ShowtimeService.class)).delete(1L);
-              mvc.perform(request("GET", "/users/1", "MANAGER")).andExpect(status().isOk());
+              mvc.perform(request("PATCH", "/v1/users/1/status", "MANAGER")
+                      .content("{\"status\":\"ACTIVE\"}"))
+                  .andExpect(status().isOk());
+              mvc.perform(request("GET", "/v1/users/1", "MANAGER")).andExpect(status().isOk());
               verify(ctx.getBean(UserService.class)).getUserById(1L);
             });
   }
@@ -201,10 +205,10 @@ class SensitiveApiSecurityTest {
         .run(
             ctx -> {
               FilterChainProxy chain = ctx.getBean(FilterChainProxy.class);
-              assertThat(chain.getFilters("/my-info"))
+              assertThat(chain.getFilters("/v1/users/me"))
                   .filteredOn(JwtAuthenticationFilter.class::isInstance)
                   .hasSize(1);
-              assertThat(chain.getFilters("/my-info"))
+              assertThat(chain.getFilters("/v1/users/me"))
                   .noneMatch(BearerTokenAuthenticationFilter.class::isInstance);
 
               String secret = "synthetic-filter-test-key-".repeat(4);
@@ -224,15 +228,15 @@ class SensitiveApiSecurityTest {
                   .thenReturn(UserResponse.builder().username(user.getUsername()).build());
 
               MockMvc mvc = mockMvc(ctx.getSourceApplicationContext(), chain);
-              mvc.perform(request("GET", "/my-info", accessToken))
+              mvc.perform(request("GET", "/v1/users/me", accessToken))
                   .andExpect(status().isOk())
                   .andExpect(jsonPath("$.result.username").value("customer"));
               for (String invalidToken : new String[] {null, refreshToken, "malformed bearer"}) {
-                mvc.perform(request("GET", "/my-info", invalidToken))
+                mvc.perform(request("GET", "/v1/users/me", invalidToken))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.code").value(401));
               }
-              mvc.perform(request("POST", "/v1/vnpay/querydr", accessToken).content("{}"))
+              mvc.perform(request("POST", "/v1/vnpay/transaction-query", accessToken).content("{}"))
                   .andExpect(status().isForbidden())
                   .andExpect(header().exists(HttpHeaders.WWW_AUTHENTICATE));
             });
@@ -245,14 +249,14 @@ class SensitiveApiSecurityTest {
             ctx -> {
               MockMvc mvc =
                   mockMvc(ctx.getSourceApplicationContext(), ctx.getBean(FilterChainProxy.class));
-              mvc.perform(request("GET", "/movie/now-showing", null)).andExpect(status().isOk());
-              mvc.perform(request("POST", "/auth/login", null).content("{}"))
+              mvc.perform(request("GET", "/v1/movies", null).param("status", "NOW_SHOWING")).andExpect(status().isOk());
+              mvc.perform(request("POST", "/v1/auth/login", null).content("{}"))
                   .andExpect(status().isOk());
               mvc.perform(
-                      request("POST", "/auth/refresh", null)
+                      request("POST", "/v1/auth/refresh", null)
                           .content("{\"refreshToken\":\"submitted-token\"}"))
                   .andExpect(status().isOk());
-              verify(ctx.getBean(MovieService.class)).getNowShowingMovies();
+              verify(ctx.getBean(MovieService.class)).getAllMovies(null, com.ltweb.backend.enums.MovieStatus.NOW_SHOWING);
               verify(ctx.getBean(AuthService.class)).login(any());
               verify(ctx.getBean(AuthService.class)).refresh("submitted-token");
             });
@@ -266,12 +270,12 @@ class SensitiveApiSecurityTest {
               MockMvc mvc =
                   mockMvc(ctx.getSourceApplicationContext(), ctx.getBean(FilterChainProxy.class));
               mvc.perform(
-                      request("POST", "/auth/logout", null)
+                      request("POST", "/v1/auth/logout", null)
                           .content(
                               "{\"accessToken\":\"submitted-access\","
                                   + "\"refreshToken\":\"submitted-refresh\"}"))
                   .andExpect(status().isOk());
-              mvc.perform(request("POST", "/auth/logout", null)).andExpect(status().isOk());
+              mvc.perform(request("POST", "/v1/auth/logout", null)).andExpect(status().isOk());
               verify(ctx.getBean(AuthService.class))
                   .logout("submitted-access", "submitted-refresh");
               verify(ctx.getBean(AuthService.class)).logout(null, null);

@@ -10,6 +10,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ltweb.backend.entity.Booking;
 import com.ltweb.backend.entity.BookingFood;
@@ -146,12 +148,54 @@ class ReadEndpointsSmokeTest {
   @Test
   void authenticatedRolesReachTheirOwnScreens() throws Exception {
     // Đảm bảo bài kiểm tra trên thật sự đi vào service, không dừng ở 401/403.
-    assertOk("ADMIN", "/booking/search?q=BK&status=COMPLETED&from=2026-01-01&page=0&size=5");
-    assertOk("ADMIN", "/admin/analytics/dashboard");
-    assertOk("MANAGER", "/admin/reports/revenue");
-    assertOk("STAFF", "/staff/dashboard");
-    assertOk("STAFF", "/booking/" + ids.bookingId());
-    assertOk("USER", "/booking/my-bookings/list");
+    assertOk("ADMIN", "/v1/bookings?q=BK&status=COMPLETED&from=2026-01-01&page=1&size=5");
+    assertOk("ADMIN", "/v1/admin/analytics/dashboard");
+    assertOk("MANAGER", "/v1/admin/reports/revenue");
+    assertOk("STAFF", "/v1/staff/dashboard");
+    assertOk("STAFF", "/v1/bookings/" + ids.bookingId());
+    assertOk("USER", "/v1/users/me/bookings");
+  }
+
+  @Test
+  void nestedPublicRoutesDoNotExposeRoomOrPersonalData() throws Exception {
+    for (String path : List.of(
+        "/v1/movies/" + ids.movieId() + "/showtimes",
+        "/v1/branches/" + ids.branchId() + "/schedule",
+        "/v1/showtimes/" + ids.showtimeId() + "/seat-map")) {
+      mvc.perform(get(path)).andExpect(status().isOk());
+    }
+    for (String path : List.of(
+        "/v1/rooms/" + ids.roomId() + "/seats",
+        "/v1/movies/" + ids.movieId() + "/ratings/me",
+        "/v1/users/me/bookings", "/v1/admin/foods", "/v1/refund-requests", "/v1/showtimes/today")) {
+      mvc.perform(get(path)).andExpect(status().isUnauthorized());
+    }
+    mvc.perform(get("/v1/refund-requests").with(as("STAFF"))).andExpect(status().isForbidden());
+    mvc.perform(get("/v1/refund-requests").with(as("ADMIN")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.result[0].bookingId").exists())
+        .andExpect(jsonPath("$.result[0].tickets").doesNotExist());
+  }
+
+  @Test
+  void bookingPageUsesOneBasedDataAndKeepsSummary() throws Exception {
+    mvc.perform(get("/v1/bookings").with(as("ADMIN")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.result.page").value(1))
+        .andExpect(jsonPath("$.result.data").isArray())
+        .andExpect(jsonPath("$.result.summary").isMap())
+        .andExpect(jsonPath("$.result.content").doesNotExist());
+  }
+
+  @Test
+  void refundDecisionRequiresExplicitApprovalAndPromotionRequiresCode() throws Exception {
+    mvc.perform(post("/v1/bookings/" + ids.counterBookingId() + "/refund-decision")
+            .with(as("ADMIN")).contentType(MediaType.APPLICATION_JSON).content("{}"))
+        .andExpect(status().isBadRequest());
+    mvc.perform(put("/v1/bookings/" + ids.bookingId() + "/promotion")
+            .with(as("USER")).contentType(MediaType.APPLICATION_JSON)
+            .content("{\"promotionCode\":\"  \"}"))
+        .andExpect(status().isBadRequest());
   }
 
   @Test
@@ -159,13 +203,13 @@ class ReadEndpointsSmokeTest {
     // Vé đầu tiên đã được soát: phản hồi đọc checkedInBy (lazy) nên phải map trong transaction.
     MvcResult result =
         mvc.perform(
-                put("/ticket/" + ids.ticketId())
+                put("/v1/tickets/" + ids.ticketId())
                     .with(as("ADMIN"))
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"qrCode\":\"BK-SMOKE-UPDATED\"}"))
             .andReturn();
     assertThat(result.getResponse().getStatus())
-        .as(describe("ADMIN", "PUT /ticket/" + ids.ticketId(), result))
+        .as(describe("ADMIN", "PUT /v1/tickets/" + ids.ticketId(), result))
         .isEqualTo(200);
   }
 
@@ -173,10 +217,10 @@ class ReadEndpointsSmokeTest {
   void staffCheckInLoadsTicketsSeatsAndShowtimeInsideTheTransaction() throws Exception {
     assertWriteOk(
         "STAFF",
-        post("/ticket/check-in")
+        post("/v1/tickets/check-in")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"code\":\"BK-SMOKE-ONLINE\"}"),
-        "POST /ticket/check-in");
+        "POST /v1/tickets/check-in");
   }
 
   @Test
@@ -184,10 +228,10 @@ class ReadEndpointsSmokeTest {
     MvcResult result =
         assertWriteOk(
             "ADMIN",
-            post("/booking/" + ids.counterBookingId() + "/refund-process")
+            post("/v1/bookings/" + ids.counterBookingId() + "/refund-decision")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"approved\":true,\"note\":\"Hoan tai quay\"}"),
-            "POST /booking/{id}/refund-process");
+            "POST /v1/bookings/{id}/refund-decision");
     assertThat(result.getResponse().getContentAsString()).contains("\"REFUNDED\"");
   }
 
@@ -213,62 +257,62 @@ class ReadEndpointsSmokeTest {
   private List<String> paths() {
     LocalDate today = LocalDate.now(clock);
     return List.of(
-        "/admin/analytics/dashboard",
-        "/admin/audit-logs",
-        "/admin/operations/daily-report",
-        "/admin/reports/revenue",
-        "/admin/reports/export/revenue.xlsx",
-        "/admin/reports/export/operations.xlsx",
-        "/admin/settings",
-        "/booking/search",
-        "/booking/search?q=BK&paymentStatus=PAID&showtimeDate=" + today + "&checkedInDate=" + today,
-        "/booking/refunds",
-        "/booking/" + ids.bookingId(),
-        "/booking/my-bookings/list",
-        "/booking/my-bookings/" + ids.bookingId(),
-        "/branch",
-        "/branch/" + ids.branchId(),
-        "/director",
-        "/director/" + ids.directorId(),
-        "/food",
-        "/food/all",
-        "/food/" + ids.foodId(),
-        "/genre",
-        "/genre/" + ids.genreId(),
-        "/movie",
-        "/movie/catalog",
-        "/movie/catalog?sort=RATING&status=NOW_SHOWING&genreId="
+        "/v1/admin/analytics/dashboard",
+        "/v1/admin/audit-logs",
+        "/v1/admin/reports/operations",
+        "/v1/admin/reports/revenue",
+        "/v1/admin/reports/revenue.xlsx",
+        "/v1/admin/reports/operations.xlsx",
+        "/v1/admin/settings",
+        "/v1/bookings",
+        "/v1/bookings?q=BK&paymentStatus=PAID&showtimeDate=" + today + "&checkedInDate=" + today,
+        "/v1/refund-requests",
+        "/v1/bookings/" + ids.bookingId(),
+        "/v1/users/me/bookings",
+        "/v1/users/me/bookings/" + ids.bookingId(),
+        "/v1/branches",
+        "/v1/branches/" + ids.branchId(),
+        "/v1/directors",
+        "/v1/directors/" + ids.directorId(),
+        "/v1/foods",
+        "/v1/admin/foods",
+        "/v1/foods/" + ids.foodId(),
+        "/v1/genres",
+        "/v1/genres/" + ids.genreId(),
+        "/v1/movies",
+        "/v1/movies/catalog",
+        "/v1/movies/catalog?sort=RATING&status=NOW_SHOWING&genreId="
             + ids.genreId()
             + "&ageRating=T13&movieName=a%25&page=2&size=500",
-        "/movie/catalog?status=FOO",
-        "/movie/upcoming",
-        "/movie/now-showing",
-        "/movie/" + ids.movieId(),
-        "/movie/" + ids.movieId() + "/rating/my",
-        "/movie/" + ids.movieId() + "/ratings",
-        "/movie/" + ids.movieId() + "/ratings?page=3&size=0",
-        "/notifications",
-        "/notifications/unread-count",
-        "/promotion",
-        "/promotion/available",
-        "/room",
-        "/room/" + ids.roomId(),
-        "/seat/" + ids.seatId(),
-        "/seat/room/" + ids.roomId(),
-        "/showtime",
-        "/showtime/today",
-        "/showtime/" + ids.showtimeId(),
-        "/showtime/room/" + ids.roomId(),
-        "/showtime/movie/" + ids.movieId(),
-        "/showtime/branch/" + ids.branchId(),
-        "/staff/dashboard",
-        "/staff/customers/lookup?phone=0902000001",
-        "/ticket",
-        "/ticket/showtime/" + ids.showtimeId(),
-        "/ticket/" + ids.ticketId(),
-        "/users",
-        "/users/" + ids.userId(),
-        "/my-info");
+        "/v1/movies/catalog?status=FOO",
+        "/v1/movies?status=UPCOMING",
+        "/v1/movies?status=NOW_SHOWING",
+        "/v1/movies/" + ids.movieId(),
+        "/v1/movies/" + ids.movieId() + "/ratings/me",
+        "/v1/movies/" + ids.movieId() + "/ratings",
+        "/v1/movies/" + ids.movieId() + "/ratings?page=3&size=0",
+        "/v1/notifications",
+        "/v1/notifications/unread-count",
+        "/v1/promotions",
+        "/v1/promotions/available",
+        "/v1/rooms",
+        "/v1/rooms/" + ids.roomId(),
+        "/v1/seats/" + ids.seatId(),
+        "/v1/rooms/" + ids.roomId() + "/seats",
+        "/v1/showtimes",
+        "/v1/showtimes/today",
+        "/v1/showtimes/" + ids.showtimeId(),
+        "/v1/rooms/" + ids.roomId() + "/showtimes",
+        "/v1/movies/" + ids.movieId() + "/showtimes",
+        "/v1/branches/" + ids.branchId() + "/schedule",
+        "/v1/staff/dashboard",
+        "/v1/staff/customers/lookup?phone=0902000001",
+        "/v1/tickets",
+        "/v1/showtimes/" + ids.showtimeId() + "/seat-map",
+        "/v1/tickets/" + ids.ticketId(),
+        "/v1/users",
+        "/v1/users/" + ids.userId(),
+        "/v1/users/me");
   }
 
   private Ids seedData() {

@@ -1,6 +1,6 @@
 # Xử lý lỗi khi chạy local
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, commit `508bae7` và thay đổi cấu hình Spotless tại nhánh hiện tại.
 
 ## Khởi động backend
 
@@ -15,7 +15,7 @@
 | `Schema-validation: missing column` / `wrong column type` | Entity và schema lệch nhau | Thêm migration mới theo [add-migration.md](../07-development/how-to/add-migration.md). Không sửa bảng bằng tay, không bật `ddl-auto: update`. |
 | `Validate failed: Migration checksum mismatch for migration version N` | Một file migration đã chạy bị sửa | Hoàn lại nội dung file như lúc đã chạy (`git checkout -- <file>`). Đưa thay đổi vào migration mới. Chỉ dùng `flyway repair` khi chắc chắn database đúng với nội dung file mới. |
 | `Detected failed migration to version 2` hoặc thông báo `SIGNAL` từ V2 (mã QR trùng, chi nhánh không tồn tại...) | Dữ liệu cũ vi phạm ràng buộc V2 cần siết | Sửa dữ liệu theo thông báo, chạy `DELETE FROM flyway_schema_history WHERE success = 0;` rồi khởi động lại. Xem [migrations.md](../05-database/migrations.md#khi-migration-dừng-giữa-chừng). |
-| Maven dừng ở `spotless:check` | Code Java chưa đúng định dạng | `.\mvnw.cmd spotless:apply` rồi build lại. |
+| Maven dừng ở `spotless:check` | File Java có import thừa | `.\mvnw.cmd spotless:apply` rồi build lại. |
 | `Spotless ... ratchetFrom ... not found` | Clone thiếu lịch sử Git | Clone lại không dùng `--depth`, hoặc `git fetch --unshallow`. |
 
 ## Frontend và kết nối API
@@ -49,5 +49,5 @@
 | Triệu chứng | Cách sửa |
 | --- | --- |
 | VS Code báo lỗi Java trong `.tmp` | Đóng các tab từ thư mục tạm, thêm `**/.tmp/**` vào `java.import.exclusions`, rồi tải lại cửa sổ. Project Maven của ứng dụng là `backend/pom.xml`. |
-| IDE không báo lỗi định dạng mà Maven báo | Bộ import Maven trong VS Code bỏ qua bước `validate`, nơi Spotless chạy. Chạy `mvnw` bằng JDK 21 trong `backend/`. |
+| Maven báo import thừa dù IDE không cảnh báo | Bộ import Maven trong VS Code bỏ qua bước `validate`, nơi Spotless chạy. Chạy `mvnw` bằng JDK 21 trong `backend/`. |
 | Class MapStruct bị cũ hoặc trộn với build của IDE | Tách output: `.\mvnw.cmd "-Dbackend.build.directory=target/verification" test`. |

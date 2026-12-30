@@ -1,6 +1,6 @@
 # Quy ước viết code
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 ## Chung
 
@@ -26,12 +26,13 @@ Package chia theo tầng (`controller`, `service`, `repository`, `entity`, `dto`
 | Hằng số nghiệp vụ | `static final`, tên nói rõ đơn vị | `STAFF_SALE_GRACE_MINUTES` |
 | Bảng, cột | `snake_case`, bảng số nhiều | `booking_foods.unit_price` |
 
-Endpoint:
+### Đường dẫn REST
 
-- Theo nhóm của controller đang có. Dự án hiện trộn số ít (`/movie`, `/booking`, `/showtime`) và số nhiều (`/users`, `/notifications`). Endpoint mới đi theo tiền tố của controller chứa nó, không đổi tiền tố cũ.
-- Từ ghép dùng kebab-case: `/my-bookings`, `/refund-request`, `/apply-promotion`.
-- API quản trị và báo cáo đặt dưới `/admin/...`. Tích hợp ngoài đặt dưới `/v1/...`.
-- Thao tác không phải CRUD là một đường dẫn động từ con: `POST /booking/{id}/refund-request`, `POST /ticket/check-in`.
+- Dùng tiền tố `/v1` trong controller. Context path của Spring là `/api`. Axios đã thêm phiên bản nên wrapper chỉ ghi đường dẫn tài nguyên.
+- Đặt tên collection ở số nhiều, dùng kebab-case cho từ ghép, ví dụ `/refund-requests`. Trường JSON và tham số query dùng camelCase.
+- Đặt tài nguyên cha trước tài nguyên con, ví dụ `/rooms/{roomId}/seats`. Dùng query để lọc và phân trang từ 1, trả danh sách trong `result.data`.
+- Dùng động từ cho thao tác nghiệp vụ như `POST /bookings/{id}/cancel`. API quản trị đặt dưới `/admin`. Phân quyền trong controller và service.
+- Xem [quy ước API](../04-api/conventions.md) và [danh sách endpoint](../04-api/endpoints.md).
 
 ### Khi nào tạo DTO mới
 
@@ -53,10 +54,10 @@ Endpoint:
 
 ### Định dạng
 
-Spotless với Google Java Format 1.25.2 chạy ở phase `validate`, nên `mvnw compile`, `test`, `package` đều dừng nếu code sai định dạng. `ratchetFrom` là commit `bf27d26c04b17780279ead08e392de319651e475`: chỉ file thay đổi từ commit này bị kiểm tra.
+Spotless dùng Cleanthat để kiểm tra import thừa ở phase `validate` của Maven. `ratchetFrom` giới hạn kiểm tra ở các file Java trong `src/main/java` và `src/test/java` đã thay đổi từ commit `bf27d26c04b17780279ead08e392de319651e475`. Spotless không định dạng lại mã Java.
 
 ```powershell
-.\mvnw.cmd spotless:apply   # sửa định dạng
+.\mvnw.cmd spotless:apply   # xóa import thừa
 .\mvnw.cmd spotless:check   # chỉ kiểm tra
 ```
 

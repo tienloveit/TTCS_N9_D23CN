@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
-public class ProcessRefundRequest {
+public class RefundDecisionRequest {
   @NotNull private Boolean approved;
 
   @Size(max = 1000)

@@ -1,6 +1,6 @@
 # Tích hợp VNPay
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Dự án dùng môi trường sandbox của VNPay, API phiên bản `2.1.0`. Quy tắc nghiệp vụ (khi nào xuất vé, khi nào hoàn) nằm trong [payment-refund.md](../02-domain/payment-refund.md). File này mô tả phần kỹ thuật.
 
@@ -40,7 +40,7 @@ Khi chuyển sang môi trường thật, đổi cả `pay-url`, `api-url` và d�
 
 ## Tạo URL thanh toán
 
-`POST /v1/vnpay/payment-url` với `{bookingId}`. Backend dựng các tham số:
+`POST /api/v1/vnpay/payment-url` với `{bookingId}`. Backend dựng các tham số:
 
 | Tham số | Giá trị |
 | --- | --- |
@@ -81,7 +81,7 @@ Sau khi chữ ký hợp lệ, backend mới tìm đơn và so số tiền. Bản
 | --- | --- | --- |
 | Ai gọi | Trình duyệt của khách, sau khi trả tiền | Máy chủ VNPay gọi thẳng backend |
 | Địa chỉ | `vnp_ReturnUrl` gửi trong URL thanh toán: `http://localhost:5173/payment/vnpay-return` | Khai báo với VNPay cho mã merchant: `https://<domain>/api/v1/vnpay/ipn` |
-| Backend nhận ở | `GET /v1/vnpay/return` (frontend chuyển tiếp nguyên query string) | `GET /v1/vnpay/ipn` |
+| Backend nhận ở | `GET /api/v1/vnpay/return` (frontend chuyển tiếp nguyên query string) | `GET /api/v1/vnpay/ipn` |
 | Đảm bảo | Không. Khách có thể đóng trình duyệt. | VNPay gửi lại nếu không nhận được phản hồi hợp lệ. |
 
 Hai đường dùng chung một hàm xử lý và cùng khóa dòng booking, nên đường tới sau nhận `02` (đã xác nhận) và không ghi nhận hai lần. Mọi callback được ghi vào `payment_events`, kể cả sai chữ ký. Bảng này không lưu `vnp_SecureHash`.

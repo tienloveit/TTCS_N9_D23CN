@@ -1,6 +1,6 @@
 # Cấu hình môi trường
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 Backend đọc [application.yaml](../../backend/src/main/resources/application.yaml), sau đó nạp thêm file `.env` dạng `KEY=VALUE` nếu có, ở `./.env` hoặc `./backend/.env` tính từ thư mục chạy lệnh. Vì vậy chạy từ `backend/` hay từ gốc repo đều dùng được `backend/.env`. Biến môi trường của hệ điều hành ghi đè giá trị trong YAML. Frontend đọc `frontend/.env` khi Vite khởi động.
 
@@ -55,7 +55,7 @@ node -e "console.log(require('crypto').randomBytes(64).toString('base64'))"
 
 | Biến | Bắt buộc | Mặc định | Ý nghĩa |
 | --- | --- | --- | --- |
-| `VITE_API_BASE_URL` | Không | `http://localhost:8081/api` | Base URL của REST API, đã gồm context path `/api`. SockJS cũng dùng `${VITE_API_BASE_URL}/ws`. |
+| `VITE_API_BASE_URL` | Không | `http://localhost:8081/api` | URL gốc có context path `/api`. Axios thêm `/v1` cho REST. SockJS cũng dùng `${VITE_API_BASE_URL}/ws`. |
 
 Vite chỉ đọc `.env` lúc khởi động, nên khởi động lại `npm run dev` sau khi sửa. Mọi biến `VITE_*` được nhúng vào bundle và ai cũng đọc được, vì vậy không đặt bí mật ở frontend.
 

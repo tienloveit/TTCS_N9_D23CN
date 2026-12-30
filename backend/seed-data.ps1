@@ -1,5 +1,5 @@
 ### Cinema Test Data Seeder v3.0 (Full Demo Data)
-$BASE = "http://localhost:8081/api"
+$BASE = "http://localhost:8081/api/v1"
 
 function Invoke-Api {
     param($Method, $Uri, $Body, $Headers)
@@ -33,7 +33,7 @@ $maxRetries = 15
 $retryCount = 0
 while (!$connected -and $retryCount -lt $maxRetries) {
     try {
-        $test = Invoke-WebRequest -Uri "http://localhost:8081/api/movie/now-showing" -Method GET -TimeoutSec 2 -UseBasicParsing
+        $test = Invoke-WebRequest -Uri "$BASE/movies?status=NOW_SHOWING" -Method GET -TimeoutSec 2 -UseBasicParsing
         $connected = $true
     } catch {
         $retryCount++
@@ -61,7 +61,7 @@ if (!$cleanupLogin -or !$cleanupLogin.result.accessToken) {
 $cleanupHeaders = @{ Authorization = "Bearer $($cleanupLogin.result.accessToken)" }
 Write-Host "`n========== CLEANING DATABASE ==========" -ForegroundColor Yellow
 try {
-    Invoke-RestMethod -Method DELETE -Uri "$BASE/v1/cleanup/database" -Headers $cleanupHeaders
+    Invoke-RestMethod -Method POST -Uri "$BASE/admin/demo-data/reset" -Headers $cleanupHeaders
     Write-Host "Database cleaned! Waiting 2s..." -ForegroundColor Green
     Start-Sleep -Seconds 2
 } catch {
@@ -86,7 +86,7 @@ Write-Host "`n========== CREATE GENRES ==========" -ForegroundColor Cyan
 $genreNames = @("Hanh dong", "Tam ly", "Kinh di", "Hai huoc", "Lang man", "Hoat hinh")
 $genreIds = @{}
 foreach ($name in $genreNames) {
-    $res = Invoke-Api -Method POST -Uri "$BASE/genre" -Body @{ name = $name } -Headers $headers
+    $res = Invoke-Api -Method POST -Uri "$BASE/genres" -Body @{ name = $name } -Headers $headers
     if ($res) {
         $genreIds[$name] = $res.result.id
         Write-Host "  + Genre: $name (ID: $($res.result.id))" -ForegroundColor Gray
@@ -100,7 +100,7 @@ Write-Host "`n========== CREATE DIRECTORS ==========" -ForegroundColor Cyan
 $directorNames = @("Ly Hai", "Joss Whedon", "Tran Thanh", "Kelsey Mann", "James Wan")
 $directorIds = @{}
 foreach ($name in $directorNames) {
-    $res = Invoke-Api -Method POST -Uri "$BASE/director" -Body @{ name = $name } -Headers $headers
+    $res = Invoke-Api -Method POST -Uri "$BASE/directors" -Body @{ name = $name } -Headers $headers
     if ($res) {
         $directorIds[$name] = $res.result.id
         Write-Host "  + Director: $name (ID: $($res.result.id))" -ForegroundColor Gray
@@ -117,7 +117,7 @@ $branchData = @(
 )
 $branchIds = @()
 foreach ($b in $branchData) {
-    $res = Invoke-Api -Method POST -Uri "$BASE/branch" -Body $b -Headers $headers
+    $res = Invoke-Api -Method POST -Uri "$BASE/branches" -Body $b -Headers $headers
     if ($res) {
         $branchIds += $res.result.branchId
         Write-Host "  + Branch: $($b.name) (ID: $($res.result.branchId))" -ForegroundColor Gray
@@ -143,7 +143,7 @@ if ($branchIds.Count -ge 2) {
 
 $roomIds = @()
 foreach ($r in $roomData) {
-    $res = Invoke-Api -Method POST -Uri "$BASE/room" -Body $r -Headers $headers
+    $res = Invoke-Api -Method POST -Uri "$BASE/rooms" -Body $r -Headers $headers
     if ($res) {
         $roomIds += $res.result.id
         Write-Host "  + Room: $($r.name) - Type: $($r.roomTechnology) (ID: $($res.result.id))" -ForegroundColor Gray
@@ -237,7 +237,7 @@ $movieIds = @()
 foreach ($f in $movieData) {
     # Filter out null genreIds
     $f.genreIds = @($f.genreIds | Where-Object { $_ -ne $null })
-    $res = Invoke-Api -Method POST -Uri "$BASE/movie" -Body $f -Headers $headers
+    $res = Invoke-Api -Method POST -Uri "$BASE/movies" -Body $f -Headers $headers
     if ($res) {
         $movieIds += $res.result.movieId
         Write-Host "  + Movie: $($f.movieName) [$($f.status)] (ID: $($res.result.movieId))" -ForegroundColor Gray
@@ -258,7 +258,7 @@ foreach ($dayOffset in @(0, 1)) {
     $date = $today.AddDays($dayOffset).ToString("yyyy-MM-dd")
     foreach ($time in @(@("10:00","12:20"), @("14:00","16:20"), @("19:00","21:20"))) {
         if ($movieIds.Count -ge 1 -and $roomIds.Count -ge 1) {
-            $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+            $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
                 roomId = $roomIds[0]; movieId = $movieIds[0]
                 startTime = "${date}T$($time[0]):00"; endTime = "${date}T$($time[1]):00"
                 status = "OPEN"
@@ -275,14 +275,14 @@ foreach ($dayOffset in @(0, 1)) {
 if ($movieIds.Count -ge 2) {
     $date = $today.ToString("yyyy-MM-dd")
     if ($roomIds.Count -ge 2) {
-        $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+        $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
             roomId = $roomIds[1]; movieId = $movieIds[1]
             startTime = "${date}T15:00:00"; endTime = "${date}T17:45:00"
             status = "OPEN"
         } -Headers $headers
         if ($res) { $showtimeIds += $res.result.showtimeId; Write-Host "  + Showtime: Avengers | $date 15:00 - Room 2 (3D)" -ForegroundColor Gray }
 
-        $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+        $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
             roomId = $roomIds[1]; movieId = $movieIds[1]
             startTime = "${date}T20:00:00"; endTime = "${date}T22:45:00"
             status = "OPEN"
@@ -290,7 +290,7 @@ if ($movieIds.Count -ge 2) {
         if ($res) { $showtimeIds += $res.result.showtimeId; Write-Host "  + Showtime: Avengers | $date 20:00 - Room 2 (3D)" -ForegroundColor Gray }
     }
     if ($roomIds.Count -ge 3) {
-        $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+        $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
             roomId = $roomIds[2]; movieId = $movieIds[1]
             startTime = "${date}T18:00:00"; endTime = "${date}T20:45:00"
             status = "OPEN"
@@ -302,7 +302,7 @@ if ($movieIds.Count -ge 2) {
 # Movie 3 (Mai) - Room 1: Today
 if ($movieIds.Count -ge 3 -and $roomIds.Count -ge 1) {
     $date = $today.ToString("yyyy-MM-dd")
-    $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+    $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
         roomId = $roomIds[0]; movieId = $movieIds[2]
         startTime = "${date}T16:30:00"; endTime = "${date}T18:45:00"
         status = "OPEN"
@@ -313,14 +313,14 @@ if ($movieIds.Count -ge 3 -and $roomIds.Count -ge 1) {
 # Movie 4 (Inside Out 2) - Room 2: Tomorrow
 if ($movieIds.Count -ge 4 -and $roomIds.Count -ge 2) {
     $date = $today.AddDays(1).ToString("yyyy-MM-dd")
-    $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+    $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
         roomId = $roomIds[1]; movieId = $movieIds[3]
         startTime = "${date}T10:00:00"; endTime = "${date}T11:45:00"
         status = "OPEN"
     } -Headers $headers
     if ($res) { $showtimeIds += $res.result.showtimeId; Write-Host "  + Showtime: Inside Out 2 | $date 10:00 - Room 2 (3D)" -ForegroundColor Gray }
 
-    $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+    $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
         roomId = $roomIds[1]; movieId = $movieIds[3]
         startTime = "${date}T14:00:00"; endTime = "${date}T15:45:00"
         status = "OPEN"
@@ -332,7 +332,7 @@ if ($movieIds.Count -ge 4 -and $roomIds.Count -ge 2) {
 if ($branchIds.Count -ge 2 -and $roomIds.Count -ge 4) {
     $date = $today.ToString("yyyy-MM-dd")
     if ($movieIds.Count -ge 1) {
-        $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+        $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
             roomId = $roomIds[3]; movieId = $movieIds[0]
             startTime = "${date}T19:30:00"; endTime = "${date}T21:50:00"
             status = "OPEN"
@@ -340,7 +340,7 @@ if ($branchIds.Count -ge 2 -and $roomIds.Count -ge 4) {
         if ($res) { $showtimeIds += $res.result.showtimeId; Write-Host "  + Showtime: Lat Mat 7 | $date 19:30 - HCM Room 1" -ForegroundColor Gray }
     }
     if ($movieIds.Count -ge 2 -and $roomIds.Count -ge 5) {
-        $res = Invoke-Api -Method POST -Uri "$BASE/showtime" -Body @{
+        $res = Invoke-Api -Method POST -Uri "$BASE/showtimes" -Body @{
             roomId = $roomIds[4]; movieId = $movieIds[1]
             startTime = "${date}T20:00:00"; endTime = "${date}T22:45:00"
             status = "OPEN"
@@ -355,7 +355,7 @@ Write-Host "  Total showtimes created: $($showtimeIds.Count)" -ForegroundColor G
 # 9. CREATE TEST USER
 # ==========================================
 Write-Host "`n========== CREATE TEST USER ==========" -ForegroundColor Cyan
-$userRes = Invoke-Api -Method POST -Uri "$BASE/sign-up" -Body @{
+$userRes = Invoke-Api -Method POST -Uri "$BASE/auth/register" -Body @{
     username = "testuser"
     password = "test@123"
     fullName = "Nguyen Van A"
@@ -385,38 +385,36 @@ if ($userLoginRes) {
 Write-Host "`n========== CREATE TEST BOOKINGS ==========" -ForegroundColor Cyan
 
 if ($userHeaders -and $showtimeIds.Count -gt 0) {
-    # Booking 1: COMPLETED booking on first showtime
-    $tickets1 = Invoke-Api -Method GET -Uri "$BASE/ticket/showtime/$($showtimeIds[0])" -Headers $userHeaders
+    # Booking 1: PENDING booking on first showtime
+    $tickets1 = Invoke-Api -Method GET -Uri "$BASE/showtimes/$($showtimeIds[0])/seat-map" -Headers $userHeaders
     if ($tickets1 -and $tickets1.result.Count -ge 2) {
         $seat1 = $tickets1.result[0].seatId
         $seat2 = $tickets1.result[1].seatId
-        $bk1 = Invoke-Api -Method POST -Uri "$BASE/booking" -Body @{ showtimeId = $showtimeIds[0]; seatIds = @($seat1, $seat2) } -Headers $userHeaders
+        $bk1 = Invoke-Api -Method POST -Uri "$BASE/bookings" -Body @{ showtimeId = $showtimeIds[0]; seatIds = @($seat1, $seat2) } -Headers $userHeaders
         if ($bk1) {
             $bid1 = $bk1.result.bookingId
-            Invoke-Api -Method PUT -Uri "$BASE/booking/$bid1" -Body @{ status = "COMPLETED" } -Headers $headers
-            Write-Host "  + Booking COMPLETED (2 seats): $bid1" -ForegroundColor Green
+            Write-Host "  + Booking PENDING (2 seats): $bid1" -ForegroundColor Green
         }
     }
 
-    # Booking 2: COMPLETED booking on a different showtime
+    # Booking 2: PENDING booking on a different showtime
     if ($showtimeIds.Count -ge 4) {
-        $tickets2 = Invoke-Api -Method GET -Uri "$BASE/ticket/showtime/$($showtimeIds[3])" -Headers $userHeaders
+        $tickets2 = Invoke-Api -Method GET -Uri "$BASE/showtimes/$($showtimeIds[3])/seat-map" -Headers $userHeaders
         if ($tickets2 -and $tickets2.result.Count -ge 3) {
             $sIds = @($tickets2.result[0].seatId, $tickets2.result[1].seatId, $tickets2.result[2].seatId)
-            $bk2 = Invoke-Api -Method POST -Uri "$BASE/booking" -Body @{ showtimeId = $showtimeIds[3]; seatIds = $sIds } -Headers $userHeaders
+            $bk2 = Invoke-Api -Method POST -Uri "$BASE/bookings" -Body @{ showtimeId = $showtimeIds[3]; seatIds = $sIds } -Headers $userHeaders
             if ($bk2) {
                 $bid2 = $bk2.result.bookingId
-                Invoke-Api -Method PUT -Uri "$BASE/booking/$bid2" -Body @{ status = "COMPLETED" } -Headers $headers
-                Write-Host "  + Booking COMPLETED (3 seats): $bid2" -ForegroundColor Green
+                Write-Host "  + Booking PENDING (3 seats): $bid2" -ForegroundColor Green
             }
         }
     }
 
     # Booking 3: PENDING booking (user hasn't paid yet)
     if ($showtimeIds.Count -ge 2) {
-        $tickets3 = Invoke-Api -Method GET -Uri "$BASE/ticket/showtime/$($showtimeIds[1])" -Headers $userHeaders
+        $tickets3 = Invoke-Api -Method GET -Uri "$BASE/showtimes/$($showtimeIds[1])/seat-map" -Headers $userHeaders
         if ($tickets3 -and $tickets3.result.Count -ge 1) {
-            $bk3 = Invoke-Api -Method POST -Uri "$BASE/booking" -Body @{ showtimeId = $showtimeIds[1]; seatIds = @($tickets3.result[0].seatId) } -Headers $userHeaders
+            $bk3 = Invoke-Api -Method POST -Uri "$BASE/bookings" -Body @{ showtimeId = $showtimeIds[1]; seatIds = @($tickets3.result[0].seatId) } -Headers $userHeaders
             if ($bk3) {
                 Write-Host "  + Booking PENDING (1 seat): $($bk3.result.bookingId)" -ForegroundColor Yellow
             }

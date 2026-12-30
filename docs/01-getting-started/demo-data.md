@@ -1,6 +1,6 @@
 # Dữ liệu demo và tài khoản
 
-> Đối chiếu mã nguồn ngày 2026-11-25, nhánh `fix/backend-review-cleanup` (tách từ commit `7105c25`).
+> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
 
 > [!WARNING]
 > Mọi cách nạp dữ liệu dưới đây đều ghi hoặc xóa dữ liệu. Chỉ chạy trên database demo riêng, đã sao lưu. Không chạy trên database có dữ liệu thật.
@@ -51,7 +51,7 @@ Remove-Item Env:APP_DEMO_SEED_ENABLED
 
 ## 2. Reset toàn bộ bằng `seed-data.ps1`
 
-[seed-data.ps1](../../backend/seed-data.ps1) gọi `DELETE /v1/cleanup/database`, sau đó tạo lại dữ liệu qua REST API. API cleanup chỉ được đăng ký khi profile `dev` đang bật, không có `prod`, có `app.maintenance.cleanup-enabled=true`, và người gọi là ADMIN.
+[seed-data.ps1](../../backend/seed-data.ps1) gọi `POST /api/v1/admin/demo-data/reset`, sau đó tạo lại dữ liệu qua REST API. Đơn đặt online trong script giữ trạng thái `PENDING` cho đến khi thanh toán hoặc hết hạn. API cleanup chỉ được đăng ký khi profile `dev` đang bật, không có `prod`, có `app.maintenance.cleanup-enabled=true`, và người gọi là ADMIN.
 
 Bước 1, khởi động backend ở chế độ cho phép cleanup:
 

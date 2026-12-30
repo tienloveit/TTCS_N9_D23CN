@@ -51,7 +51,7 @@ test('loads one server page with the active filters and shows server totals', as
   const calls = [];
   const content = [{ bookingId: 9, bookingCode: 'BK-9', status: 'COMPLETED', paymentStatus: 'PAID' }];
   const result = {
-    content, totalElements: 31, totalPages: 3,
+    data: content, totalElements: 31, totalPages: 3,
     summary: { completed: 20, refundRequested: 2, paidAmount: 1500000 },
   };
   const emptyPage = { totalElements: 0, totalPages: 0, summary: { completed: 0, refundRequested: 0, paidAmount: 0 } };
@@ -70,7 +70,7 @@ test('loads one server page with the active filters and shows server totals', as
 
   // Tham số được tạo trong vm context của trang: so sánh theo giá trị JSON.
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [{
-    q: 'bk', status: 'COMPLETED', paymentStatus: 'PAID', branchId: '3', from: '2026-11-01', page: 1, size: 15,
+    q: 'bk', status: 'COMPLETED', paymentStatus: 'PAID', branchId: '3', from: '2026-11-01', page: 2, size: 15,
   }]);
   assert.deepEqual(page.state[0], content);
   assert.equal(page.state[15].totalElements, 31);

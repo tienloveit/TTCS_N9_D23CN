@@ -22,12 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/ticket")
+@RequestMapping("/v1")
 @RequiredArgsConstructor
 public class TicketController {
   private final TicketService ticketService;
 
-  @GetMapping
+  @GetMapping("/tickets")
   @PreAuthorize("hasRole('ADMIN')")
   public ApiResponse<List<TicketResponse>> getAllTickets() {
     ApiResponse<List<TicketResponse>> apiResponse = new ApiResponse<>();
@@ -35,7 +35,7 @@ public class TicketController {
     return apiResponse;
   }
 
-  @GetMapping("/showtime/{showtimeId}")
+  @GetMapping("/showtimes/{showtimeId}/seat-map")
   public ApiResponse<List<TicketResponse>> getTicketsByShowtime(
       @PathVariable("showtimeId") Long showtimeId) {
     ApiResponse<List<TicketResponse>> apiResponse = new ApiResponse<>();
@@ -43,14 +43,14 @@ public class TicketController {
     return apiResponse;
   }
 
-  @GetMapping("/{id}")
+  @GetMapping("/tickets/{id}")
   public ApiResponse<TicketResponse> getTicketById(@PathVariable("id") Long id) {
     ApiResponse<TicketResponse> apiResponse = new ApiResponse<>();
     apiResponse.setResult(ticketService.getTicketById(id));
     return apiResponse;
   }
 
-  @PostMapping("/check-in")
+  @PostMapping("/tickets/check-in")
   @PreAuthorize("hasAnyRole('ADMIN','STAFF','MANAGER')")
   public ApiResponse<TicketCheckInResponse> checkIn(
       @RequestBody @Valid CheckInTicketRequest request) {
@@ -60,7 +60,7 @@ public class TicketController {
     return apiResponse;
   }
 
-  @PostMapping("/check-in/qr-image")
+  @PostMapping("/tickets/check-in/qr-image")
   @PreAuthorize("hasAnyRole('ADMIN','STAFF','MANAGER')")
   public ApiResponse<TicketCheckInResponse> checkInByQRImage(
       @RequestParam("qrImage") MultipartFile qrImage) {
@@ -70,7 +70,7 @@ public class TicketController {
     return apiResponse;
   }
 
-  @PutMapping("/{id}")
+  @PutMapping("/tickets/{id}")
   @PreAuthorize("hasRole('ADMIN')")
   public ApiResponse<TicketResponse> updateTicket(
       @PathVariable("id") Long id, @RequestBody UpdateTicketRequest request) {
@@ -80,7 +80,7 @@ public class TicketController {
     return apiResponse;
   }
 
-  @DeleteMapping("/{id}")
+  @DeleteMapping("/tickets/{id}")
   @PreAuthorize("hasRole('ADMIN')")
   public ApiResponse<String> deleteTicket(@PathVariable("id") Long id) {
     ApiResponse<String> apiResponse = new ApiResponse<>();

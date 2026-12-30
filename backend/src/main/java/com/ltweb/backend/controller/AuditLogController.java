@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/admin/audit-logs")
+@RequestMapping("/v1/admin/audit-logs")
 @RequiredArgsConstructor
 public class AuditLogController {
   private final AuditLogService auditLogService;

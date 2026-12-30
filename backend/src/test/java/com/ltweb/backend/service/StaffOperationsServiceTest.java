@@ -2,6 +2,7 @@ package com.ltweb.backend.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ltweb.backend.entity.*;
@@ -9,12 +10,16 @@ import com.ltweb.backend.enums.*;
 import com.ltweb.backend.mapper.BookingMapper;
 import com.ltweb.backend.repository.*;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -64,6 +69,35 @@ class StaffOperationsServiceTest {
     assertThat(result.getCashCollected()).isEqualByComparingTo("100000");
     assertThat(result.getCheckedInTickets()).isEqualTo(4);
     assertThat(result.getRefundRequests()).isEqualTo(2);
+  }
+
+  @Test
+  void dashboardCountsSeatsOnceAndKeepsUpcomingShowtimesWithoutTickets() {
+    var showtimes = mock(ShowtimeRepository.class);
+    var tickets = mock(TicketRepository.class);
+    var users = mock(UserRepository.class);
+    Clock clock = Clock.fixed(Instant.parse("2026-11-20T03:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh"));
+    User staff = User.builder().id(1L).username("staff").role(UserRole.STAFF).branchId(1L).build();
+    when(users.findByUsername("staff")).thenReturn(Optional.of(staff));
+    SecurityContextHolder.getContext()
+        .setAuthentication(new UsernamePasswordAuthenticationToken("staff", "unused", List.of()));
+    when(showtimes.findUpcoming(1L, LocalDateTime.now(clock), PageRequest.of(0, 6)))
+        .thenReturn(List.of(Showtime.builder().id(5L).build(), Showtime.builder().id(9L).build()));
+    var row = mock(TicketRepository.SeatCount.class);
+    when(row.getShowtimeId()).thenReturn(9L);
+    when(row.getTotal()).thenReturn(30L);
+    when(row.getAvailable()).thenReturn(11L);
+    when(tickets.countSeatsByShowtimeIds(List.of(5L, 9L))).thenReturn(List.of(row));
+
+    var service =
+        new StaffOperationsService(
+            clock, mock(BookingRepository.class), showtimes, tickets, users, mock(BookingMapper.class));
+    var upcoming = service.getDashboard().getUpcomingShowtimes();
+
+    verify(tickets).countSeatsByShowtimeIds(List.of(5L, 9L));
+    assertThat(upcoming).extracting("showtimeId").containsExactly(5L, 9L);
+    assertThat(upcoming).extracting("totalSeats").containsExactly(0, 30);
+    assertThat(upcoming).extracting("availableSeats").containsExactly(0, 11);
   }
 
   @Test

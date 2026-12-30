@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/admin/reports")
+@RequestMapping("/v1/admin/reports")
 @RequiredArgsConstructor
 public class RevenueReportController {
   private final RevenueReportService revenueReportService;

@@ -4,23 +4,23 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public class RefundRequest {
-  @NotBlank private String trantype;
+public class VnpayRefundRequest {
+  @NotBlank private String transactionType;
   @NotBlank private String orderId;
 
   @NotNull
   @Min(1)
   private Long amount;
 
-  @NotBlank private String transDate;
+  @NotBlank private String transactionDate;
   @NotBlank private String user;
 
-  public String getTrantype() {
-    return trantype;
+  public String getTransactionType() {
+    return transactionType;
   }
 
-  public void setTrantype(String trantype) {
-    this.trantype = trantype;
+  public void setTransactionType(String transactionType) {
+    this.transactionType = transactionType;
   }
 
   public String getOrderId() {
@@ -39,12 +39,12 @@ public class RefundRequest {
     this.amount = amount;
   }
 
-  public String getTransDate() {
-    return transDate;
+  public String getTransactionDate() {
+    return transactionDate;
   }
 
-  public void setTransDate(String transDate) {
-    this.transDate = transDate;
+  public void setTransactionDate(String transactionDate) {
+    this.transactionDate = transactionDate;
   }
 
   public String getUser() {
