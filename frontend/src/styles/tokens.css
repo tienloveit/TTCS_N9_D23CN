@@ -6,6 +6,7 @@
 
 :root {
   /* ---------- Thương hiệu ---------- */
+  --logo-mark: #cd212a;        /* màu gốc của logo MoviePTIT */
   --brand: #b9380c;            /* chữ trắng trên nền này: 5.78:1 */
   --brand-strong: #952b08;     /* hover/active: 7.99:1 */
   --brand-soft: #fff1e8;       /* nền tab/chip đang chọn; chữ --brand trên nền này: 5.23:1 */
