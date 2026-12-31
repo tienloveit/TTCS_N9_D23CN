@@ -1,6 +1,6 @@
 # Chạy dự án ở máy local
 
-> Đối chiếu mã nguồn ngày 2026-12-30, nhánh `refactor/standardize-rest-api` (tách từ commit `508bae7`).
+> Đối chiếu mã nguồn ngày 2026-12-31, nhánh `chore/local-launcher` (tách từ commit `7101640`).
 
 Thứ tự: MySQL → Redis → backend → frontend. Trước khi bắt đầu, cài đủ phần mềm theo [requirements.md](requirements.md) và tạo `.env` theo [configuration.md](configuration.md).
 
@@ -8,6 +8,25 @@ Thứ tự: MySQL → Redis → backend → frontend. Trước khi bắt đầu,
 git clone git@github.com:tienloveit/TTCS_N9_D23CN.git
 cd TTCS_N9_D23CN
 ```
+
+## Chạy nhanh trên Windows
+
+Sau khi cài môi trường, cấu hình `backend/.env`, tạo schema MySQL và bật MySQL/Redis theo các bước bên dưới, nhấp đúp [run-project.bat](../../run-project.bat) ở gốc repo. Script mở hai cửa sổ riêng cho Spring Boot và Vite. Nếu frontend chưa có Vite trong `node_modules`, script chạy `npm ci` trước khi khởi động frontend.
+
+Có thể gọi từ PowerShell ở gốc repo:
+
+```powershell
+.\run-project.bat
+.\run-project.bat backend
+.\run-project.bat frontend
+.\run-project.bat check
+```
+
+Không truyền tham số hoặc dùng `all` sẽ chạy cả hai phần. `backend` và `frontend` chạy riêng trong cửa sổ hiện tại; `check` chỉ kiểm tra công cụ và các file cần thiết, không khởi động server hoặc kiểm tra kết nối MySQL/Redis. Script kiểm tra Java và trình biên dịch qua `JAVA_HOME` nếu có, nếu không thì dùng `PATH`; phiên bản cần cài vẫn theo [requirements.md](requirements.md).
+
+Chờ backend in `Started BackendApplication`, rồi mở địa chỉ `Local` mà Vite in ra, thường là `http://localhost:5173`. Nhấn `Ctrl+C` trong từng cửa sổ để dừng server. Nếu đã có backend/frontend chạy từ IDE, dừng bản đó trước khi chạy lại để tránh trùng cổng.
+
+Script dùng đúng lệnh khởi động ở mục 3 và 4; không tự bật MySQL/Redis hoặc thay đổi profile. Khi Spring Boot khởi động, Flyway vẫn chạy theo cấu hình hiện tại; xem lưu ý database ở mục 1.
 
 ## 1. Tạo schema MySQL
 
