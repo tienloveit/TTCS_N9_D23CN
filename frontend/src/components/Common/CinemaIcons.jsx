@@ -76,35 +76,16 @@ import {
 } from 'lucide-react';
 
 export const MoviePTITLogoIcon = (props) => (
-  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" {...props}>
-    <rect width="32" height="32" rx="4" fill="#272631" />
-    <path d="M8 8h16l-7 7h8L12 27l3-9H7l7-10Z" fill="url(#movieptit-bolt-main)" />
-    <path d="M8 8h16l-7 7h-9l6-7Z" fill="url(#movieptit-bolt-top)" opacity="0.96" />
-    <defs>
-      <linearGradient
-        id="movieptit-bolt-main"
-        x1="7"
-        y1="8"
-        x2="24.5"
-        y2="26.5"
-        gradientUnits="userSpaceOnUse"
-      >
-        <stop stopColor="#FDE047" />
-        <stop offset="0.44" stopColor="#F97316" />
-        <stop offset="1" stopColor="#DC2626" />
-      </linearGradient>
-      <linearGradient
-        id="movieptit-bolt-top"
-        x1="8"
-        y1="8"
-        x2="22"
-        y2="15"
-        gradientUnits="userSpaceOnUse"
-      >
-        <stop stopColor="#FFF7AD" />
-        <stop offset="1" stopColor="#FB923C" />
-      </linearGradient>
-    </defs>
+  <svg viewBox="0 0 1254 1254" fill="none" aria-hidden="true" {...props}>
+    <path
+      fill="var(--logo-mark)"
+      fillRule="evenodd"
+      d="M187 397 C187 326 237 286 299 286 C429 286 541 461 627 461 C713 461 825 286 955 286 C1017 286 1067 326 1067 397 V882 C1067 930 1026 969 979 969 H922 V489 C823 491 708 622 627 622 C546 622 431 491 332 489 V969 H275 C227 969 187 930 187 882 Z M251 343 C268 340 287 340 301 341 Q314 342 314 356 V395 Q314 407 301 407 L249 410 Q235 411 235 397 V360 Q235 346 251 343 Z M385 363 L425 385 Q439 393 439 406 V440 Q439 456 425 449 L384 426 Q372 420 372 407 V375 Q372 358 385 363 Z M495 435 L527 460 Q540 470 540 481 V513 Q540 532 527 523 L495 500 Q482 492 482 479 V445 Q482 427 495 435 Z M603 501 Q628 505 653 501 Q667 498 667 512 V552 Q667 566 653 567 Q627 570 603 567 Q589 566 589 552 V514 Q589 498 603 501 Z M759 435 L727 460 Q714 470 714 481 V513 Q714 532 727 523 L759 500 Q772 492 772 479 V445 Q772 427 759 435 Z M869 363 L829 385 Q815 393 815 406 V440 Q815 456 829 449 L870 426 Q882 420 882 407 V375 Q882 358 869 363 Z M1003 343 C986 340 967 340 953 341 Q940 342 940 356 V395 Q940 407 953 407 L1005 410 Q1019 411 1019 397 V360 Q1019 346 1003 343 Z"
+    />
+    <path
+      fill="var(--ink-inverse)"
+      d="M478 665 C478 633 502 616 531 634 L754 763 C780 778 780 801 754 817 L531 953 C502 970 478 953 478 922 Z"
+    />
   </svg>
 );
 
