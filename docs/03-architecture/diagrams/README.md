@@ -2,7 +2,7 @@
 
 > Đối chiếu mã nguồn ngày 2026-11-27, nhánh `docs/update-readme` (tách từ commit `926cd81`).
 
-Sơ đồ viết bằng [Mermaid](https://mermaid.js.org/). Mỗi file `.mmd` ở đây là bản sao của một khối ` ```mermaid ` trong tài liệu, tách ra để xuất ảnh cho báo cáo và slide. GitHub và VS Code (với extension Mermaid) hiển thị trực tiếp các khối trong file `.md`.
+Thư mục chứa sơ đồ [Mermaid](https://mermaid.js.org/) và draw.io. Mỗi file `.mmd` ở đây là bản sao của một khối ` ```mermaid ` trong tài liệu, tách ra để xuất ảnh cho báo cáo và slide. GitHub và VS Code (với extension Mermaid) hiển thị trực tiếp các khối trong file `.md`.
 
 | File nguồn | Hiển thị trong | Ảnh xuất |
 | --- | --- | --- |
@@ -14,6 +14,21 @@ Sơ đồ viết bằng [Mermaid](https://mermaid.js.org/). Mỗi file `.mmd` �
 | `booking-online-sequence.mmd` | [booking-lifecycle.md](../../02-domain/booking-lifecycle.md#đặt-vé-online) | `booking-online-sequence.png` |
 | `refund-sequence.mmd` | [payment-refund.md](../../02-domain/payment-refund.md#hoàn-qua-vnpay) | `refund-sequence.png` |
 | `erd.mmd` | [05-database/erd.md](../../05-database/erd.md) | `erd.png` |
+
+## Bộ sơ đồ C4
+
+> Đối chiếu mã nguồn ngày 2026-12-31, nhánh `dev`, commit `7101640`.
+
+Mở [c4-architecture.drawio](c4-architecture.drawio) trong diagrams.net hoặc extension draw.io. File có bốn trang, chọn bằng tab bên dưới canvas. Các ảnh PNG được xuất trực tiếp từ draw.io ở độ phân giải 2×.
+
+| Trang | Phạm vi | Ảnh xuất |
+| --- | --- | --- |
+| L1 — System Context | Khách hàng, STAFF, MANAGER, ADMIN và các hệ thống Google, VNPay, Gmail SMTP. | [c4-architecture.png](c4-architecture.png) |
+| L2 — Container | Frontend SPA, backend Spring Boot, MySQL, Redis, kho ảnh cục bộ và giao thức kết nối. | [c4-architecture-l2-container.png](c4-architecture-l2-container.png) |
+| L3 — Backend Component | Các nhóm service, trách nhiệm, tầng dữ liệu, bảo mật, realtime, sự kiện và tích hợp. | [c4-architecture-l3-component.png](c4-architecture-l3-component.png) |
+| L4 — Code — Online Checkout | Class, interface, method và quan hệ trong luồng `POST /api/v1/bookings`. | [c4-architecture-l4-code.png](c4-architecture-l4-code.png) |
+
+Level 4 tập trung vào luồng tạo đơn online; không phải sơ đồ class của toàn bộ backend. Tên class, interface và method được đối chiếu với `BookingController`, `BookingService`, `BookingCheckoutService` cùng các dependency liên quan. Các nhóm logic ở Level 3 cùng thuộc một ứng dụng Spring Boot và dùng chung database.
 
 ## Sửa sơ đồ
 

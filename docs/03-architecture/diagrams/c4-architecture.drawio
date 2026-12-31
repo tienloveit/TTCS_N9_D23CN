@@ -1,0 +1,858 @@
+<mxfile host="65bd71144e" compressed="false">
+    <diagram id="c4-context" name="L1 - System Context">
+        <mxGraphModel dx="2660" dy="3545" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1850" pageHeight="1410" math="0" shadow="0" adaptiveColors="auto">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=30;spacing=0;" value="&lt;b&gt;Level 1 — System Context&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="60" width="1750" x="40" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=16;spacing=0;" value="MoviePTIT · Đối chiếu 2026-12-31 · dev @ 7101640 · MoviePTIT tương tác với ai và hệ thống nào?" vertex="1">
+                    <mxGeometry height="55" width="1750" x="40" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="customer" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#dbeafe;strokeColor=#526780;" value="&lt;b&gt;Khách hàng&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Xem phim / suất chiếu, đặt vé online,&lt;br&gt;xem vé và yêu cầu hoàn tiền" vertex="1">
+                    <mxGeometry height="175" width="360" x="40" y="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="staff" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#dbeafe;strokeColor=#526780;" value="&lt;b&gt;Nhân viên (STAFF)&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Bán vé tại quầy, tra cứu khách,&lt;br&gt;soát vé tại chi nhánh" vertex="1">
+                    <mxGeometry height="175" width="360" x="40" y="465" as="geometry"/>
+                </mxCell>
+                <mxCell id="manager" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#dbeafe;strokeColor=#526780;" value="&lt;b&gt;Quản lý chi nhánh (MANAGER)&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Quản lý vận hành, báo cáo,&lt;br&gt;duyệt hoàn trong chi nhánh" vertex="1">
+                    <mxGeometry height="175" width="360" x="40" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="admin" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#dbeafe;strokeColor=#526780;" value="&lt;b&gt;Quản trị chuỗi (ADMIN)&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Quản trị tài khoản, danh mục,&lt;br&gt;chi nhánh và chính sách toàn hệ thống" vertex="1">
+                    <mxGeometry height="175" width="360" x="40" y="1035" as="geometry"/>
+                </mxCell>
+                <mxCell id="system" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#1e5a99;strokeColor=#526780;fontColor=#ffffff;strokeColor=#173f70;fontSize=20;" value="&lt;b&gt;MoviePTIT&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;&lt;br&gt;Đặt vé và vận hành chuỗi rạp chiếu phim.&lt;br&gt;Quản lý ghế, đơn, thanh toán, hoàn tiền,&lt;br&gt;check-in, khuyến mãi và báo cáo." vertex="1">
+                    <mxGeometry height="230" width="480" x="650" y="570" as="geometry"/>
+                </mxCell>
+                <mxCell id="google" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e5e7eb;strokeColor=#526780;" value="&lt;b&gt;Google&lt;/b&gt;&lt;br&gt;[External Software System]&lt;br&gt;&lt;br&gt;Cung cấp danh tính đăng nhập&lt;br&gt;OAuth2 / OpenID Connect" vertex="1">
+                    <mxGeometry height="175" width="360" x="1390" y="265" as="geometry"/>
+                </mxCell>
+                <mxCell id="vnpay" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e5e7eb;strokeColor=#526780;" value="&lt;b&gt;VNPay sandbox&lt;/b&gt;&lt;br&gt;[External Software System]&lt;br&gt;&lt;br&gt;Thanh toán trực tuyến,&lt;br&gt;truy vấn và hoàn tiền" vertex="1">
+                    <mxGeometry height="175" width="360" x="1390" y="655" as="geometry"/>
+                </mxCell>
+                <mxCell id="smtp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e5e7eb;strokeColor=#526780;" value="&lt;b&gt;Dịch vụ email Gmail SMTP&lt;/b&gt;&lt;br&gt;[External Software System]&lt;br&gt;&lt;br&gt;Chuyển OTP và vé QR&lt;br&gt;đến email khách hàng" vertex="1">
+                    <mxGeometry height="175" width="360" x="1390" y="1045" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="customer" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="system" value="Đặt vé / quản lý vé">
+                    <mxGeometry relative="1" x="-0.7" y="-18" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="890" y="268"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="staff" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="system" value="Bán vé / check-in">
+                    <mxGeometry relative="1" x="-0.7" y="-18" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="770" y="553"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="manager" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="system" value="Vận hành chi nhánh">
+                    <mxGeometry relative="1" x="-0.7" y="-18" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="770" y="838"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="admin" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="system" value="Quản trị toàn chuỗi">
+                    <mxGeometry relative="1" x="-0.7" y="-18" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="890" y="1123"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="system" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="google" value="Đăng nhập Google">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1010" y="353"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="system" style="startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="vnpay" value="Thanh toán / hoàn / đối soát&lt;br&gt;Nhận IPN kết quả">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1260" y="685"/>
+                            <mxPoint x="1260" y="743"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="system" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="smtp" value="Gửi OTP / vé QR">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1010" y="1133"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="legend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=15;spacing=0;" value="&lt;b&gt;Chú giải:&lt;/b&gt; xanh đậm = hệ thống đang xét; xanh nhạt = người sử dụng; xám = hệ thống ngoài. Mũi tên có nhãn = tương tác giữa hai bên." vertex="1">
+                    <mxGeometry height="60" width="1720" x="40" y="1290" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="c4-container" name="L2 - Container">
+        <mxGraphModel adaptiveColors="auto" grid="1" gridSize="10" page="0" pageWidth="2180" pageHeight="1580">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="&lt;b&gt;Level 2 — Container&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=30;spacing=0;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="15" width="2100" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" value="MoviePTIT · Đối chiếu 2026-12-31 · dev @ 7101640 · Phóng to Software System MoviePTIT ở Level 1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=16;spacing=0;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="80" width="2100" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="people" value="&lt;b&gt;Người sử dụng&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;Khách hàng · STAFF · MANAGER · ADMIN" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#dbeafe;strokeColor=#526780;" vertex="1" parent="1">
+                    <mxGeometry x="290" y="165" width="480" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="system" value="MoviePTIT — Software System Boundary" style="swimlane;html=1;startSize=44;collapsible=0;container=1;rounded=0;whiteSpace=wrap;fontFamily=Arial;fontSize=20;fontStyle=1;fillColor=#f5f8fc;swimlaneFillColor=#f5f8fc;strokeColor=#64748b;dashed=1;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="360" width="1640" height="1030" as="geometry"/>
+                </mxCell>
+                <mxCell id="spa" value="&lt;b&gt;Frontend SPA&lt;/b&gt;&lt;br&gt;[Container: React 19 / Vite 8]&lt;br&gt;&lt;br&gt;Chạy trong trình duyệt.&lt;br&gt;Giao diện khách, quầy và quản trị.&lt;br&gt;Axios REST; STOMP/SockJS realtime." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#dbeafe;strokeColor=#526780;" vertex="1" parent="system">
+                    <mxGeometry x="100" y="100" width="440" height="205" as="geometry"/>
+                </mxCell>
+                <mxCell id="api" value="&lt;b&gt;Backend application&lt;/b&gt;&lt;br&gt;[Container: Java 21 / Spring Boot 3.4]&lt;br&gt;&lt;br&gt;REST API, bảo mật, nghiệp vụ, transaction,&lt;br&gt;scheduled jobs, sự kiện và STOMP broker.&lt;br&gt;Cổng mặc định 8081 · context /api" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#1e5a99;strokeColor=#526780;fontColor=#ffffff;fontSize=18;" vertex="1" parent="system">
+                    <mxGeometry x="850" y="100" width="530" height="235" as="geometry"/>
+                </mxCell>
+                <mxCell id="files" value="&lt;b&gt;Kho ảnh phim cục bộ&lt;/b&gt;&lt;br&gt;[Container: Filesystem storage]&lt;br&gt;&lt;br&gt;Ảnh upload qua MovieMediaController.&lt;br&gt;Thư mục mặc định uploads/movies." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;" vertex="1" parent="system">
+                    <mxGeometry x="90" y="720" width="410" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="mysql" value="&lt;b&gt;Database nghiệp vụ&lt;/b&gt;&lt;br&gt;[Container: MySQL 8 / schema cinema]&lt;br&gt;&lt;br&gt;Người dùng, rạp, lịch chiếu, ghế,&lt;br&gt;vé, đơn, thanh toán và tồn kho.&lt;br&gt;Flyway quản lý schema." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;" vertex="1" parent="system">
+                    <mxGeometry x="630" y="720" width="430" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="redis" value="&lt;b&gt;Redis&lt;/b&gt;&lt;br&gt;[Container: Redis]&lt;br&gt;&lt;br&gt;Khóa giữ ghế có TTL / owner.&lt;br&gt;Refresh JWT, access-token revocation,&lt;br&gt;OTP và giới hạn thử/gửi OTP." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;" vertex="1" parent="system">
+                    <mxGeometry x="1150" y="720" width="430" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="google" value="&lt;b&gt;Google OAuth2 / OIDC&lt;/b&gt;&lt;br&gt;[External Software System]" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e5e7eb;strokeColor=#526780;" vertex="1" parent="1">
+                    <mxGeometry x="1790" y="420" width="340" height="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="vnpay" value="&lt;b&gt;VNPay sandbox&lt;/b&gt;&lt;br&gt;[External Software System]&lt;br&gt;Payment page · transaction API" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e5e7eb;strokeColor=#526780;" vertex="1" parent="1">
+                    <mxGeometry x="1790" y="790" width="340" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="smtp" value="&lt;b&gt;Gmail SMTP&lt;/b&gt;&lt;br&gt;[External Software System]" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e5e7eb;strokeColor=#526780;" vertex="1" parent="1">
+                    <mxGeometry x="1790" y="1170" width="340" height="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" value="Sử dụng qua trình duyệt" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="people" target="spa" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="530" y="378"/>
+                            <mxPoint x="360" y="378"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" value="REST: HTTP(S) / JSON + JWT&lt;br&gt;Realtime: STOMP / SockJS" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;" edge="1" source="spa" target="api" parent="system">
+                    <mxGeometry relative="1" as="geometry" x="0" y="25">
+                        <Array as="points">
+                            <mxPoint x="688" y="203"/>
+                            <mxPoint x="688" y="218"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" value="JPA / Hibernate / JDBC" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="api" target="mysql" parent="system">
+                    <mxGeometry relative="1" as="geometry" x="-0.1" y="100">
+                        <Array as="points">
+                            <mxPoint x="1115" y="820"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" value="Redis protocol · SET NX / Lua" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="api" target="redis" parent="system">
+                    <mxGeometry relative="1" as="geometry" x="-0.45" y="-120">
+                        <Array as="points">
+                            <mxPoint x="1115" y="820"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e6" value="Java NIO · đọc / ghi ảnh" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="api" target="files" parent="system">
+                    <mxGeometry relative="1" as="geometry" x="0" y="-70">
+                        <Array as="points">
+                            <mxPoint x="585" y="218"/>
+                            <mxPoint x="585" y="803"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" value="Chuyển hướng đăng nhập" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="spa" target="google" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="360" y="436"/>
+                            <mxPoint x="1605" y="436"/>
+                            <mxPoint x="1605" y="478"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e8" value="OAuth2 code / OIDC" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="api" target="google" parent="1">
+                    <mxGeometry relative="1" as="geometry" x="-0.6" y="-35">
+                        <Array as="points">
+                            <mxPoint x="1960" y="578"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e9" value="Chuyển trang thanh toán&lt;br&gt;Nhận Return URL" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;" edge="1" source="spa" target="vnpay" parent="1">
+                    <mxGeometry relative="1" as="geometry" x="0.3" y="22">
+                        <Array as="points">
+                            <mxPoint x="360" y="855"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" value="IPN → backend&lt;br&gt;querydr / refund → VNPay" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;" edge="1" source="vnpay" target="api" parent="1">
+                    <mxGeometry relative="1" as="geometry" x="-0.4" y="50">
+                        <Array as="points">
+                            <mxPoint x="1960" y="578"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e13" value="SMTP :587 · STARTTLS" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="api" target="smtp" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1155" y="1000"/>
+                            <mxPoint x="1960" y="1000"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="notes" value="&lt;b&gt;Giao tiếp:&lt;/b&gt; REST dưới /api/v1; SockJS endpoint /api/ws; sự kiện /topic/showtime/{id}/seats. Client chỉ đăng ký nhận STOMP, bị chặn SEND.&lt;br&gt;&lt;b&gt;Ranh giới:&lt;/b&gt; frontend gọi backend; backend truy cập MySQL, Redis và filesystem. Spring Boot là một ứng dụng, dùng sự kiện và simple broker trong bộ nhớ.&lt;br&gt;&lt;b&gt;Quyền quyết định:&lt;/b&gt; backend kiểm tra quyền/chi nhánh, tính giá và thời hạn giữ ghế/hoàn tiền. Redis được dùng làm trạng thái tạm, không là cache nghiệp vụ.&lt;br&gt;“Container” trong C4 chỉ ứng dụng hoặc kho dữ liệu; không khẳng định hệ thống triển khai bằng Docker." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=16;spacing=0;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="1420" width="2080" height="130" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="c4-component" name="L3 - Backend Component">
+        <mxGraphModel adaptiveColors="auto" grid="1" gridSize="10" page="0" pageWidth="2500" pageHeight="2150">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="&lt;b&gt;Level 3 — Backend Components&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=30;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="15" width="2120" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" value="MoviePTIT · Đối chiếu 2026-12-31 · dev @ 7101640 · Phóng to Backend application ở Level 2" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="70" width="2230" height="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="backend" value="«application» MoviePTIT Backend — một ứng dụng Spring Boot · :8081/api" style="swimlane;startSize=40;horizontal=1;html=1;whiteSpace=wrap;rounded=0;container=1;collapsible=0;fontFamily=Arial;fontSize=17;fontStyle=1;fillColor=#f7f9fc;swimlaneFillColor=#f7f9fc;strokeColor=#718096;" vertex="1" parent="1">
+                    <mxGeometry x="300" y="140" width="1950" height="1510" as="geometry"/>
+                </mxCell>
+                <mxCell id="services" value="«subsystem» Application services — các nhóm logic, dùng chung database" style="swimlane;startSize=40;horizontal=1;html=1;whiteSpace=wrap;rounded=0;container=1;collapsible=0;fontFamily=Arial;fontSize=17;fontStyle=1;fillColor=#f1f6ff;swimlaneFillColor=#f1f6ff;strokeColor=#718096;" vertex="1" parent="backend">
+                    <mxGeometry x="30" y="320" width="1400" height="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="client" value="«external component»&lt;br&gt;&lt;b&gt;Frontend SPA&lt;/b&gt;&lt;br&gt;React · Axios · STOMP/SockJS" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#fff2cc;strokeColor=#53657d;" vertex="1" parent="1">
+                    <mxGeometry x="25" y="330" width="230" height="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="google" value="«external service»&lt;br&gt;&lt;b&gt;Google OAuth2 / OIDC&lt;/b&gt;" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#fff2cc;strokeColor=#53657d;" vertex="1" parent="1">
+                    <mxGeometry x="2310" y="300" width="270" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="vnpay" value="«external service»&lt;br&gt;&lt;b&gt;VNPay sandbox&lt;/b&gt;&lt;br&gt;Thanh toán · querydr · refund" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#fff2cc;strokeColor=#53657d;" vertex="1" parent="1">
+                    <mxGeometry x="2310" y="590" width="270" height="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="smtp" value="«external service»&lt;br&gt;&lt;b&gt;Gmail SMTP&lt;/b&gt;&lt;br&gt;STARTTLS" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#fff2cc;strokeColor=#53657d;" vertex="1" parent="1">
+                    <mxGeometry x="2310" y="1160" width="270" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="filesystem" value="«external resource»&lt;br&gt;&lt;b&gt;Local filesystem&lt;/b&gt;&lt;br&gt;uploads/movies (mặc định)" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e2f0d9;strokeColor=#53657d;" vertex="1" parent="1">
+                    <mxGeometry x="2310" y="150" width="270" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="mysql" value="«database»&lt;br&gt;&lt;b&gt;MySQL 8 — cinema&lt;/b&gt;&lt;br&gt;Dữ liệu nghiệp vụ · khóa dòng" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e2f0d9;strokeColor=#53657d;" vertex="1" parent="1">
+                    <mxGeometry x="510" y="1750" width="390" height="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="redis" value="«data store»&lt;br&gt;&lt;b&gt;Redis&lt;/b&gt;&lt;br&gt;Giữ ghế · refresh/revoked JWT · OTP&lt;br&gt;Không dùng làm cache nghiệp vụ" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e2f0d9;strokeColor=#53657d;" vertex="1" parent="1">
+                    <mxGeometry x="1750" y="1750" width="400" height="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="security" value="«component»&lt;br&gt;&lt;b&gt;Security &amp;amp; OAuth2&lt;/b&gt;&lt;br&gt;SecurityConfig · JwtAuthenticationFilter&lt;br&gt;JwtDecoderConfig · OAuth2 handlers&lt;br&gt;Bearer JWT · @PreAuthorize" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#f3e8ff;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="30" y="90" width="380" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="rest" value="«component»&lt;br&gt;&lt;b&gt;REST API&lt;/b&gt;&lt;br&gt;*Controller · /v1/**&lt;br&gt;Validation · ApiResponse / data.result&lt;br&gt;GlobalExceptionHandler" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#dbeafe;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="600" y="90" width="460" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="media" value="«component»&lt;br&gt;&lt;b&gt;Movie media API&lt;/b&gt;&lt;br&gt;MovieMediaController&lt;br&gt;Upload / đọc ảnh" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#dbeafe;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="1490" y="90" width="390" height="145" as="geometry"/>
+                </mxCell>
+                <mxCell id="auth" value="«component»&lt;br&gt;&lt;b&gt;Tài khoản &amp;amp; xác thực&lt;/b&gt;&lt;br&gt;AuthService · JwtService&lt;br&gt;PasswordRecoveryService · OTPService&lt;br&gt;UserService · CustomUserDetailService" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="30" y="70" width="355" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="booking" value="«component»&lt;br&gt;&lt;b&gt;Đặt vé &amp;amp; hoàn tiền&lt;/b&gt;&lt;br&gt;BookingService (facade)&lt;br&gt;BookingCheckoutService&lt;br&gt;BookingCommandService · BookingQueryService&lt;br&gt;BookingRefundService · BookingMembershipService&lt;br&gt;&lt;br&gt;Online / tại quầy · hủy · hoàn · hạng" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#dbeafe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="510" y="70" width="370" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="payment" value="«component»&lt;br&gt;&lt;b&gt;Tích hợp thanh toán&lt;/b&gt;&lt;br&gt;VnpayService · VnpayCallbackService&lt;br&gt;VnpayRefundGateway&lt;br&gt;PaymentEventService" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="1010" y="70" width="355" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="catalog" value="«component»&lt;br&gt;&lt;b&gt;Danh mục &amp;amp; lịch chiếu&lt;/b&gt;&lt;br&gt;MovieService · GenreService · DirectorService&lt;br&gt;BranchService · RoomService · SeatService&lt;br&gt;ShowtimeService · FoodService" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="30" y="345" width="355" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="ticket" value="«component»&lt;br&gt;&lt;b&gt;Vé, sơ đồ ghế &amp;amp; check-in&lt;/b&gt;&lt;br&gt;TicketService · QRCodeReaderService&lt;br&gt;Đọc giữ ghế Redis · xác minh QR" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="510" y="345" width="370" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="reports" value="«component»&lt;br&gt;&lt;b&gt;Vận hành &amp;amp; báo cáo&lt;/b&gt;&lt;br&gt;AdminAnalyticsService · RevenueReportService&lt;br&gt;OperationsReportService · StaffOperationsService&lt;br&gt;XlsxExportService" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="1010" y="345" width="355" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="support" value="«component»&lt;br&gt;&lt;b&gt;Dịch vụ hỗ trợ nghiệp vụ&lt;/b&gt;&lt;br&gt;BookingPricingService · FoodStockService&lt;br&gt;PromotionService · StaffCustomerService&lt;br&gt;NotificationService · AuditLogService&lt;br&gt;SystemSettingService" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="30" y="625" width="355" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="release" value="«component»&lt;br&gt;&lt;b&gt;Giải phóng tài nguyên&lt;/b&gt;&lt;br&gt;BookingReleaseService&lt;br&gt;BookingTransactionEffects (static helper)&lt;br&gt;Trả ghế / tồn / lượt khuyến mãi&lt;br&gt;Giữ Redis: rollback; nhả/phát: sau commit" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="510" y="625" width="370" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="policy" value="«component»&lt;br&gt;&lt;b&gt;Quyền &amp;amp; chính sách đơn&lt;/b&gt;&lt;br&gt;CurrentUserProvider&lt;br&gt;BookingAccessPolicy · RefundPolicy&lt;br&gt;Chủ sở hữu · chi nhánh · hạn hoàn" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#f3e8ff;strokeColor=#53657d;" vertex="1" parent="services">
+                    <mxGeometry x="1010" y="625" width="355" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="ws" value="«component»&lt;br&gt;&lt;b&gt;Realtime ghế&lt;/b&gt;&lt;br&gt;WebSocketConfig · StompInboundGuard&lt;br&gt;SimpMessagingTemplate · simple broker&lt;br&gt;/ws → /topic/showtime/{id}/seats&lt;br&gt;Client chỉ SUBSCRIBE; chặn SEND" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#d5f5ef;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="1490" y="320" width="390" height="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="events" value="«component»&lt;br&gt;&lt;b&gt;Sự kiện thanh toán nội bộ&lt;/b&gt;&lt;br&gt;ApplicationEventPublisher&lt;br&gt;BookingPaidEvent&lt;br&gt;BookingTicketEmailListener&lt;br&gt;MembershipUpdateListener&lt;br&gt;AFTER_COMMIT · REQUIRES_NEW" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#d5f5ef;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="1490" y="610" width="390" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="mail" value="«component»&lt;br&gt;&lt;b&gt;Email vé &amp;amp; OTP&lt;/b&gt;&lt;br&gt;EmailService · JavaMailSender&lt;br&gt;Vé QR / khôi phục mật khẩu" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e8f0fe;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="1490" y="880" width="390" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="jobs" value="«component»&lt;br&gt;&lt;b&gt;Tác vụ định kỳ&lt;/b&gt;&lt;br&gt;BookingCleanupJob · DataConsistencyJob&lt;br&gt;@Scheduled trên ShowtimeService&lt;br&gt;Dọn đơn · trạng thái phim / suất · đối soát" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#fef3c7;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="1490" y="1240" width="390" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="repos" value="«component»&lt;br&gt;&lt;b&gt;Persistence / Data access&lt;/b&gt;&lt;br&gt;*Repository · Spring Data JPA / Hibernate&lt;br&gt;BookingSearchRepositoryImpl · Criteria / JPQL&lt;br&gt;JPA entities · JdbcTemplate · pessimistic locking" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e2f0d9;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="30" y="1240" width="550" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="mapping" value="«component»&lt;br&gt;&lt;b&gt;DTO mapping&lt;/b&gt;&lt;br&gt;*Mapper (MapStruct)&lt;br&gt;Entity → DTO trong service transaction&lt;br&gt;open-in-view = false" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;spacing=12;fillColor=#e2f0d9;strokeColor=#53657d;" vertex="1" parent="backend">
+                    <mxGeometry x="810" y="1240" width="430" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend" value="&lt;b&gt;Ký pháp UML:&lt;/b&gt; hộp «component» = thành phần logic; nét đứt + mũi tên rỗng = phụ thuộc, hướng tới thành phần được sử dụng.&lt;br&gt;Đường «publish» / «listen» mô tả phụ thuộc sự kiện. Đường từ subsystem biểu diễn phụ thuộc dùng chung của các service; không liệt kê mọi lời gọi nội bộ.&lt;br&gt;&lt;b&gt;Ràng buộc:&lt;/b&gt; VNPay refund gọi mạng ngoài transaction DB; trạng thái ghế và email/hạng được phát/xử lý sau commit. Simple broker và event publisher đều ở trong ứng dụng.&lt;br&gt;&lt;b&gt;Phạm vi:&lt;/b&gt; kiến trúc runtime chính; lược bỏ seed/cleanup chỉ dành cho dev, thư viện tiện ích và wiring cấu hình chung (Clock, CORS, Redis, RestTemplate)." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="1930" width="2500" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="dep1" value="HTTP(S) / JSON" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="client" target="rest" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="299" y="393"/>
+                            <mxPoint x="299" y="411"/>
+                            <mxPoint x="1130" y="411"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep2" value="SockJS / STOMP" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="client" target="ws" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="285" y="393"/>
+                            <mxPoint x="285" y="439"/>
+                            <mxPoint x="1985" y="439"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep3" value="«secured by»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="rest" target="security" parent="backend">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="dep4" value="«secured by»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="media" target="security" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1685" y="74"/>
+                            <mxPoint x="220" y="74"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep5" value="JWT / OAuth2" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="security" target="auth" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="220" y="323"/>
+                            <mxPoint x="238" y="323"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep6" value="OAuth2 / OIDC" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="security" target="google" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="520" y="425"/>
+                            <mxPoint x="2445" y="425"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep7" value="«use»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="rest" target="services" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="830" y="323"/>
+                            <mxPoint x="926" y="323"/>
+                            <mxPoint x="926" y="745"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep8" value="Files API" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="media" target="filesystem" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1985" y="203"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep9" value="IPN / return API" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="vnpay" target="rest" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1760" y="653"/>
+                            <mxPoint x="1760" y="313"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep10" value="querydr / refund" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="payment" target="vnpay" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1746" y="610"/>
+                            <mxPoint x="1746" y="653"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep11" value="refund gateway" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="payment" parent="services">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="910" y="185"/>
+                            <mxPoint x="910" y="150"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep12" value="«use»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="support" parent="services">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="434" y="185"/>
+                            <mxPoint x="434" y="715"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep13" value="«use»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="policy" parent="services">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="966" y="185"/>
+                            <mxPoint x="966" y="715"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep14" value="«use»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="release" parent="services">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="910" y="185"/>
+                            <mxPoint x="910" y="715"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep15" value="«use»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="payment" target="release" parent="services">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="924" y="150"/>
+                            <mxPoint x="924" y="715"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep16" value="«use»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="payment" target="policy" parent="services">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1381" y="150"/>
+                            <mxPoint x="1381" y="715"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep17" value="«publish»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="events" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1010" y="505"/>
+                            <mxPoint x="1010" y="594"/>
+                            <mxPoint x="1685" y="594"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep18" value="«publish»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="payment" target="events" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1218" y="580"/>
+                            <mxPoint x="1685" y="580"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep19" value="membership" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="events" target="booking" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1460" y="705"/>
+                            <mxPoint x="1460" y="637"/>
+                            <mxPoint x="725" y="637"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep20" value="ticket email" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="events" target="mail" parent="backend">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="dep21" value="load booking" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="events" target="repos" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1460" y="705"/>
+                            <mxPoint x="1460" y="1199"/>
+                            <mxPoint x="305" y="1199"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep22" value="OTP email" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="auth" target="mail" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="492" y="470"/>
+                            <mxPoint x="492" y="855"/>
+                            <mxPoint x="1685" y="855"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep23" value="SMTP" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="mail" target="smtp" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2445" y="1090"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep24" value="sau commit" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="ws" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="725" y="374"/>
+                            <mxPoint x="1443" y="374"/>
+                            <mxPoint x="1443" y="408"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep25" value="sau commit" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="payment" target="ws" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1443" y="470"/>
+                            <mxPoint x="1443" y="408"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep26" value="sau commit" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="release" target="ws" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="968" y="1035"/>
+                            <mxPoint x="968" y="566"/>
+                            <mxPoint x="1685" y="566"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep27" value="JPA / transaction" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="services" target="repos" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="478" y="745"/>
+                            <mxPoint x="478" y="1186"/>
+                            <mxPoint x="305" y="1186"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep28" value="«use»" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="services" target="mapping" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="982" y="745"/>
+                            <mxPoint x="982" y="1211"/>
+                            <mxPoint x="1025" y="1211"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep29" value="JDBC" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="repos" target="mysql" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="605" y="1645"/>
+                            <mxPoint x="705" y="1645"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep30" value="JWT / OTP" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="auth" target="redis" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="538" y="788"/>
+                            <mxPoint x="1722" y="788"/>
+                            <mxPoint x="1722" y="1813"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep31" value="SET NX / TTL" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="redis" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1025" y="783"/>
+                            <mxPoint x="1728" y="783"/>
+                            <mxPoint x="1728" y="1813"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep32" value="đọc giữ ghế" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="ticket" target="redis" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1025" y="1028"/>
+                            <mxPoint x="1717" y="1028"/>
+                            <mxPoint x="1717" y="1813"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep33" value="Lua / owner" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="release" target="redis" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1025" y="1813"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep34" value="nhả sau commit" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="payment" target="redis" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1733" y="610"/>
+                            <mxPoint x="1733" y="1813"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep35" value="trả tồn / lượt" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="release" target="support" parent="services">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="dep36" value="hết hạn đơn" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="jobs" target="release" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1685" y="1186"/>
+                            <mxPoint x="725" y="1186"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="dep37" value="JPA / JDBC" style="dashed=1;endArrow=open;endFill=0;strokeColor=#566578;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="jobs" target="repos" parent="backend">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1685" y="1224"/>
+                            <mxPoint x="305" y="1224"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="c4-code" name="L4 - Code - Online Checkout">
+        <mxGraphModel adaptiveColors="auto" grid="1" gridSize="10" page="0" pageWidth="2750" pageHeight="2450">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="&lt;b&gt;Level 4 — Code: tạo đơn online&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=30;spacing=0;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="15" width="2920" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" value="MoviePTIT · Đối chiếu 2026-12-31 · dev @ 7101640 · Phóng to component Đặt vé &amp; hoàn tiền ở Level 3 · POST /api/v1/bookings" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=16;spacing=0;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="80" width="2920" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="request" value="&lt;div style=&quot;text-align:left&quot;&gt;«DTO class»&lt;br&gt;&lt;b&gt;CreateBookingRequest&lt;/b&gt;&lt;hr&gt;− showtimeId: Long&lt;br&gt;− seatIds: List&amp;lt;Long&amp;gt;&lt;br&gt;− foods: List&amp;lt;CreateBookingFoodRequest&amp;gt;&lt;br&gt;− promotionCode: String&lt;br&gt;&lt;i&gt;@NotNull · @NotEmpty · @Valid&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#f1f5f9;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="190" width="430" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="controller" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @RestController»&lt;br&gt;&lt;b&gt;BookingController&lt;/b&gt;&lt;hr&gt;− bookingService: BookingService&lt;hr&gt;+ createBooking(request: CreateBookingRequest):&lt;br&gt;&amp;nbsp; ApiResponse&amp;lt;BookingResponse&amp;gt;&lt;br&gt;&lt;i&gt;POST /v1/bookings · @Valid&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e8f0fe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="590" y="190" width="440" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="facade" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Service»&lt;br&gt;&lt;b&gt;BookingService&lt;/b&gt;&lt;hr&gt;− bookingCheckoutService: BookingCheckoutService&lt;hr&gt;+ createBooking(request: CreateBookingRequest):&lt;br&gt;&amp;nbsp; BookingResponse&lt;br&gt;&lt;i&gt;@Transactional · facade&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e8f0fe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1230" y="190" width="440" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="checkout" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Service»&lt;br&gt;&lt;b&gt;BookingCheckoutService&lt;/b&gt;&lt;hr&gt;+ createBooking(request: CreateBookingRequest):&lt;br&gt;&amp;nbsp; BookingResponse&lt;br&gt;− lockAvailableTickets(showtime: Showtime,&lt;br&gt;&amp;nbsp; seatIds: List&amp;lt;Long&amp;gt;, checkRedisHold: boolean):&lt;br&gt;&amp;nbsp; List&amp;lt;Ticket&amp;gt;&lt;br&gt;− prepareOrder(...): Order&lt;br&gt;− assignTickets(booking: Booking,&lt;br&gt;&amp;nbsp; tickets: List&amp;lt;Ticket&amp;gt;, status: TicketStatus): void&lt;br&gt;&lt;i&gt;@Transactional · nghiệp vụ tạo đơn&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#dbeafe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1820" y="190" width="490" height="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="mapper" value="&lt;div style=&quot;text-align:left&quot;&gt;«interface · @Mapper»&lt;br&gt;&lt;b&gt;BookingMapper&lt;/b&gt;&lt;hr&gt;+ toBookingResponse(booking: Booking):&lt;br&gt;&amp;nbsp; BookingResponse&lt;hr&gt;&lt;i&gt;MapStruct sinh implementation khi compile.&lt;br&gt;Map các trường thanh toán vào DTO phẳng.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#f3e8ff;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="2490" y="190" width="440" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="current" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Component»&lt;br&gt;&lt;b&gt;CurrentUserProvider&lt;/b&gt;&lt;hr&gt;+ requireUser(): User&lt;br&gt;+ getOrNull(): User&lt;hr&gt;&lt;i&gt;Đọc SecurityContext; tìm User trong DB.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e8f0fe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="760" width="430" height="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="pricing" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Service»&lt;br&gt;&lt;b&gt;BookingPricingService&lt;/b&gt;&lt;hr&gt;+ getFoodQuantities(foods): Map&amp;lt;Long,Integer&amp;gt;&lt;br&gt;+ getSelectedFoods(quantities): List&amp;lt;Food&amp;gt;&lt;br&gt;+ price(tickets, foods, quantities,&lt;br&gt;&amp;nbsp; promotionCode, customerId, branchId): Price&lt;hr&gt;&lt;i&gt;Tính tiền phía server; dùng PromotionService.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e8f0fe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="590" y="760" width="440" height="245" as="geometry"/>
+                </mxCell>
+                <mxCell id="stock" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Service»&lt;br&gt;&lt;b&gt;FoodStockService&lt;/b&gt;&lt;hr&gt;+ reserve(foods: List&amp;lt;Food&amp;gt;,&lt;br&gt;&amp;nbsp; quantities: Map&amp;lt;Long,Integer&amp;gt;): void&lt;br&gt;+ release(booking: Booking): void&lt;hr&gt;&lt;i&gt;Khóa các món, trừ / trả tồn trong DB.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e8f0fe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1230" y="760" width="440" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="promotion" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Service»&lt;br&gt;&lt;b&gt;PromotionService&lt;/b&gt;&lt;hr&gt;+ validatePromotion(code, orderTotal,&lt;br&gt;&amp;nbsp; userId, branchId): BigDecimal&lt;br&gt;+ reserveUsage(code: String): void&lt;br&gt;+ releaseUsage(code: String): void&lt;hr&gt;&lt;i&gt;Giữ lượt bằng UPDATE có điều kiện.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e8f0fe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1820" y="760" width="490" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="effects" value="&lt;div style=&quot;text-align:left&quot;&gt;«final class · static helper»&lt;br&gt;&lt;b&gt;BookingTransactionEffects&lt;/b&gt;&lt;hr&gt;~ acquire(redis, showtimeId, tickets,&lt;br&gt;&amp;nbsp; owner, minutes): void {static}&lt;br&gt;+ afterCommit(action: Runnable): void {static}&lt;br&gt;+ releaseAfterCommit(redis, showtimeId,&lt;br&gt;&amp;nbsp; tickets, owner): void {static}&lt;hr&gt;&lt;i&gt;Redis SET NX + TTL; rollback nhả khóa.&lt;br&gt;Phát STOMP / nhả khóa sau commit.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#fef3c7;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="2490" y="760" width="440" height="265" as="geometry"/>
+                </mxCell>
+                <mxCell id="policy" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Component»&lt;br&gt;&lt;b&gt;BookingAccessPolicy&lt;/b&gt;&lt;hr&gt;+ branchId(showtime: Showtime): Long&lt;hr&gt;&lt;i&gt;Luồng online dùng branchId để tính giá.&lt;br&gt;Các method kiểm tra quyền của luồng khác&lt;br&gt;được lược bỏ khỏi trang này.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#f3e8ff;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="1080" width="430" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="bookingRepo" value="&lt;div style=&quot;text-align:left&quot;&gt;«interface · @Repository»&lt;br&gt;&lt;b&gt;BookingRepository&lt;/b&gt;&lt;hr&gt;+ findByIdForUpdate(id: Long):&lt;br&gt;&amp;nbsp; Optional&amp;lt;Booking&amp;gt;&lt;br&gt;+ countByUserIdAndStatusAndExpiresAtAfter(...): long&lt;hr&gt;&lt;i&gt;extends JpaRepository&amp;lt;Booking,Long&amp;gt;&lt;br&gt;và BookingSearchRepository;&lt;br&gt;save(...) được kế thừa.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="1430" width="430" height="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="ticketRepo" value="&lt;div style=&quot;text-align:left&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;TicketRepository&lt;/b&gt;&lt;hr&gt;+ findSeatsForUpdate(showtimeId: Long,&lt;br&gt;&amp;nbsp; seatIds: List&amp;lt;Long&amp;gt;): List&amp;lt;Ticket&amp;gt;&lt;hr&gt;&lt;i&gt;@Lock(PESSIMISTIC_WRITE)&lt;br&gt;ORDER BY ticket.id&lt;br&gt;extends JpaRepository&amp;lt;Ticket,Long&amp;gt;&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="590" y="1430" width="440" height="245" as="geometry"/>
+                </mxCell>
+                <mxCell id="showtimeRepo" value="&lt;div style=&quot;text-align:left&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;ShowtimeRepository&lt;/b&gt;&lt;hr&gt;&lt;i&gt;extends JpaRepository&amp;lt;Showtime,Long&amp;gt;&lt;/i&gt;&lt;hr&gt;+ findById(id: Long): Optional&amp;lt;Showtime&amp;gt;&lt;br&gt;&lt;i&gt;(method kế thừa được sử dụng)&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1230" y="1430" width="440" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="settings" value="&lt;div style=&quot;text-align:left&quot;&gt;«class · @Service»&lt;br&gt;&lt;b&gt;SystemSettingService&lt;/b&gt;&lt;hr&gt;+ getInt(settingKey: String,&lt;br&gt;&amp;nbsp; defaultValue: int): int&lt;hr&gt;&lt;i&gt;Thời hạn giữ ghế; giới hạn số vé&lt;br&gt;và số đơn chờ của khách.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e8f0fe;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1820" y="1430" width="490" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="jpa" value="&lt;div style=&quot;text-align:left&quot;&gt;«framework interface»&lt;br&gt;&lt;b&gt;JpaRepository&amp;lt;T, ID&amp;gt;&lt;/b&gt;&lt;hr&gt;Hợp đồng gồm các method kế thừa:&lt;br&gt;+ save(entity): entity&lt;br&gt;+ saveAll(entities): List&lt;br&gt;+ findById(id: ID): Optional&amp;lt;T&amp;gt;&lt;hr&gt;&lt;i&gt;Spring Data tạo repository proxy.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#f3e8ff;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="2490" y="1430" width="440" height="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="booking" value="&lt;div style=&quot;text-align:left&quot;&gt;«entity class»&lt;br&gt;&lt;b&gt;Booking&lt;/b&gt;&lt;hr&gt;− id: Long&lt;br&gt;− bookingCode: String&lt;br&gt;− status: BookingStatus&lt;br&gt;− totalAmount: BigDecimal&lt;br&gt;− expiresAt: LocalDateTime&lt;hr&gt;+ setPayment(payment: Payment): void&lt;br&gt;− attachPayment(): void {@PrePersist}&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="590" y="1900" width="440" height="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="payment" value="&lt;div style=&quot;text-align:left&quot;&gt;«entity class»&lt;br&gt;&lt;b&gt;Payment&lt;/b&gt;&lt;hr&gt;− id: Long&lt;br&gt;− amount: BigDecimal&lt;br&gt;− paymentStatus: PaymentStatus&lt;br&gt;− paymentMethod: PaymentMethod&lt;br&gt;− booking: Booking&lt;hr&gt;&lt;i&gt;booking_id: NOT NULL, UNIQUE&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1230" y="1900" width="440" height="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="ticket" value="&lt;div style=&quot;text-align:left&quot;&gt;«entity class»&lt;br&gt;&lt;b&gt;Ticket&lt;/b&gt;&lt;hr&gt;− id: Long&lt;br&gt;− price: BigDecimal&lt;br&gt;− ticketStatus: TicketStatus&lt;br&gt;− booking: Booking&lt;br&gt;− showtime: Showtime&lt;br&gt;− seat: Seat&lt;hr&gt;&lt;i&gt;booking_id có thể null.&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=#e2f0d9;strokeColor=#526780;fontSize=14;spacing=16;" vertex="1" parent="1">
+                    <mxGeometry x="1820" y="1900" width="490" height="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" value="«parameter»" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="controller" target="request" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="550" y="300"/>
+                            <mxPoint x="510" y="300"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" value="createBooking()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="controller" target="facade" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1096.67" y="300"/>
+                            <mxPoint x="1163.33" y="300"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e3" value="createBooking()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="facade" target="checkout" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1745" y="300"/>
+                            <mxPoint x="1745" y="256"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" value="requireUser()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="current" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1881" y="605"/>
+                            <mxPoint x="255" y="605"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" value="price()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="pricing" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2004" y="633"/>
+                            <mxPoint x="810" y="633"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e6" value="reserve()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="stock" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1731" y="322"/>
+                            <mxPoint x="1731" y="865"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" value="reserveUsage()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="promotion" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2188" y="675"/>
+                            <mxPoint x="2065" y="675"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e8" value="toBookingResponse()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="mapper" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2370" y="300"/>
+                            <mxPoint x="2430" y="300"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e9" value="branchId()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="policy" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="523" y="454"/>
+                            <mxPoint x="523" y="1180"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e10" value="save() / count" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="bookingRepo" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1943" y="619"/>
+                            <mxPoint x="537" y="619"/>
+                            <mxPoint x="537" y="1517"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" value="lock / saveAll()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="ticketRepo" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2065" y="647"/>
+                            <mxPoint x="1113" y="647"/>
+                            <mxPoint x="1113" y="1512"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e12" value="findById()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="showtimeRepo" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1745" y="388"/>
+                            <mxPoint x="1745" y="1525"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e13" value="getInt()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="settings" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2334" y="410"/>
+                            <mxPoint x="2334" y="1530"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e14" value="«static use»" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="effects" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2249" y="640"/>
+                            <mxPoint x="2710" y="640"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e15" value="validatePromotion()" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="pricing" target="promotion" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1141" y="883"/>
+                            <mxPoint x="1141" y="986"/>
+                            <mxPoint x="1759" y="986"/>
+                            <mxPoint x="1759" y="875"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e16" value="«extends» Booking, Long" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="bookingRepo" target="jpa" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="530" y="1603"/>
+                            <mxPoint x="530" y="1694"/>
+                            <mxPoint x="2710" y="1694"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e17" value="«extends» Ticket, Long" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="ticketRepo" target="jpa" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1141" y="1593"/>
+                            <mxPoint x="1141" y="1660"/>
+                            <mxPoint x="2407" y="1660"/>
+                            <mxPoint x="2407" y="1590"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e18" value="«extends» Showtime, Long" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="showtimeRepo" target="jpa" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1450" y="1646"/>
+                            <mxPoint x="2393" y="1646"/>
+                            <mxPoint x="2393" y="1510"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e19" value="«create»" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="checkout" target="booking" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2126" y="661"/>
+                            <mxPoint x="1127" y="661"/>
+                            <mxPoint x="1127" y="1973"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e20" value="1 booking / 1 payment" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;startArrow=diamond;startFill=1;endArrow=none;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="payment" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1130" y="2045"/>
+                            <mxPoint x="1130" y="2035"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e21" value="0..1 booking / 0..* tickets" style="endArrow=block;endFill=1;strokeColor=#526780;fontSize=14;fontFamily=Arial;labelBackgroundColor=#ffffff;endArrow=none;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="booking" target="ticket" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1132" y="2118"/>
+                            <mxPoint x="1132" y="2194"/>
+                            <mxPoint x="2065" y="2194"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="legend" value="&lt;b&gt;Ký pháp:&lt;/b&gt; + public; − private; ~ package-private. Nét liền → = tham chiếu qua dependency injection; nét đứt → = phụ thuộc kiểu/static/tạo đối tượng.&lt;br&gt;Tam giác rỗng = extends interface; hình thoi đặc = composition Booking–Payment (cascade ALL, orphanRemoval). Booking–Ticket chỉ là association, không cascade xóa vé.&lt;br&gt;&lt;b&gt;Phạm vi:&lt;/b&gt; các class/method tiêu biểu của createBooking online; lược bỏ DTO phản hồi, getter/setter Lombok và một số dependency phụ. Dấu ... hoặc danh sách tham số rút gọn được ghi rõ.&lt;br&gt;&lt;b&gt;Transaction:&lt;/b&gt; khóa vé DB → giữ tồn/lượt khuyến mãi → giữ Redis → lưu Booking/Payment/Ticket → map DTO. Thông báo ghế chạy sau commit; rollback nhả khóa Redis đã lấy.&lt;br&gt;Nguồn: controller/BookingController.java; service/BookingService.java, BookingCheckoutService.java, BookingTransactionEffects.java; repository/*; mapper/BookingMapper.java; entity/*." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;spacing=14;fillColor=none;strokeColor=#526780;shape=text;strokeColor=none;align=left;fontSize=15;spacing=0;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="2280" width="2890" height="140" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
